@@ -12,6 +12,22 @@ export type N8nMarking = {
   model: string | null;
   tokens: number | null;
   cost: number | null;
+  /** Grading evidence from grade-v3.1 and later; null for older workflow versions. */
+  meta: GradingMeta | null;
+};
+
+export type GradingMeta = {
+  promptVersion: string | null;
+  rules: string[];
+  gate: boolean;
+  forced: boolean;
+  capped: boolean;
+  aiVerdict: string | null;
+  executionId: string | null;
+  inputChars: number | null;
+  outputChars: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
 };
 
 export type N8nCall =
@@ -19,6 +35,32 @@ export type N8nCall =
   | { ok: false; kind: "timeout" | "http" | "network" | "invalid_response" | "not_configured"; error: string; latencyMs: number; raw?: string };
 
 const VERDICTS = ["correct", "partly", "incorrect", "unsure"];
+
+const nonNeg = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+const shortStr = (v: unknown, max = 100) => (typeof v === "string" && v.length > 0 ? v.slice(0, max) : typeof v === "number" ? String(v) : null);
+
+/**
+ * Reads the optional evidence object. Anything malformed is dropped field by field:
+ * evidence must never make a valid marking fail.
+ */
+export function parseGradingMeta(v: unknown): GradingMeta | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const m = v as Record<string, unknown>;
+  const rules = Array.isArray(m.rules) ? m.rules.filter((x): x is string => typeof x === "string" && /^[a-z0-9_]{1,40}$/.test(x)).slice(0, 20) : [];
+  return {
+    promptVersion: shortStr(m.prompt_version, 40),
+    rules,
+    gate: m.gate === true,
+    forced: m.forced === true,
+    capped: m.capped === true,
+    aiVerdict: typeof m.ai_verdict === "string" && VERDICTS.includes(m.ai_verdict) ? m.ai_verdict : null,
+    executionId: shortStr(m.execution_id, 64),
+    inputChars: nonNeg(m.input_chars),
+    outputChars: nonNeg(m.output_chars),
+    inputTokens: nonNeg(m.input_tokens),
+    outputTokens: nonNeg(m.output_tokens),
+  };
+}
 
 function toPair(v: unknown): Bi | null {
   if (Array.isArray(v) && v.length >= 1 && v.every((x) => typeof x === "string")) {
@@ -61,7 +103,14 @@ export function parseN8nResponse(body: unknown): N8nMarking | null {
     model: typeof b.model === "string" ? b.model : null,
     tokens: num(b.tokens),
     cost: num(b.cost ?? b.estimated_cost),
+    meta: parseGradingMeta(b.meta),
   };
+}
+
+/** n8n timeout; N8N_TIMEOUT_MS env can lower it (used by the local test stack). */
+export function n8nTimeoutMs(): number {
+  const v = Number(process.env.N8N_TIMEOUT_MS);
+  return Number.isFinite(v) && v >= 500 && v <= N8N_TIMEOUT_MS ? v : N8N_TIMEOUT_MS;
 }
 
 /** Sends one answer to the n8n marking webhook. Server only: the key never reaches the browser. */
@@ -72,7 +121,7 @@ export async function callN8n(exerciseSlug: string, answer: string): Promise<N8n
   if (!url || !key) return { ok: false, kind: "not_configured", error: "N8N_GRADE_URL or N8N_API_KEY is not set", latencyMs: 0 };
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), N8N_TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), n8nTimeoutMs());
   try {
     const res = await fetch(url, {
       method: "POST",
@@ -95,7 +144,7 @@ export async function callN8n(exerciseSlug: string, answer: string): Promise<N8n
     return { ok: true, data, latencyMs };
   } catch (e) {
     const latencyMs = Date.now() - start;
-    if ((e as Error).name === "AbortError") return { ok: false, kind: "timeout", error: `n8n did not answer within ${N8N_TIMEOUT_MS / 1000} seconds`, latencyMs };
+    if ((e as Error).name === "AbortError") return { ok: false, kind: "timeout", error: `n8n did not answer within ${n8nTimeoutMs() / 1000} seconds`, latencyMs };
     return { ok: false, kind: "network", error: "Could not reach n8n: " + (e as Error).message, latencyMs };
   } finally {
     clearTimeout(timer);
