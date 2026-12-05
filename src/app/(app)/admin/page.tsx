@@ -44,19 +44,24 @@ export default async function AdminPage() {
       .eq("status", "open")
       .order("created_at", { ascending: false })
       .limit(50),
-    sb.from("ai_evaluation_logs").select("user_id, status, tokens, estimated_cost").gte("created_at", monthStart).limit(10000),
+    sb.from("ai_evaluation_logs").select("user_id, status, tokens, estimated_cost, actual_cost, commercial_cost_est, feature").gte("created_at", monthStart).limit(10000),
     sb.from("admin_reports").select("id, created_at, period_start, period_end, summary, source").order("created_at", { ascending: false }).limit(1),
   ]);
   const report = reports.data?.[0];
-  const costBy = new Map<string, { cost: number; tokens: number; calls: number }>();
-  let totalCost = 0, totalCalls = 0, failedCalls = 0;
+  // Two costs per call (decision D9): what the project actually pays for the course-provided
+  // model, and what the same tokens would cost on a paid API. Rows from before Phase 1A only
+  // have the old single estimate, which is shown as the commercial figure.
+  const costBy = new Map<string, { cost: number; actual: number; tokens: number; calls: number }>();
+  let totalCost = 0, totalActual = 0, totalCalls = 0, failedCalls = 0;
   for (const l of aiLogs.data ?? []) {
     totalCalls++;
     if (l.status !== "success") failedCalls++;
-    const c = Number(l.estimated_cost ?? 0);
+    const c = Number(l.commercial_cost_est ?? l.estimated_cost ?? 0);
+    const a = Number(l.actual_cost ?? 0);
     totalCost += c;
-    const cur = costBy.get(l.user_id) ?? { cost: 0, tokens: 0, calls: 0 };
-    costBy.set(l.user_id, { cost: cur.cost + c, tokens: cur.tokens + (l.tokens ?? 0), calls: cur.calls + 1 });
+    totalActual += a;
+    const cur = costBy.get(l.user_id) ?? { cost: 0, actual: 0, tokens: 0, calls: 0 };
+    costBy.set(l.user_id, { cost: cur.cost + c, actual: cur.actual + a, tokens: cur.tokens + (l.tokens ?? 0), calls: cur.calls + 1 });
   }
   const PKR_PER_USD = 280;
   const money = (usd: number) => `$${usd.toFixed(4)} (Rs ${(usd * PKR_PER_USD).toFixed(2)})`;
@@ -86,12 +91,13 @@ export default async function AdminPage() {
         )}
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-4" data-testid="admin-totals">
+      <section className="grid gap-3 sm:grid-cols-5" data-testid="admin-totals">
         {[
           ["Sign-ups", String(profiles.data?.length ?? 0)],
           ["AI calls this month", String(totalCalls)],
           ["Failed AI calls", String(failedCalls)],
-          ["AI cost this month (est.)", money(totalCost)],
+          ["AI cost this month (actual)", money(totalActual)],
+          ["AI cost this month (commercial est.)", money(totalCost)],
         ].map(([k, v]) => (
           <div key={k} className="card p-4">
             <div className="text-xs font-semibold text-muted">{k}</div>
@@ -108,7 +114,7 @@ export default async function AdminPage() {
               <th className="py-2">User</th>
               <th className="py-2">Plan</th>
               <th className="py-2 text-right">AI-marked this month</th>
-              <th className="py-2 text-right">AI cost (est.)</th>
+              <th className="py-2 text-right">AI cost (commercial est.)</th>
               <th className="py-2 text-right">XP</th>
               <th className="py-2 text-right">Lessons</th>
               <th className="py-2 text-right">Last active</th>
@@ -131,7 +137,7 @@ export default async function AdminPage() {
                   </td>
                   <td className="py-2 text-right" data-testid="ai-cost">
                     {ai ? money(ai.cost) : "-"}
-                    {ai && <div className="text-xs text-muted">{ai.tokens.toLocaleString()} tokens</div>}
+                    {ai && <div className="text-xs text-muted">{ai.tokens.toLocaleString()} tokens · actual {money(ai.actual)}</div>}
                   </td>
                   <td className="py-2 text-right">{s?.total_xp ?? 0}</td>
                   <td className="py-2 text-right">{s?.lessons_completed ?? 0}</td>
@@ -169,9 +175,23 @@ export default async function AdminPage() {
                       <p className="mt-1 whitespace-pre-wrap text-sm">Answer: {sub?.submitted_answer}</p>
                       <p className="mt-1 text-xs text-muted">{r.reason}</p>
                     </div>
-                    <form action={resolveReview}>
+                    <form action={resolveReview} className="flex w-full max-w-xs flex-col gap-2" data-testid="review-form">
                       <input type="hidden" name="id" value={r.id} />
-                      <button className="btn btn-ghost btn-sm">Mark resolved</button>
+                      <label className="text-xs font-semibold text-muted">
+                        Your verdict
+                        <select name="admin_verdict" required defaultValue="" className="mt-1 w-full rounded-lg border-2 border-line bg-white p-1.5 text-sm text-ink">
+                          <option value="" disabled>Choose…</option>
+                          <option value="correct">Correct</option>
+                          <option value="partly">Partly</option>
+                          <option value="incorrect">Incorrect</option>
+                          <option value="unsure">Still unclear</option>
+                        </select>
+                      </label>
+                      <label className="text-xs font-semibold text-muted">
+                        Note (optional)
+                        <textarea name="admin_note" maxLength={1000} rows={2} className="mt-1 w-full rounded-lg border-2 border-line bg-white p-1.5 text-sm text-ink" />
+                      </label>
+                      <button className="btn btn-ghost btn-sm">Save and resolve</button>
                     </form>
                   </div>
                 </li>
