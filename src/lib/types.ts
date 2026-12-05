@@ -53,7 +53,7 @@ export type PublicCourse = {
   description: Bi;
   skillCategory: string;
   difficulty: string;
-  icon: "megaphone" | "sheet";
+  icon: "megaphone" | "sheet" | "briefcase" | "palette";
   modules: PublicModule[];
 };
 

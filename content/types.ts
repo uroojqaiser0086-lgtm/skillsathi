@@ -92,6 +92,6 @@ export type CourseDef = {
   skillCategory: string;
   difficulty: "beginner" | "intermediate" | "advanced";
   status: "published" | "draft";
-  icon: "megaphone" | "sheet";
+  icon: "megaphone" | "sheet" | "briefcase" | "palette";
   modules: ModuleDef[];
 };

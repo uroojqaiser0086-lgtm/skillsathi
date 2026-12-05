@@ -13,6 +13,8 @@ export function PricingPage() {
     { label: { en: "Multiple choice and true/false practice", ur: "Multiple choice aur true/false practice" }, free: p({ en: "Unlimited", ur: "La mehdood" }), premium: p({ en: "Unlimited", ur: "La mehdood" }) },
     { label: { en: "Social Media Management for Beginners", ur: "Beginners ke liye Social Media Management" }, free: true, premium: true },
     { label: { en: "Excel for Work", ur: "Kaam ke liye Excel" }, free: true, premium: true },
+    { label: { en: "Freelancing Basics: Fiverr and Upwork", ur: "Freelancing ki Bunyaad: Fiverr aur Upwork" }, free: true, premium: true },
+    { label: { en: "Canva for Small Businesses", ur: "Chhote Businesses ke liye Canva" }, free: true, premium: true },
     { label: { en: "XP, streak, lessons and history", ur: "XP, streak, lessons aur history" }, free: true, premium: true },
     { label: { en: "Detailed insights per topic", ur: "Har topic par tafseeli insights" }, free: false, premium: true },
     { label: { en: "Personalised practice recommendations", ur: "Aap ke liye khaas practice suggestions" }, free: false, premium: true },

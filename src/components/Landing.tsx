@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BarChart3, Briefcase, CheckCircle2, Flame, GraduationCap, Languages, ListChecks, MessageSquareText, Megaphone, Sheet, Sparkles, Store, Target, Zap } from "lucide-react";
+import { ArrowRight, BarChart3, Briefcase, CheckCircle2, Flame, GraduationCap, Languages, ListChecks, Megaphone, MessageSquareText, Palette, Sheet, Sparkles, Store, Target, Zap } from "lucide-react";
 import type { PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { PublicNav, Footer } from "./PublicNav";
@@ -134,7 +134,7 @@ export function Landing({ courses }: { courses: PublicCourse[] }) {
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {courses.map((c) => {
               const lessons = c.modules.reduce((a, m) => a + m.lessons.length, 0);
-              const Icon = c.icon === "sheet" ? Sheet : Megaphone;
+              const Icon = c.icon === "sheet" ? Sheet : c.icon === "briefcase" ? Briefcase : c.icon === "palette" ? Palette : Megaphone;
               return (
                 <div key={c.slug} className="card p-6">
                   <div className="flex items-center gap-3">

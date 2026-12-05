@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Megaphone, Sheet } from "lucide-react";
+import { ArrowRight, Briefcase, Megaphone, Palette, Sheet } from "lucide-react";
 import { courseCompletion } from "@/lib/path";
 import type { PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
@@ -14,7 +14,7 @@ export function CourseList({ courses }: { courses: PublicCourse[] }) {
       <div className="grid gap-5 md:grid-cols-2">
         {courses.map((c) => {
           const cc = courseCompletion(c, progress);
-          const Icon = c.icon === "sheet" ? Sheet : Megaphone;
+          const Icon = c.icon === "sheet" ? Sheet : c.icon === "briefcase" ? Briefcase : c.icon === "palette" ? Palette : Megaphone;
           return (
             <Link key={c.id} href={`/learn/${c.slug}`} className="card focus-ring group flex flex-col p-6 transition hover:-translate-y-0.5 hover:border-jade-300" data-testid={`course-${c.slug}`}>
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-jade-100 text-jade-700">

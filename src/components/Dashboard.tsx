@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Crown, Dumbbell, Flame, Megaphone, Sheet, Sparkles, Target, Trophy, Zap } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Crown, Dumbbell, Flame, Sparkles, Target, Trophy, Zap } from "lucide-react";
 import { liveStreak, pkDate } from "@/lib/dates";
 import { courseCompletion, lessonHref, masteryByModule, nextLesson, weakAreas, flatLessons } from "@/lib/path";
 import type { PublicCourse } from "@/lib/types";
@@ -8,6 +8,7 @@ import { useApp } from "./AppProvider";
 import { useSubmissions } from "./useSubmissions";
 import { ProgressBar, ProgressRing, StatCard } from "./ui";
 import { gymSummary } from "./MistakeGym";
+import { CourseIcon } from "./CourseIcon";
 import { tierFor, useLeaderboard } from "./Leaderboard";
 
 export function Dashboard({ courses }: { courses: PublicCourse[] }) {
@@ -52,7 +53,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
             <>
               <div className="mt-3 flex items-center gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15">
-                  {current.icon === "sheet" ? <Sheet className="h-6 w-6" aria-hidden /> : <Megaphone className="h-6 w-6" aria-hidden />}
+                  <CourseIcon icon={current.icon} className="h-6 w-6" />
                 </span>
                 <h2 className="text-2xl font-extrabold">{p(current.name)}</h2>
               </div>
