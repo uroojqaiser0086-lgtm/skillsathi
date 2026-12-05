@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, MailCheck } from "lucide-react";
 import * as authService from "@/services/authService";
 import type { Bi } from "@/lib/types";
 import { useApp } from "./AppProvider";
@@ -19,6 +19,48 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Bi | null>(null);
   const [info, setInfo] = useState<Bi | null>(null);
+  // "code" = waiting for the learner to type the code we emailed them.
+  const [step, setStep] = useState<"form" | "code">("form");
+  const [code, setCode] = useState("");
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(id);
+  }, [cooldown]);
+
+  async function goNext() {
+    await refresh();
+    const next = params.get("next");
+    router.replace(mode === "signup" ? "/onboarding" : next && next.startsWith("/") ? next : "/dashboard");
+  }
+
+  async function onVerify(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setInfo(null);
+    const r = await authService.verifyEmailCode(email, code);
+    if (!r.ok) {
+      setError(r.error);
+      setBusy(false);
+      return;
+    }
+    await goNext();
+  }
+
+  async function onResend() {
+    setError(null);
+    setInfo(null);
+    const r = await authService.resendEmailCode(email);
+    if (!r.ok) {
+      setError(r.error);
+      return;
+    }
+    setCooldown(60);
+    setInfo({ en: "New code sent. Check your inbox and spam folder.", ur: "Naya code bhej diya. Inbox aur spam folder dekhein." });
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -27,18 +69,23 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setInfo(null);
     const r = mode === "signup" ? await authService.signUp({ email, password, fullName }) : await authService.signIn({ email, password });
     if (!r.ok) {
-      setError(r.error);
+      if (r.unconfirmed) {
+        // Logged in with an email that was never verified: send a fresh code and ask for it.
+        await authService.resendEmailCode(email);
+        setCooldown(60);
+        setStep("code");
+        setInfo(r.error);
+      } else setError(r.error);
       setBusy(false);
       return;
     }
     if (r.needsConfirmation) {
-      setInfo({ en: t("checkEmail"), ur: t("checkEmail") });
+      setStep("code");
+      setCooldown(60);
       setBusy(false);
       return;
     }
-    await refresh();
-    const next = params.get("next");
-    router.replace(mode === "signup" ? "/onboarding" : next && next.startsWith("/") ? next : "/dashboard");
+    await goNext();
   }
 
   const urlError = params.get("error");
@@ -50,6 +97,70 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <LangToggle compact />
       </div>
       <div className="card mt-10 w-full max-w-md p-6 sm:p-8">
+        {step === "code" ? (
+          <form onSubmit={onVerify} className="space-y-4" noValidate data-testid="verify-step">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
+              <MailCheck className="h-6 w-6" aria-hidden />
+            </span>
+            <h1 className="text-3xl font-extrabold">{p({ en: "Check your email", ur: "Apni email dekhein" })}</h1>
+            <p className="text-sm text-muted">
+              {p({ en: "We sent a verification code to", ur: "Hum ne verification code bheja hai" })} <strong className="text-ink">{email}</strong>.{" "}
+              {p({ en: "Type it below to finish.", ur: "Neeche likh kar mukammal karein." })}
+            </p>
+            <label className="block">
+              <span className="mb-1 block text-sm font-bold">{p({ en: "Verification code", ur: "Verification code" })}</span>
+              <input
+                className="input text-center font-display text-2xl tracking-[0.4em]"
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                data-testid="code-input"
+                autoFocus
+                required
+              />
+            </label>
+            {error && (
+              <p role="alert" className="flex items-start gap-2 rounded-xl bg-coral-50 p-3 text-sm font-semibold text-coral-700">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                {p(error)}
+              </p>
+            )}
+            {info && (
+              <p role="status" className="flex items-start gap-2 rounded-xl bg-jade-50 p-3 text-sm font-semibold text-jade-700">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                {p(info)}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary w-full" disabled={busy || code.length < 6} data-testid="verify-btn">
+              {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              {p({ en: "Verify email", ur: "Email verify karein" })}
+            </button>
+            <div className="flex items-center justify-between text-sm">
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 font-bold text-muted hover:text-ink"
+                onClick={() => {
+                  setStep("form");
+                  setCode("");
+                  setError(null);
+                  setInfo(null);
+                }}
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden /> {p({ en: "Change email", ur: "Email badlein" })}
+              </button>
+              <button type="button" className="font-bold text-jade-700 disabled:text-muted" onClick={onResend} disabled={cooldown > 0} data-testid="resend-btn">
+                {cooldown > 0
+                  ? p({ en: `Resend in ${cooldown}s`, ur: `${cooldown}s mein dobara bhejein` })
+                  : p({ en: "Resend code", ur: "Code dobara bhejein" })}
+              </button>
+            </div>
+            <p className="text-xs text-muted">{p({ en: "Can't find it? Check your spam folder.", ur: "Nahi mila? Spam folder dekhein." })}</p>
+          </form>
+        ) : (
+        <>
         <h1 className="text-3xl font-extrabold">{mode === "signup" ? t("createYourAccount") : t("welcomeBack")}</h1>
         <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
           {mode === "signup" && (
@@ -99,6 +210,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             {mode === "signup" ? t("login") : t("signup")}
           </Link>
         </p>
+        </>
+        )}
       </div>
     </div>
   );

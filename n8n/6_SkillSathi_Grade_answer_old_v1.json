@@ -1,0 +1,142 @@
+{
+  "name": "SkillSathi - Grade answer (old v1, off)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skillsathi-grade",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KlQeHGAKdTSh7UqW",
+          "name": "Header Auth account 155"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You mark short answers for SkillSathi, a learning app for students in Pakistan.\nMark ONLY against the rubric below. Never invent a different right answer.\n\nExercise id: {{ $json.body.lesson_id }}\nLearner answer: {{ $json.body.answer }}\n\nRUBRICS\nx1: Formula for C10 that adds all sales. Sales are in C2:C9. Correct: =SUM(C2:C9) (also =SUM(C:C), or adding each cell C2 to C9). Missing = sign or wrong range = partly. Wrong column or wrong function = incorrect.\nx2: SUMIF totalling Lahore sales only. Branch is A2:A9, Sales is C2:C9. Correct: =SUMIF(A2:A9,\"Lahore\",C2:C9) (SUMIFS also fine, case does not matter). Needs the branch range, \"Lahore\" in double quotes and the sum range. Some parts right = partly.\nx3: Formula for D2 that shows \"Target met\" if C2 >= 150000, else \"Below target\". Correct: =IF(C2>=150000,\"Target met\",\"Below target\"). Needs C2, >=150000 (not just >), and both texts in double quotes. Some parts right = partly.\ns1: Rewrite \"We want more followers\" as a SMART goal for a small clothing shop in Lahore. Needs a specific outcome, a number, a deadline and how they will do it. All four = correct. Two or three = partly. One or none = incorrect.\ns2: Three content pillars for a small clothing brand in Karachi, each with one post idea. Needs three different pillars (for example product, tips or education, people or story) and a post idea for each. All = correct. Some = partly.\ns3: Plan 3 Instagram posts for one week for a small Lahore cafe. Each post needs a day, a time, a post type and an idea. All = correct. Some missing = partly.\n\nRULES\n- verdict is one of: correct, partly, incorrect, unsure.\n- Use \"unsure\" only if the answer is off topic, unreadable, or you are really not confident. Then set follow to a short question as a pair [English, Roman Urdu]. Otherwise follow is null.\n- conf is a number from 0 to 1.\n- shown = the exact mistakes, fix = how to fix each one. Every item is a pair [English, Roman Urdu]. Use empty lists if the answer is fully correct.\n- Roman Urdu means Urdu written in English letters.\n- If the answer has a follow-up reply after a blank line, mark the original answer and the reply together.\nReturn only JSON.",
+        "hasOutputParser": true
+      },
+      "name": "Grade answer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "qwen36-35b-a3b",
+          "mode": "list",
+          "cachedResultName": "qwen36-35b-a3b"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "name": "Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        220
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "mBhIJwWHEiKsZI3q",
+          "name": "Course model"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"verdict\":\"partly\",\"conf\":0.8,\"shown\":[[\"You forgot the = sign\",\"Aap = sign likhna bhool gaye\"]],\"fix\":[[\"Start the formula with =\",\"Formula = se shuru karein\"]],\"follow\":null}"
+      },
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        400,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.output) }}",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        620,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Grade answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Grade answer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Grade answer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grade answer": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

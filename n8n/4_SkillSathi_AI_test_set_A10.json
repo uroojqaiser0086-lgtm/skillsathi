@@ -1,0 +1,131 @@
+{
+  "name": "SkillSathi - AI test set (A10)",
+  "nodes": [
+    {
+      "name": "Run test set",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Webhook URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { url: 'https://n8n.devplusops.com/webhook/skillsathi-grade' } }];"
+      }
+    },
+    {
+      "name": "Test cases",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{\"json\": {\"lesson_id\": \"x1\", \"answer\": \"=SUM(C2:C9)\", \"expected\": \"correct\"}}, {\"json\": {\"lesson_id\": \"x1\", \"answer\": \"SUM(C2:C9)\", \"expected\": \"partly\"}}, {\"json\": {\"lesson_id\": \"x1\", \"answer\": \"=SUM(A2:A9)\", \"expected\": \"incorrect\"}}, {\"json\": {\"lesson_id\": \"x1\", \"answer\": \"=SUM(Sales)\", \"expected\": \"unsure\"}}, {\"json\": {\"lesson_id\": \"x2\", \"answer\": \"=SUMIF(A2:A9,\\\"Lahore\\\",C2:C9)\", \"expected\": \"correct\"}}, {\"json\": {\"lesson_id\": \"x2\", \"answer\": \"=SUMIF(A2:A9,Lahore,C2:C9)\", \"expected\": \"partly\"}}, {\"json\": {\"lesson_id\": \"x2\", \"answer\": \"=SUM(C2:C9)\", \"expected\": \"incorrect\"}}, {\"json\": {\"lesson_id\": \"x2\", \"answer\": \"=SUMIF(Branch,\\\"Lahore\\\",Sales)\", \"expected\": \"unsure\"}}, {\"json\": {\"lesson_id\": \"x3\", \"answer\": \"=IF(C2>=150000,\\\"Target met\\\",\\\"Below target\\\")\", \"expected\": \"correct\"}}, {\"json\": {\"lesson_id\": \"x3\", \"answer\": \"=IF(C2>150000,\\\"Target met\\\",\\\"Below target\\\")\", \"expected\": \"partly\"}}, {\"json\": {\"lesson_id\": \"x3\", \"answer\": \"=SUM(C2)\", \"expected\": \"incorrect\"}}, {\"json\": {\"lesson_id\": \"x3\", \"answer\": \"=IF(Sales>=150000,\\\"Target met\\\",\\\"Below target\\\")\", \"expected\": \"unsure\"}}, {\"json\": {\"lesson_id\": \"s1\", \"answer\": \"Grow our Instagram followers from 1,200 to 2,000 by 30 June by posting 3 reels a week about new arrivals and replying to every comment.\", \"expected\": \"correct\"}}, {\"json\": {\"lesson_id\": \"s1\", \"answer\": \"Get 500 more followers on Instagram.\", \"expected\": \"partly\"}}, {\"json\": {\"lesson_id\": \"s1\", \"answer\": \"We want more followers and likes.\", \"expected\": \"incorrect\"}}, {\"json\": {\"lesson_id\": \"s1\", \"answer\": \"SMART\", \"expected\": \"unsure\"}}, {\"json\": {\"lesson_id\": \"s2\", \"answer\": \"1. New arrivals: a carousel of the Eid lawn collection with prices in PKR. 2. Styling tips: a reel showing three ways to wear one dupatta. 3. Behind the scenes: a story of our tailor finishing an order in Karachi.\", \"expected\": \"correct\"}}, {\"json\": {\"lesson_id\": \"s2\", \"answer\": \"Product posts, styling tips and behind the scenes.\", \"expected\": \"partly\"}}, {\"json\": {\"lesson_id\": \"s2\", \"answer\": \"Post every day and use lots of hashtags.\", \"expected\": \"incorrect\"}}, {\"json\": {\"lesson_id\": \"s2\", \"answer\": \"pillars\", \"expected\": \"unsure\"}}, {\"json\": {\"lesson_id\": \"s3\", \"answer\": \"Monday 6 pm: reel of our new cold coffee. Wednesday 1 pm: carousel of the lunch deal for PKR 850. Saturday 8 pm: story poll asking which cake to bake next.\", \"expected\": \"correct\"}}, {\"json\": {\"lesson_id\": \"s3\", \"answer\": \"Post a reel, a carousel and a story this week about our coffee.\", \"expected\": \"partly\"}}, {\"json\": {\"lesson_id\": \"s3\", \"answer\": \"Post whenever we have time.\", \"expected\": \"incorrect\"}}, {\"json\": {\"lesson_id\": \"s3\", \"answer\": \"Mon, Wed, Sat\", \"expected\": \"unsure\"}}];"
+      }
+    },
+    {
+      "name": "Mark with grading webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $(\"Webhook URL\").first().json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lesson_id: $json.lesson_id, answer: $json.answer }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KlQeHGAKdTSh7UqW",
+          "name": "Header Auth account 155"
+        }
+      }
+    },
+    {
+      "name": "Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cases = $('Test cases').all().map(i => i.json);\nconst out = $input.all().map((it, i) => ({ ...cases[i], got: it.json.verdict || 'error' }));\nconst ok = out.filter(r => r.got === r.expected).length;\nconst by = {};\nfor (const r of out) { by[r.expected] = by[r.expected] || [0, 0]; by[r.expected][1]++; if (r.got === r.expected) by[r.expected][0]++; }\nconst misses = out.filter(r => r.got !== r.expected).map(r => `${r.lesson_id} \"${r.answer.slice(0, 40)}\" expected ${r.expected}, got ${r.got}`);\nreturn [{ json: { correct: ok, total: out.length, percent: Math.round(ok / out.length * 100), byExpected: by, misses } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Run test set": {
+      "main": [
+        [
+          {
+            "node": "Webhook URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook URL": {
+      "main": [
+        [
+          {
+            "node": "Test cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test cases": {
+      "main": [
+        [
+          {
+            "node": "Mark with grading webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark with grading webhook": {
+      "main": [
+        [
+          {
+            "node": "Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

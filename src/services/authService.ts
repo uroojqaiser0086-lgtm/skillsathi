@@ -6,7 +6,7 @@ import { browserSupabase } from "@/lib/supabase/client";
 import type { AuthUser, Bi, Lang, Profile } from "@/lib/types";
 import { newDemoUser, readDemo, withDemoUser, writeDemo } from "./demo/store";
 
-export type AuthResult = { ok: true; needsConfirmation?: boolean } | { ok: false; error: Bi };
+export type AuthResult = { ok: true; needsConfirmation?: boolean } | { ok: false; error: Bi; unconfirmed?: boolean };
 
 export type ProfilePatch = Partial<Pick<Profile, "fullName" | "preferredLanguage" | "skillLevel" | "learningGoals">> & {
   markOnboarded?: boolean;
@@ -82,6 +82,8 @@ export async function signIn(input: { email: string; password: string }): Promis
   if (!email || !input.password) return err("Please enter your email and password.", "Email aur password likhein.");
   if (isSupabaseMode) {
     const { error } = await browserSupabase().auth.signInWithPassword({ email, password: input.password });
+    if (error && error.message.toLowerCase().includes("email not confirmed"))
+      return { ok: false, unconfirmed: true, error: { en: "Please verify your email first. We sent you a new code.", ur: "Pehle apni email verify karein. Hum ne naya code bhej diya hai." } };
     return error ? friendlyAuthError(error.message) : { ok: true };
   }
   const db = readDemo();
@@ -90,6 +92,32 @@ export async function signIn(input: { email: string; password: string }): Promis
   db.sessionUserId = u.id;
   writeDemo(db);
   return { ok: true };
+}
+
+/** Checks the code from the "confirm your email" message and logs the learner in. */
+export async function verifyEmailCode(rawEmail: string, rawCode: string): Promise<AuthResult> {
+  const email = rawEmail.trim().toLowerCase();
+  const code = rawCode.replace(/\s+/g, "");
+  if (!/^\d{6,8}$/.test(code)) return err("Enter the code from the email (numbers only).", "Email wala code likhein (sirf numbers).");
+  if (!isSupabaseMode) return { ok: true };
+  const { error } = await browserSupabase().auth.verifyOtp({ email, token: code, type: "email" });
+  if (!error) return { ok: true };
+  const m = error.message.toLowerCase();
+  if (m.includes("expired") || m.includes("invalid"))
+    return err("That code is wrong or has expired. Check the latest email or send a new code.", "Yeh code ghalat hai ya expire ho gaya. Nayi email dekhein ya naya code mangwayein.");
+  return friendlyAuthError(error.message);
+}
+
+/** Sends a fresh sign-up code to an email that is not verified yet. */
+export async function resendEmailCode(rawEmail: string): Promise<AuthResult> {
+  const email = rawEmail.trim().toLowerCase();
+  if (!isSupabaseMode) return { ok: true };
+  const { error } = await browserSupabase().auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
+  });
+  return error ? friendlyAuthError(error.message) : { ok: true };
 }
 
 export async function signOut(): Promise<void> {

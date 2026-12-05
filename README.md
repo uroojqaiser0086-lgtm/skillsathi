@@ -96,16 +96,19 @@ Things to set in n8n (the code does not change the workflow):
 - n8n sometimes wraps the item in an array (`[ {...} ]`); the app accepts that too, and a
   `conf` given as a percent (e.g. `82`) is read as 0.82.
 
-### The three n8n workflows
+### The n8n workflows
 
-Importable files are in `n8n/`. All three use the same **Header Auth** credential
-(header `X-Api-Key`, value = `N8N_API_KEY`) and the same OpenAI credential (`gpt-4o-mini`).
+Importable files are in `n8n/`. They use a **Header Auth** credential (header `X-Api-Key`, value =
+`N8N_API_KEY`) and an OpenAI-compatible credential for the course model (`qwen36-35b-a3b`).
 
 | File | Trigger | What it does |
 | --- | --- | --- |
-| `1_SkillSathi_Grade_answer_v2.json` | Webhook `POST /webhook/skillsathi-grade` | Marks x1-x3 and s1-s3 against the rubric (described above). v2 adds a "checks" step and clear rules for `unsure`. |
-| `2_SkillSathi_Weekly_report.json` | Schedule, Mondays 9:00 (Asia/Karachi) | Calls `GET /api/n8n/weekly-stats`, has the AI write a short report, and posts it to `POST /api/n8n/weekly-report`. The latest report shows on `/admin`. |
-| `3_SkillSathi_Certificate_post.json` | Webhook `POST /webhook/skillsathi-share` | When a learner claims a certificate, the app sends `{name, course, score, lessons}`; the AI returns `{linkedin, whatsapp}` captions shown on the certificate page. If it fails, a template is used and the error goes to `error_log`. |
+| `1_SkillSathi_Grade_answer.json` | Webhook `POST /webhook/skillsathi-grade` | Live marking for x1-x3 and s1-s3. A code step picks the rubric and runs rule checks (too short to judge, range names the sheet does not have, missing Lahore condition, not an IF, `>` instead of `>=`, and so on). The model marks against that one rubric, then the rules can cap the verdict. Scored 92-96% on the 24-answer test set. |
+| `2_SkillSathi_Weekly_report.json` | Schedule, Mondays 9:00 (Asia/Karachi) | Calls `GET /api/n8n/weekly-stats`, has the model write a short report, posts it to `POST /api/n8n/weekly-report`. Shown on `/admin`. |
+| `3_SkillSathi_Certificate_post.json` | Webhook `POST /webhook/skillsathi-share` | Writes a LinkedIn post and a Roman Urdu WhatsApp message for a new certificate. Falls back to a template if it fails. |
+| `4_SkillSathi_AI_test_set_A10.json` | Manual | Sends the 24 test answers to the live grading webhook and scores them. |
+| `5_SkillSathi_Prompt_comparison.json` | Manual | Old vs rewritten prompt on the same model (54% vs 50%): shows a prompt change alone did not fix accuracy. |
+| `6_SkillSathi_Grade_answer_old_v1.json` | (off) | The first grading workflow, kept for comparison. |
 
 The app finds the share webhook by swapping the last part of `N8N_GRADE_URL` for
 `skillsathi-share`; set `N8N_SHARE_URL` to override. The two `/api/n8n/*` routes only accept
