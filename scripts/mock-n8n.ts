@@ -13,14 +13,18 @@
  *   contains "__500__"       -> returns HTTP 500
  *   contains "__notjson__"   -> returns plain text
  *   contains "__unsure__"    -> returns verdict "unsure" with a follow-up
+ *   contains "__legacy__"    -> returns the old response shape (no `meta`, grade-v3)
+ *   contains "__badmeta__"   -> valid marking with a malformed `meta` object
+ *   contains "__slow__"      -> answers normally after MOCK_SLOW_MS (default 1500 ms)
+ * Otherwise the response includes `meta` like the grade-v3.1 workflow.
  * GET /__hits returns how many marking requests were received.
+ *
+ * Tests can also start it in-process: startMockN8n({ port, key }).
  */
-import { createServer } from "node:http";
+import { createServer, type Server } from "node:http";
 import { evaluateDemo } from "../src/lib/server/demoEvaluator";
 import { COURSES } from "../content/index";
 
-const PORT = Number(process.env.PORT ?? 5679);
-const KEY = process.env.MOCK_N8N_KEY ?? "test-key";
 let hits = 0;
 
 function find(slug: string) {
@@ -28,7 +32,12 @@ function find(slug: string) {
   return null;
 }
 
-createServer((req, res) => {
+export function startMockN8n(opts: { port: number; key: string; timeoutWaitMs?: number; slowMs?: number }): Promise<Server> {
+  const KEY = opts.key;
+  const TIMEOUT_WAIT = opts.timeoutWaitMs ?? 60_000;
+  const SLOW = opts.slowMs ?? Number(process.env.MOCK_SLOW_MS ?? 1500);
+  let execution = 1000;
+  const server = createServer((req, res) => {
   if (req.method === "GET" && req.url === "/__hits") {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify({ hits }));
@@ -53,7 +62,8 @@ createServer((req, res) => {
       return res.end("bad json");
     }
     const answer = body.answer ?? "";
-    if (answer.includes("__timeout__")) await new Promise((r) => setTimeout(r, 60_000));
+    if (answer.includes("__timeout__")) await new Promise((r) => setTimeout(r, TIMEOUT_WAIT));
+    if (answer.includes("__slow__")) await new Promise((r) => setTimeout(r, SLOW));
     if (answer.includes("__500__")) {
       res.writeHead(500);
       return res.end("Workflow error");
@@ -75,17 +85,41 @@ createServer((req, res) => {
       ? { verdict: "unsure", confidence: 0.3, shown: [], fix: [], follow: { en: "Can you explain your answer a little more?", ur: "Kya aap apna jawab thora aur samjha sakte hain?" } }
       : evaluateDemo(ex, answer);
     const pair = (b: { en: string; ur: string }) => [b.en, b.ur];
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(
-      JSON.stringify({
-        verdict: r.verdict,
-        conf: r.confidence,
-        shown: r.shown.map(pair),
-        fix: r.fix.map(pair),
-        follow: r.follow ? pair(r.follow) : null,
+    const out: Record<string, unknown> = {
+      verdict: r.verdict,
+      conf: r.confidence,
+      shown: r.shown.map(pair),
+      fix: r.fix.map(pair),
+      follow: r.follow ? pair(r.follow) : null,
+      model: "mock-rule-based",
+    };
+    if (answer.includes("__legacy__")) out.tokens = 0;
+    else if (answer.includes("__badmeta__")) out.meta = { prompt_version: 42, rules: "not-a-list", input_chars: -5, execution_id: { x: 1 } };
+    else
+      out.meta = {
+        prompt_version: "mock-v3.1",
         model: "mock-rule-based",
-        tokens: 0,
-      }),
-    );
+        rules: r.verdict === "correct" ? [] : ["mock_rule"],
+        gate: r.verdict === "unsure",
+        forced: false,
+        capped: r.verdict === "partly",
+        ai_verdict: r.verdict,
+        execution_id: String(++execution),
+        input_chars: 2000 + answer.length,
+        output_chars: 300,
+      };
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(out));
   });
-}).listen(PORT, () => console.log(`MOCK n8n (not AI) listening on http://localhost:${PORT}/webhook/grade`));
+  });
+  return new Promise((ok) => server.listen(opts.port, "127.0.0.1", () => ok(server)));
+}
+
+export const mockHits = () => hits;
+
+if (require.main === module) {
+  const PORT = Number(process.env.PORT ?? 5679);
+  startMockN8n({ port: PORT, key: process.env.MOCK_N8N_KEY ?? "test-key" }).then(() =>
+    console.log(`MOCK n8n (not AI) listening on http://localhost:${PORT}/webhook/grade`),
+  );
+}

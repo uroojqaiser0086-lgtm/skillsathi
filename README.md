@@ -179,3 +179,15 @@ scripts/                 seed generator, tests, mock n8n
 
 Plans and limits live in `src/config/plans.ts`. "Premium" is a test-mode switch that only
 changes `profiles.plan`; no payment is taken.
+
+## Testing (added in Phase 1A)
+
+| Command | What it runs | Needs |
+|---|---|---|
+| `npm run typecheck` | TypeScript check | nothing |
+| `npm test` | 42 unit tests: content checks, code-marked questions, n8n grading code (old vs new), n8n response parsing, AI costs | nothing |
+| `npm run test:integration` | 42 tests against a throwaway local stack: every migration on a fresh Postgres, PostgREST, mock n8n. Covers quotas, concurrency, rate limits, recovery, privileges, and the n8n failure test T22 | Postgres binaries in `/usr/lib/postgresql/<version>/bin`; PostgREST is downloaded on first run |
+| `npm run stack` | Starts the local stack by hand and prints the env values to run `next dev` against it | same |
+| `tests/e2e/local-smoke.ts` | Browser test against the local stack (see the file header) | Chrome, plus `next dev` on the local stack |
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the type check, unit tests and integration tests on every push. None of these touch the production Supabase project or the live n8n workflow.
