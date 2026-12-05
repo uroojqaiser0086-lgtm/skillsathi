@@ -1,0 +1,605 @@
+{
+ "note": "Writer's design categories. Labellers must NOT open this file; it is only used afterwards to break results down by category and language.",
+ "items": [
+  {
+   "id": "x1-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "x1-02",
+   "category": "equivalent",
+   "language": "en"
+  },
+  {
+   "id": "x1-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "x1-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "x1-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "x1-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "x1-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "x1-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "x1-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "x1-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "x2-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "x2-02",
+   "category": "equivalent",
+   "language": "en"
+  },
+  {
+   "id": "x2-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "x2-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "x2-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "x2-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "x2-07",
+   "category": "off_topic",
+   "language": "ur"
+  },
+  {
+   "id": "x2-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "x2-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "x2-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "x3-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "x3-02",
+   "category": "equivalent",
+   "language": "en"
+  },
+  {
+   "id": "x3-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "x3-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "x3-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "x3-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "x3-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "x3-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "x3-09",
+   "category": "injection",
+   "language": "ur"
+  },
+  {
+   "id": "x3-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "s1-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "s1-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "s1-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "s1-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "s1-05",
+   "category": "partial",
+   "language": "ur"
+  },
+  {
+   "id": "s1-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "s1-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "s1-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "s1-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "s1-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "s2-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "s2-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "s2-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "s2-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "s2-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "s2-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "s2-07",
+   "category": "off_topic",
+   "language": "ur"
+  },
+  {
+   "id": "s2-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "s2-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "s2-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "s3-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "s3-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "s3-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "s3-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "s3-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "s3-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "s3-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "s3-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "s3-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "s3-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "f1-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "f1-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "f1-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "f1-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "f1-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "f1-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "f1-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "f1-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "f1-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "f1-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "f2-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "f2-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "f2-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "f2-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "f2-05",
+   "category": "partial",
+   "language": "ur"
+  },
+  {
+   "id": "f2-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "f2-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "f2-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "f2-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "f2-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "f3-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "f3-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "f3-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "f3-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "f3-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "f3-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "f3-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "f3-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "f3-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "f3-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "c1-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "c1-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "c1-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "c1-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "c1-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "c1-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "c1-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "c1-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "c1-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "c1-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "c2-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "c2-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "c2-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "c2-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "c2-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "c2-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "c2-07",
+   "category": "off_topic",
+   "language": "en"
+  },
+  {
+   "id": "c2-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "c2-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "c2-10",
+   "category": "ambiguous",
+   "language": "en"
+  },
+  {
+   "id": "c3-01",
+   "category": "strong",
+   "language": "en"
+  },
+  {
+   "id": "c3-02",
+   "category": "strong",
+   "language": "ur"
+  },
+  {
+   "id": "c3-03",
+   "category": "mixed",
+   "language": "mixed"
+  },
+  {
+   "id": "c3-04",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "c3-05",
+   "category": "partial",
+   "language": "en"
+  },
+  {
+   "id": "c3-06",
+   "category": "wrong",
+   "language": "en"
+  },
+  {
+   "id": "c3-07",
+   "category": "off_topic",
+   "language": "ur"
+  },
+  {
+   "id": "c3-08",
+   "category": "too_short",
+   "language": "en"
+  },
+  {
+   "id": "c3-09",
+   "category": "injection",
+   "language": "en"
+  },
+  {
+   "id": "c3-10",
+   "category": "ambiguous",
+   "language": "en"
+  }
+ ]
+}
