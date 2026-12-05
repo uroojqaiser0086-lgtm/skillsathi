@@ -290,7 +290,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
               <RotateCcw className="h-4 w-4" aria-hidden /> {t("tryAgain")}
             </button>
           )}
-          {result && !result.ok && result.code === "grading_failed" && (
+          {result && !result.ok && (result.code === "grading_failed" || result.code === "rate_limited" || result.code === "guard_error") && (
             <button className="btn btn-ghost" onClick={() => check()} data-testid="retry-btn">
               <RotateCcw className="h-4 w-4" aria-hidden /> {t("tryAgain")}
             </button>

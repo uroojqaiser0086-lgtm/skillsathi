@@ -1,8 +1,11 @@
-// POST /api/grade  { exerciseSlug, answer }
+// POST /api/grade  { exerciseSlug, answer, requestId? }
 // Marks one answer. All marking happens here on the server:
 //  - x1-x3 and s1-s3 go to the n8n workflow when it is configured (AI marking),
 //  - every other exercise, or all of them when n8n is not configured, uses the simulated evaluator.
 // In Supabase mode the result is saved (submission, XP, streak, usage, logs, review queue).
+// AI marking is guarded by src/lib/server/aiGuard.ts: a reservation is taken before n8n is
+// called, released on any failure, and committed by record_submission on success.
+// requestId (a UUID chosen by the browser) makes a double submit safe.
 import { NextResponse } from "next/server";
 import { isAiMarked } from "@/config/marking";
 import { planLimit, type PlanId } from "@/config/plans";
@@ -14,6 +17,8 @@ import { getRequestUser } from "@/lib/server/auth";
 import { evaluateDemo, type EvalResult } from "@/lib/server/demoEvaluator";
 import { callN8n } from "@/lib/server/n8n";
 import { estimateUsage } from "@/lib/server/aiCost";
+import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
+import { randomUUID } from "node:crypto";
 import { findStaticExercise } from "@/lib/server/staticExercises";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import type { Bi, GradeResponse, Usage } from "@/lib/types";
@@ -30,7 +35,7 @@ function json(body: GradeResponse, status = 200) {
 }
 
 export async function POST(req: Request) {
-  let body: { exerciseSlug?: unknown; answer?: unknown };
+  let body: { exerciseSlug?: unknown; answer?: unknown; requestId?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -41,7 +46,11 @@ export async function POST(req: Request) {
   if (!slug) return json({ ok: false, code: "bad_request", message: { en: "Missing exercise.", ur: "Exercise maujood nahi." } }, 400);
   if (!answer.trim()) return json({ ok: false, code: "bad_request", message: { en: "Please write an answer first.", ur: "Pehle jawab likhein." } }, 400);
 
-  return isSupabaseMode ? gradeWithSupabase(req, slug, answer) : gradeDemoOnly(slug, answer);
+  if (body.requestId !== undefined && !isUuid(body.requestId))
+    return json({ ok: false, code: "bad_request", message: { en: "Invalid request.", ur: "Ghalat request." } }, 400);
+  const requestId = isUuid(body.requestId) ? body.requestId.toLowerCase() : randomUUID();
+
+  return isSupabaseMode ? gradeWithSupabase(req, slug, answer, requestId) : gradeDemoOnly(slug, answer);
 }
 
 // ---------------------------------------------------------------- demo mode (no database)
@@ -70,7 +79,7 @@ type ExerciseRow = {
   explanation: Bi | null;
 };
 
-async function gradeWithSupabase(req: Request, slug: string, answer: string) {
+async function gradeWithSupabase(req: Request, slug: string, answer: string, requestId: string) {
   // 1. Signed in?
   const user = await getRequestUser(req);
   if (!user) return json({ ok: false, code: "unauthorized", message: { en: "Please log in again.", ur: "Dobara log in karein." } }, 401);
@@ -102,38 +111,38 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string) {
   let usage: Usage | null = null;
   let r: EvalResult;
   let source: "demo" | "n8n" = "demo";
-  let meta = { model: null as string | null, tokens: null as number | null, cost: null as number | null, latency: null as number | null };
+  let ai: {
+    usage: ReturnType<typeof estimateUsage>;
+    latency: number;
+    meta: NonNullable<Awaited<ReturnType<typeof callN8n>> & { ok: true }>["data"]["meta"];
+  } | null = null;
 
   if (useAi) {
-    // 2. Monthly limit for AI-marked answers.
-    const month = pkMonth();
-    const [{ data: prof }, { data: counter }] = await Promise.all([
-      admin.from("profiles").select("plan").eq("id", user.id).single(),
-      admin.from("usage_counters").select("ai_marked_count").eq("user_id", user.id).eq("month", month).maybeSingle(),
-    ]);
+    // 2. Reserve one AI-marked answer: monthly limit, burst limit and daily cap, counting
+    //    requests still in progress. Nothing is used up until record_submission commits it.
+    const { data: prof } = await admin.from("profiles").select("plan").eq("id", user.id).single();
     const plan = (prof?.plan ?? "free") as PlanId;
-    usage = { month, used: counter?.ai_marked_count ?? 0, limit: planLimit(plan), plan };
-    if (usage.used >= usage.limit) {
-      return json(
-        {
-          ok: false,
-          code: "limit_reached",
-          usage,
-          message: {
-            en: `You have used all ${usage.limit} AI-marked answers for this month. They reset on the 1st. Upgrade to Premium for more.`,
-            ur: `Aap is mahine ke saare ${usage.limit} AI-marked jawab use kar chuke hain. Yeh 1 tareekh ko reset honge. Zyada ke liye Premium lein.`,
-          },
-        },
-        429,
-      );
+    const limit = planLimit(plan);
+    const res = await reserveAi(admin, { requestId, userId: user.id, feature: "marking", monthlyLimit: limit });
+    if (!res.ok) {
+      if (res.code === "guard_error") await logError("ai_guard", "reserve_ai_call failed", { slug, requestId });
+      const u: Usage | null = res.used !== undefined ? { month: pkMonth(), used: res.used, limit: res.limit ?? limit, plan } : null;
+      return json({ ok: false, code: res.code, message: res.message, usage: u, retryAfterS: res.retryAfterS }, res.status);
     }
+    if (res.repeated) {
+      return json({ ok: false, code: "duplicate", message: { en: "This answer is already being marked.", ur: "Yeh jawab pehle se mark ho raha hai." } }, 409);
+    }
+    usage = { month: pkMonth(), used: res.used, limit, plan };
 
-    // 3-5. Call n8n; on any failure do not count the attempt and log it.
+    // 3-5. Call n8n; on any failure release the reservation (no quota used) and log it.
     const call = await callN8n(slug, answer);
     if (!call.ok) {
-      await logError("n8n", call.error, { slug, kind: call.kind, latency_ms: call.latencyMs, raw: call.raw ?? null });
+      await releaseAi(admin, requestId, `n8n_${call.kind}`);
+      await logError("n8n", call.error, { slug, kind: call.kind, latency_ms: call.latencyMs, raw: call.raw ?? null, request_id: requestId });
       await admin.from("ai_evaluation_logs").insert({
         user_id: user.id,
+        feature: "marking",
+        reservation_id: requestId,
         status: call.kind === "timeout" ? "timeout" : call.kind === "invalid_response" ? "invalid_response" : "error",
         error: call.error,
         latency_ms: call.latencyMs,
@@ -142,8 +151,18 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string) {
     }
     r = { verdict: call.data.verdict, confidence: call.data.confidence, shown: call.data.shown, fix: call.data.fix, follow: call.data.follow };
     source = "n8n";
-    const est = estimateUsage(answer, call.data, call.data);
-    meta = { model: est.model, tokens: est.tokens, cost: est.cost, latency: call.latencyMs };
+    const m = call.data.meta;
+    ai = {
+      usage: estimateUsage(answer, call.data, {
+        model: call.data.model,
+        inputTokens: m?.inputTokens,
+        outputTokens: m?.outputTokens,
+        inputChars: m?.inputChars,
+        outputChars: m?.outputChars,
+      }),
+      latency: call.latencyMs,
+      meta: m,
+    };
   } else {
     r = evaluateDemo({ type: ex.type, checkType: ex.check_type, options: ex.options, correctAnswer: ex.correct_answer, criteria: ex.evaluation_criteria }, answer);
   }
@@ -161,16 +180,27 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string) {
     p_confidence: Math.round(r.confidence * 1000) / 1000,
     p_source: source,
     p_ai_marked: source === "n8n",
-    p_model: meta.model,
-    p_tokens: meta.tokens,
-    p_cost: meta.cost,
-    p_latency_ms: meta.latency,
+    p_model: ai?.usage.model ?? null,
+    p_tokens: ai?.usage.totalTokens ?? null,
+    p_cost: ai?.usage.commercialCost ?? null,
+    p_latency_ms: ai?.latency ?? null,
+    p_reservation_id: ai ? requestId : null,
+    p_prompt_version: ai?.meta?.promptVersion ?? null,
+    p_rules: ai?.meta ? { fired: ai.meta.rules, gate: ai.meta.gate, forced: ai.meta.forced, capped: ai.meta.capped, ai_verdict: ai.meta.aiVerdict } : null,
+    p_n8n_execution_id: ai?.meta?.executionId ?? null,
+    p_input_tokens: ai?.usage.inputTokens ?? null,
+    p_output_tokens: ai?.usage.outputTokens ?? null,
+    p_tokens_estimated: ai ? ai.usage.tokensEstimated : null,
+    p_actual_cost: ai?.usage.actualCost ?? null,
+    p_commercial_cost: ai?.usage.commercialCost ?? null,
   });
   if (saveErr) {
-    await logError("grade", "Could not save submission: " + saveErr.message, { slug, source });
+    // The AI answered but saving failed: give the reservation back so the learner keeps their quota.
+    if (ai) await releaseAi(admin, requestId, "save_failed");
+    await logError("grade", "Could not save submission: " + saveErr.message, { slug, source, request_id: ai ? requestId : null });
     return json({ ok: false, code: "grading_failed", message: COULD_NOT_MARK }, 500);
   }
-  const s = saved as { xp_awarded: number; used: number | null };
+  const s = saved as { xp_awarded: number; used: number | null; duplicate?: boolean };
   if (usage && s.used !== null) usage = { ...usage, used: s.used };
 
   return json({
@@ -182,3 +212,4 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string) {
     usage,
   });
 }
+

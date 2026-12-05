@@ -123,9 +123,11 @@ export type GradeSuccess = {
 
 export type GradeFailure = {
   ok: false;
-  code: "limit_reached" | "grading_failed" | "unauthorized" | "bad_request" | "not_found";
+  code: "limit_reached" | "grading_failed" | "unauthorized" | "bad_request" | "not_found" | "rate_limited" | "ai_unavailable" | "duplicate" | "guard_error";
   message: Bi;
   usage?: Usage | null;
+  /** For rate_limited: seconds until another AI request is allowed. */
+  retryAfterS?: number;
 };
 
 export type GradeResponse = GradeSuccess | GradeFailure;
