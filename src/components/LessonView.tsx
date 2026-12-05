@@ -1,0 +1,120 @@
+"use client";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Lightbulb, Lock, MapPin, Sparkles, Target } from "lucide-react";
+import { lessonStates } from "@/lib/path";
+import type { LessonBundleClient } from "./lessonTypes";
+import { useApp } from "./AppProvider";
+import { SampleSheet } from "./SampleSheet";
+
+export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
+  const { t, p, progress } = useApp();
+  const { course, module, lesson } = bundle;
+  const state = lessonStates(course, progress).get(lesson.id) ?? "locked";
+  const base = `/learn/${course.slug}`;
+  const aiCount = lesson.exercises?.filter((e) => e.aiMarked).length ?? 0;
+
+  if (state === "locked") {
+    return (
+      <div className="card mx-auto max-w-lg p-8 text-center">
+        <Lock className="mx-auto h-10 w-10 text-muted" aria-hidden />
+        <h1 className="mt-3 text-2xl font-extrabold">{p(lesson.title)}</h1>
+        <p className="mt-2 text-muted">{t("lockedHint")}</p>
+        <Link href={base} className="btn btn-primary mt-6">
+          {t("backToPath")}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <article className="mx-auto max-w-3xl">
+      <Link href={base} className="inline-flex items-center gap-1 text-sm font-bold text-muted hover:text-ink">
+        <ArrowLeft className="h-4 w-4" aria-hidden /> {t("backToPath")}
+      </Link>
+      <p className="mt-4 text-sm font-bold uppercase tracking-wide text-jade-600">
+        {p(course.name)} · {t("module")} {module.sequence}
+        {module.contentLevel === "sample" && <span className="ml-2 rounded bg-sand px-1.5 py-0.5 text-[11px] text-muted">{t("sample")}</span>}
+      </p>
+      <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{p(lesson.title)}</h1>
+      <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
+        <span className="inline-flex items-center gap-1">
+          <Clock className="h-4 w-4" aria-hidden /> {lesson.minutes} {t("minutes")}
+        </span>
+        <span>
+          · {lesson.exerciseCount} {t("exercises")}
+        </span>
+        {state === "completed" && (
+          <span className="inline-flex items-center gap-1 font-bold text-jade-700">
+            <CheckCircle2 className="h-4 w-4" aria-hidden /> {t("completed")}
+          </span>
+        )}
+      </p>
+
+      <section className="card mt-6 p-6">
+        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+          <Target className="h-5 w-5 text-jade-600" aria-hidden /> {t("objectives")}
+        </h2>
+        <ul className="mt-3 space-y-2">
+          {lesson.objectives.map((o) => (
+            <li key={o.en} className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-jade-500" aria-hidden />
+              {p(o)}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-6">
+        <h2 className="text-lg font-extrabold">{t("explanation")}</h2>
+        <div className="mt-2 space-y-3 text-[1.05rem] leading-relaxed">
+          {lesson.explanation.map((para) => (
+            <p key={para.en}>{p(para)}</p>
+          ))}
+        </div>
+      </section>
+
+      {lesson.sheet && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-lg font-extrabold">{t("sampleSheet")}</h2>
+          <SampleSheet sheet={lesson.sheet} caption={t("sampleSheet")} />
+        </section>
+      )}
+
+      <section className="mt-6 rounded-[1.25rem] border-2 border-gold-200 bg-gold-50 p-6">
+        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+          <MapPin className="h-5 w-5 text-gold-600" aria-hidden /> {t("example")}: {p(lesson.example.title)}
+        </h2>
+        <p className="mt-2 leading-relaxed">{p(lesson.example.body)}</p>
+      </section>
+
+      <section className="card mt-6 p-6">
+        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+          <Lightbulb className="h-5 w-5 text-gold-500" aria-hidden /> {t("takeaways")}
+        </h2>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5">
+          {lesson.takeaways.map((k) => (
+            <li key={k.en}>{p(k)}</li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="sticky bottom-20 mt-8 rounded-2xl border-2 border-line bg-white/95 p-4 backdrop-blur lg:bottom-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted">
+            {aiCount > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <Sparkles className="h-4 w-4 text-gold-500" aria-hidden />
+                {p({ en: `${aiCount} written answer here is AI-marked.`, ur: `Yahan ${aiCount} likhit jawab AI se mark hota hai.` })}
+              </span>
+            ) : (
+              p({ en: "Answers in this lesson use simulated marking.", ur: "Is lesson ke jawab simulated marking se check hote hain." })
+            )}
+          </p>
+          <Link href={`${base}/${lesson.slug}/practice`} className="btn btn-primary" data-testid="start-exercises">
+            {state === "completed" ? t("practiseAgain") : t("startExercises")} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

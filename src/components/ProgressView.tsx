@@ -1,0 +1,194 @@
+"use client";
+import Link from "next/link";
+import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Crown, Flame, Trophy, Zap } from "lucide-react";
+import { addDays, liveStreak, pkDate } from "@/lib/dates";
+import { masteryByModule } from "@/lib/path";
+import type { PublicCourse, Submission, Verdict } from "@/lib/types";
+import { useApp } from "./AppProvider";
+import { useSubmissions } from "./useSubmissions";
+import { PageTitle, StatCard } from "./ui";
+
+const VERDICT_COLOR: Record<Verdict, string> = { correct: "#0a8458", partly: "#df9a12", incorrect: "#e0573f", unsure: "#5866d6" };
+const AXIS = { fontSize: 12, fill: "#5d6b64" };
+const GRID = "#efe8d8";
+
+/** Clearly labelled sample data, shown only before the learner has answered anything. */
+function sampleSubs(): Submission[] {
+  const verdicts: Verdict[] = ["incorrect", "partly", "correct", "partly", "correct", "correct", "unsure", "correct", "partly", "correct"];
+  const today = pkDate();
+  return verdicts.map((v, i) => ({
+    id: "sample-" + i,
+    exerciseId: "x" + i,
+    exerciseSlug: "x" + i,
+    lessonId: "",
+    submittedAnswer: "",
+    verdict: v,
+    score: { correct: 100, partly: 50, incorrect: 0, unsure: null }[v],
+    xpAwarded: { correct: 20, partly: 10, incorrect: 5, unsure: 0 }[v],
+    feedback: { shown: [], fix: [], follow: null },
+    confidence: null,
+    evaluationSource: "demo",
+    createdAt: new Date(addDays(today, -(9 - i)) + "T10:00:00Z").toISOString(),
+  }));
+}
+
+export function ProgressView({ courses }: { courses: PublicCourse[] }) {
+  const { t, p, stats, profile } = useApp();
+  const { subs, error } = useSubmissions();
+  const isPremium = profile?.plan === "premium";
+  const isSample = subs !== null && subs.length === 0;
+  const data = isSample ? sampleSubs() : subs ?? [];
+
+  // XP per day, last 14 days (Pakistan time)
+  const today = pkDate();
+  const xpDays = Array.from({ length: 14 }, (_, k) => {
+    const d = addDays(today, k - 13);
+    return { day: d.slice(5), xp: data.filter((s) => pkDate(new Date(s.createdAt)) === d).reduce((a, s) => a + s.xpAwarded, 0) };
+  });
+
+  const mastery = isSample
+    ? courses.flatMap((c) => c.modules.slice(0, 3).map((m, i) => ({ name: p(m.title), value: [72, 40, 15][i] ?? 0 })))
+    : masteryByModule(courses, data).map((m) => ({ name: p(m.module.title), value: m.mastery, attempted: m.attempted, total: m.total, avg: m.attemptedAvg }));
+
+  const verdictMix = (["correct", "partly", "incorrect", "unsure"] as Verdict[]).map((v) => ({ name: t(v), verdict: v, count: data.filter((s) => s.verdict === v).length }));
+
+  // Average score per day (oldest first) for the trend line
+  const byDay = new Map<string, number[]>();
+  [...data].reverse().forEach((s) => {
+    if (s.score === null) return;
+    const d = pkDate(new Date(s.createdAt));
+    byDay.set(d, [...(byDay.get(d) ?? []), s.score]);
+  });
+  const trend = [...byDay.entries()].sort().map(([d, xs]) => ({ day: d.slice(5), score: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) }));
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <PageTitle>{t("progressTitle")}</PageTitle>
+      {error && <p className="mb-4 rounded-xl bg-coral-50 p-3 text-sm text-coral-700">{error}</p>}
+      {isSample && (
+        <p className="mb-5 rounded-2xl border-2 border-dashed border-gold-300 bg-gold-50 p-4 text-sm font-semibold text-gold-700" data-testid="sample-note">
+          {p({ en: "Sample data: you have not answered any exercises yet, so these charts show an example. Your own data replaces it after your first answer.", ur: "Sample data: aap ne abhi koi exercise nahi ki, is liye yeh charts misal dikha rahe hain. Pehle jawab ke baad aap ka apna data aayega." })}
+        </p>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard icon={<Zap className="h-6 w-6" aria-hidden />} tone="gold" label={t("totalXp")} value={stats?.totalXp ?? 0} />
+        <StatCard icon={<Flame className="h-6 w-6" aria-hidden />} tone="coral" label={t("streak")} value={stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0} />
+        <StatCard icon={<Trophy className="h-6 w-6" aria-hidden />} label={p({ en: "Longest streak", ur: "Sab se lamba streak" })} value={stats?.longestStreak ?? 0} />
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <section className="card p-5">
+          <h2 className="text-lg font-extrabold">{t("xpLast14")}</h2>
+          <div className="mt-4 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={xpDays} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke={GRID} />
+                <XAxis dataKey="day" tick={AXIS} tickLine={false} axisLine={false} interval={1} />
+                <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
+                <Tooltip cursor={{ fill: "#f3ecdc" }} formatter={(v) => [`${v} XP`, "XP"]} />
+                <Bar dataKey="xp" fill="#12a06c" radius={[4, 4, 0, 0]} maxBarSize={22} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="card p-5">
+          <h2 className="text-lg font-extrabold">{t("masteryByTopic")}</h2>
+          <div className="mt-4" style={{ height: Math.max(220, mastery.length * 34) }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={mastery} layout="vertical" margin={{ top: 0, right: 36, left: 0, bottom: 0 }}>
+                <CartesianGrid horizontal={false} stroke={GRID} />
+                <XAxis type="number" domain={[0, 100]} tick={AXIS} tickLine={false} axisLine={false} unit="%" />
+                <YAxis type="category" dataKey="name" width={150} tick={{ ...AXIS, fontSize: 11 }} tickLine={false} axisLine={false} />
+                <Tooltip cursor={{ fill: "#f3ecdc" }} formatter={(v) => [`${v}%`, t("masteryByTopic")]} />
+                <Bar dataKey="value" fill="#0a8458" radius={[0, 4, 4, 0]} maxBarSize={16}>
+                  <LabelList dataKey="value" position="right" formatter={(v: unknown) => `${v}%`} style={{ fontSize: 11, fill: "#11241d", fontWeight: 700 }} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      </div>
+
+      {/* Detailed insights: Premium */}
+      <h2 className="mt-10 flex items-center gap-2 text-2xl font-extrabold">
+        <Crown className="h-6 w-6 text-gold-500" aria-hidden /> {p({ en: "Detailed insights", ur: "Tafseeli insights" })}
+      </h2>
+      {!isPremium ? (
+        <div className="card mt-4 p-6">
+          <p className="text-muted">{p({ en: "Premium shows your answer results, score trend and a full table per topic.", ur: "Premium mein jawabon ke nataij, score ka trend aur har topic ki poori table milti hai." })}</p>
+          <Link href="/pricing" className="btn btn-gold btn-sm mt-4">
+            {t("upgrade")}
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-5 lg:grid-cols-2" data-testid="premium-insights">
+          <section className="card p-5">
+            <h3 className="text-lg font-extrabold">{t("verdictMix")}</h3>
+            <div className="mt-4 h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={verdictMix} margin={{ top: 16, right: 8, left: -16, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke={GRID} />
+                  <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={false} />
+                  <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <Tooltip cursor={{ fill: "#f3ecdc" }} />
+                  <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={40} shape={(props: unknown) => {
+                    const q = props as { x: number; y: number; width: number; height: number; payload: { verdict: Verdict } };
+                    return <rect x={q.x} y={q.y} width={q.width} height={Math.max(0, q.height)} rx={4} fill={VERDICT_COLOR[q.payload.verdict]} />;
+                  }}>
+                    <LabelList dataKey="count" position="top" style={{ fontSize: 12, fill: "#11241d", fontWeight: 700 }} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+          <section className="card p-5">
+            <h3 className="text-lg font-extrabold">{t("scoreTrend")}</h3>
+            <div className="mt-4 h-56">
+              {trend.length < 2 ? (
+                <p className="text-sm text-muted">{p({ en: "Practise on two different days to see a trend.", ur: "Trend dekhne ke liye do alag dinon mein practice karein." })}</p>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={trend} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke={GRID} />
+                    <XAxis dataKey="day" tick={AXIS} tickLine={false} axisLine={false} />
+                    <YAxis domain={[0, 100]} tick={AXIS} tickLine={false} axisLine={false} unit="%" />
+                    <Tooltip formatter={(v) => [`${v}%`, t("accuracy")]} />
+                    <Line type="monotone" dataKey="score" stroke="#0a8458" strokeWidth={2} dot={{ r: 4, fill: "#0a8458", stroke: "#fff", strokeWidth: 2 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </section>
+          {!isSample && (
+            <section className="card overflow-x-auto p-5 lg:col-span-2">
+              <h3 className="text-lg font-extrabold">{t("masteryByTopic")}</h3>
+              <table className="mt-3 w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="border-b-2 border-line text-left text-muted">
+                    <th className="py-2" scope="col">{t("module")}</th>
+                    <th className="py-2 text-right" scope="col">{t("answered")}</th>
+                    <th className="py-2 text-right" scope="col">{t("accuracy")}</th>
+                    <th className="py-2 text-right" scope="col">{p({ en: "Mastery", ur: "Mastery" })}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {masteryByModule(courses, data).map((m) => (
+                    <tr key={m.module.id} className="border-b border-line last:border-0">
+                      <th scope="row" className="py-2 text-left font-semibold">{p(m.module.title)}</th>
+                      <td className="py-2 text-right">{m.attempted}/{m.total}</td>
+                      <td className="py-2 text-right">{m.attemptedAvg === null ? "-" : `${m.attemptedAvg}%`}</td>
+                      <td className="py-2 text-right font-bold">{m.mastery}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,153 @@
+{
+  "name": "SkillSathi - Weekly report",
+  "nodes": [
+    {
+      "id": "7fe47dc0-f742-4885-be45-09a891e24e6d",
+      "name": "Every Monday 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e62a3b32-dc2b-474d-999d-90645d501bd3",
+      "name": "Get weekly stats",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://skillsathi-seven.vercel.app/api/n8n/weekly-stats?days=7",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "notes": "Pick your existing Header Auth credential (X-Api-Key)."
+    },
+    {
+      "id": "0c0144dd-7486-4d3a-85d8-bb830ff4ff5c",
+      "name": "Write summary",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You write the weekly admin report for SkillSathi, an AI learning app for students in Pakistan (English and Roman Urdu, Free and Plus plans).\nHere are last week's numbers as JSON:\n{{ JSON.stringify($json) }}\n\nWrite a short report for the team in plain English, under 160 words, in this order:\n1. Headline: one sentence on how the week went (sign-ups, active learners, answers).\n2. Learning: average score and the verdict mix; name the most-missed question(s) and suggest one fix to the lesson content.\n3. AI marking: number of AI calls, failed calls, total estimated cost in USD and in PKR (use 1 USD = 280 PKR), average response time.\n4. Shout-out: the top learner(s) by XP, first names only.\n5. One action for next week.\nUse the numbers exactly as given. If a number is 0 or missing, say so plainly. No markdown headings, no bold, just short lines starting with the section name and a colon."
+      }
+    },
+    {
+      "id": "7a8b8d11-81db-412d-8183-7dd0552bb5d7",
+      "name": "Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      }
+    },
+    {
+      "id": "23babf70-0a75-4bef-8f75-74d690912a09",
+      "name": "Save report to app",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://skillsathi-seven.vercel.app/api/n8n/weekly-report",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ summary: $json.text, stats: $('Get weekly stats').item.json }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "notes": "Pick your existing Header Auth credential (X-Api-Key)."
+    }
+  ],
+  "connections": {
+    "Every Monday 9am": {
+      "main": [
+        [
+          {
+            "node": "Get weekly stats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get weekly stats": {
+      "main": [
+        [
+          {
+            "node": "Write summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write summary": {
+      "main": [
+        [
+          {
+            "node": "Save report to app",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi"
+  }
+}

@@ -1,0 +1,151 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight, Bot, CheckCircle2, FlaskConical, TrendingUp } from "lucide-react";
+import { formatDate } from "@/lib/dates";
+import { flatLessons } from "@/lib/path";
+import type { PublicCourse, Submission } from "@/lib/types";
+import { useApp } from "./AppProvider";
+import { useSubmissions } from "./useSubmissions";
+import { PageTitle, VERDICT_STYLE } from "./ui";
+
+/** Everything here is read from the data source (Supabase in production), not from page state. */
+export function HistoryView({ courses }: { courses: PublicCourse[] }) {
+  const { t, p, lang, progress } = useApp();
+  const { subs, error } = useSubmissions();
+  const [shown, setShown] = useState(20);
+
+  const lessonInfo = new Map<string, { course: PublicCourse; title: string; slug: string }>();
+  for (const c of courses) for (const { lesson } of flatLessons(c)) lessonInfo.set(lesson.id, { course: c, title: p(lesson.title), slug: lesson.slug });
+
+  const completed = Object.values(progress)
+    .filter((x) => x.status === "completed")
+    .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+
+  // Improvement: exercises tried more than once, first vs latest score.
+  const byEx = new Map<string, Submission[]>();
+  for (const s of [...(subs ?? [])].reverse()) byEx.set(s.exerciseId, [...(byEx.get(s.exerciseId) ?? []), s]);
+  const improved = [...byEx.values()]
+    .filter((list) => list.length > 1)
+    .map((list) => ({ first: list[0], last: list[list.length - 1], n: list.length }))
+    .slice(0, 10);
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <PageTitle>{t("historyTitle")}</PageTitle>
+      {error && <p className="mb-4 rounded-xl bg-coral-50 p-3 text-sm text-coral-700">{error}</p>}
+
+      <section className="card p-5">
+        <h2 className="text-xl font-extrabold">{t("completedLessons")}</h2>
+        {completed.length === 0 ? (
+          <p className="mt-2 text-muted">{t("noHistory")}</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line" data-testid="completed-list">
+            {completed.map((c) => {
+              const info = lessonInfo.get(c.lessonId);
+              return (
+                <li key={c.lessonId} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <span className="flex items-center gap-2 font-semibold">
+                    <CheckCircle2 className="h-4 w-4 text-jade-500" aria-hidden />
+                    {info ? (
+                      <Link className="hover:underline" href={`/learn/${info.course.slug}/${info.slug}`}>
+                        {info.title}
+                      </Link>
+                    ) : (
+                      c.lessonId
+                    )}
+                  </span>
+                  <span className="text-sm text-muted">
+                    {c.score ?? "-"}% · {c.completedAt ? formatDate(c.completedAt, lang) : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="card mt-5 p-5">
+        <h2 className="flex items-center gap-2 text-xl font-extrabold">
+          <TrendingUp className="h-5 w-5 text-jade-600" aria-hidden /> {t("improvement")}
+        </h2>
+        {improved.length === 0 ? (
+          <p className="mt-2 text-muted">{p({ en: "Retry an exercise to see how your score changes.", ur: "Koi exercise dobara karein aur dekhein score kaise badalta hai." })}</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[420px] text-sm">
+              <thead>
+                <tr className="border-b-2 border-line text-left text-muted">
+                  <th className="py-2" scope="col">{t("lesson")}</th>
+                  <th className="py-2 text-right" scope="col">{t("firstTry")}</th>
+                  <th className="py-2 text-right" scope="col">{t("latestTry")}</th>
+                  <th className="py-2 text-right" scope="col">{t("attempts")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {improved.map(({ first, last, n }) => (
+                  <tr key={first.exerciseId} className="border-b border-line last:border-0">
+                    <th scope="row" className="py-2 text-left font-semibold">{lessonInfo.get(first.lessonId)?.title ?? first.exerciseSlug}</th>
+                    <td className="py-2 text-right">{t(first.verdict)}</td>
+                    <td className="py-2 text-right font-bold">
+                      {t(last.verdict)} {last.score !== null && (first.score ?? 0) < last.score && <ArrowRight className="inline h-3 w-3 -rotate-45 text-jade-600" aria-label="improved" />}
+                    </td>
+                    <td className="py-2 text-right">{n}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="mt-5">
+        <h2 className="text-xl font-extrabold">{t("pastSubmissions")}</h2>
+        {subs === null ? (
+          <p className="mt-2 text-muted">{t("loading")}</p>
+        ) : subs.length === 0 ? (
+          <p className="mt-2 text-muted">{t("noHistory")}</p>
+        ) : (
+          <ul className="mt-3 space-y-3" data-testid="submission-list">
+            {subs.slice(0, shown).map((s) => {
+              const st = VERDICT_STYLE[s.verdict];
+              return (
+                <li key={s.id} className="card p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold">{lessonInfo.get(s.lessonId)?.title ?? s.exerciseSlug}</p>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                      <span className={`rounded-lg px-2 py-0.5 ${st.chip}`}>{t(s.verdict)}{s.score !== null ? ` · ${s.score}%` : ""}</span>
+                      {s.xpAwarded > 0 && <span className="rounded-lg bg-gold-100 px-2 py-0.5 text-gold-700">+{s.xpAwarded} XP</span>}
+                      <span className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 ${s.evaluationSource === "n8n" ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}>
+                        {s.evaluationSource === "n8n" ? <Bot className="h-3 w-3" aria-hidden /> : <FlaskConical className="h-3 w-3" aria-hidden />}
+                        {s.evaluationSource === "n8n" ? t("aiBadge") : t("demoBadge")}
+                      </span>
+                      <span className="font-semibold text-muted">{formatDate(s.createdAt, lang)}</span>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-sm">
+                    <span className="font-semibold text-muted">{t("yourAnswer")}: </span>
+                    <span className="whitespace-pre-wrap break-words">{s.submittedAnswer}</span>
+                  </p>
+                  {(s.feedback.shown.length > 0 || s.feedback.follow) && (
+                    <ul className="mt-2 list-disc space-y-0.5 pl-5 text-sm text-muted">
+                      {s.feedback.shown.map((f, i) => (
+                        <li key={i}>{p(f)}</li>
+                      ))}
+                      {s.feedback.follow && <li>{p(s.feedback.follow)}</li>}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {subs && subs.length > shown && (
+          <button className="btn btn-ghost mt-4" onClick={() => setShown((n) => n + 20)}>
+            {p({ en: "Show more", ur: "Aur dikhayein" })}
+          </button>
+        )}
+      </section>
+    </div>
+  );
+}

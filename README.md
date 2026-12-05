@@ -91,9 +91,25 @@ Things to set in n8n (the code does not change the workflow):
 - Follow-up answers: when the verdict is `unsure`, the learner replies and the app sends the
   original answer plus the reply (separated by a blank line) to the same `lesson_id`.
 - Optional: if the response also includes `model` (text), `tokens` (number) and `cost`
-  (number, USD), they are stored in `ai_evaluation_logs`. Otherwise those columns stay empty.
+  (number, USD), they are stored in `ai_evaluation_logs`. Otherwise the app stores an estimate
+  (about 4 characters per token, `AI_PRICE_PER_MTOK_USD`, default 0.60) so `/admin` can show cost per user.
 - n8n sometimes wraps the item in an array (`[ {...} ]`); the app accepts that too, and a
   `conf` given as a percent (e.g. `82`) is read as 0.82.
+
+### The three n8n workflows
+
+Importable files are in `n8n/`. All three use the same **Header Auth** credential
+(header `X-Api-Key`, value = `N8N_API_KEY`) and the same OpenAI credential (`gpt-4o-mini`).
+
+| File | Trigger | What it does |
+| --- | --- | --- |
+| `1_SkillSathi_Grade_answer_v2.json` | Webhook `POST /webhook/skillsathi-grade` | Marks x1-x3 and s1-s3 against the rubric (described above). v2 adds a "checks" step and clear rules for `unsure`. |
+| `2_SkillSathi_Weekly_report.json` | Schedule, Mondays 9:00 (Asia/Karachi) | Calls `GET /api/n8n/weekly-stats`, has the AI write a short report, and posts it to `POST /api/n8n/weekly-report`. The latest report shows on `/admin`. |
+| `3_SkillSathi_Certificate_post.json` | Webhook `POST /webhook/skillsathi-share` | When a learner claims a certificate, the app sends `{name, course, score, lessons}`; the AI returns `{linkedin, whatsapp}` captions shown on the certificate page. If it fails, a template is used and the error goes to `error_log`. |
+
+The app finds the share webhook by swapping the last part of `N8N_GRADE_URL` for
+`skillsathi-share`; set `N8N_SHARE_URL` to override. The two `/api/n8n/*` routes only accept
+requests with the right `X-Api-Key`.
 
 All other exercises use the simulated evaluator. It is rule-based, not AI, and every result
 it gives is labelled "Simulated marking" in the app and saved with `evaluation_source = demo`.

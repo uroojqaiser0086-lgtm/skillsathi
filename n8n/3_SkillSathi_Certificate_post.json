@@ -1,0 +1,137 @@
+{
+  "name": "SkillSathi - Certificate post",
+  "nodes": [
+    {
+      "id": "a4d873a0-ab92-446c-a1bf-a8e5ba5b4cc5",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "86cc2685-3bf2-4ab1-9af0-e0f8b446a476",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skillsathi-share",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "notes": "Pick your existing Header Auth credential (X-Api-Key)."
+    },
+    {
+      "id": "a96ac420-331b-4a8a-850a-d7b9937c3205",
+      "name": "Write posts",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=You write share posts for learners who just earned a SkillSathi course certificate. SkillSathi is an AI learning app for students in Pakistan.\n\nLearner name: {{ $json.body.name }}\nCourse: {{ $json.body.course }}\nLessons completed: {{ $json.body.lessons }}\nAverage score: {{ $json.body.score }}%\n\nWrite two things:\n1. linkedin: a LinkedIn post in the learner's own voice (first person), 50 to 90 words, in English. Say what they finished and one or two practical things the course covers (guess sensibly from the course name, for example planning posts or SMART goals for social media, or SUM, SUMIF and IF for Excel). Mention the average score only if it is 70% or more. Friendly and humble, no exaggeration, no claims about jobs. End with 2 or 3 hashtags including #SkillSathi.\n2. whatsapp: a short WhatsApp message in Roman Urdu (Urdu written in English letters), one or two lines, with one emoji, that the learner can send to family or friends.\nDo not use the learner's surname. Do not invent numbers.\nReturn only JSON.",
+        "hasOutputParser": true
+      }
+    },
+    {
+      "id": "ac066f76-0018-4015-9304-af61923a3f96",
+      "name": "Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.7
+        }
+      }
+    },
+    {
+      "id": "9e8e7457-5c87-4b9a-80a2-a7cc29195d4e",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        420,
+        220
+      ],
+      "parameters": {
+        "jsonSchemaExample": "{\"linkedin\": \"I just finished Social Media Management for Beginners on SkillSathi ... #SkillSathi #DigitalSkills\", \"whatsapp\": \"Maine SkillSathi par Social Media course mukammal kar liya! \\ud83c\\udf89\"}"
+      }
+    },
+    {
+      "id": "12fcdf7e-fcec-4563-a727-1606cc094103",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.output) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Write posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write posts",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Write posts",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write posts": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,75 @@
+"use client";
+// Demo mode storage. Used only when Supabase is not configured.
+// Everything lives in this browser's localStorage and is clearly labelled as demo.
+import { DEFAULT_DAILY_GOAL } from "@/config/scoring";
+import type { LessonProgress, Profile, Stats, Submission } from "@/lib/types";
+
+export type DemoUserData = {
+  profile: Profile;
+  stats: Stats;
+  progress: Record<string, LessonProgress>;
+  submissions: Submission[];
+  usage: Record<string, number>;
+};
+
+type DemoDB = {
+  users: Record<string, { id: string; email: string; password: string }>;
+  sessionUserId: string | null;
+  data: Record<string, DemoUserData>;
+};
+
+const KEY = "skillsathi-demo-v1";
+
+function empty(): DemoDB {
+  return { users: {}, sessionUserId: null, data: {} };
+}
+
+export function readDemo(): DemoDB {
+  if (typeof window === "undefined") return empty();
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    return raw ? (JSON.parse(raw) as DemoDB) : empty();
+  } catch {
+    return empty();
+  }
+}
+
+export function writeDemo(db: DemoDB) {
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(db));
+  } catch {
+    // Storage blocked (private window). Demo data will not persist.
+  }
+}
+
+export function newDemoUser(email: string, fullName: string): DemoUserData {
+  const id = "demo-" + Math.random().toString(36).slice(2, 10);
+  return {
+    profile: {
+      id,
+      fullName,
+      email,
+      preferredLanguage: "en",
+      skillLevel: "beginner",
+      learningGoals: [],
+      plan: "free",
+      isAdmin: false,
+      onboardedAt: null,
+      createdAt: new Date().toISOString(),
+    },
+    stats: { totalXp: 0, currentStreak: 0, longestStreak: 0, lessonsCompleted: 0, dailyGoal: DEFAULT_DAILY_GOAL, lastActiveDate: null },
+    progress: {},
+    submissions: [],
+    usage: {},
+  };
+}
+
+/** Read and update the signed-in demo user's data. */
+export function withDemoUser<T>(fn: (u: DemoUserData) => T): T {
+  const db = readDemo();
+  const id = db.sessionUserId;
+  if (!id || !db.data[id]) throw new Error("Not signed in");
+  const result = fn(db.data[id]);
+  writeDemo(db);
+  return result;
+}
