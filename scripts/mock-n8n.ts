@@ -62,6 +62,10 @@ export function startMockN8n(opts: { port: number; key: string; timeoutWaitMs?: 
       return res.end("bad json");
     }
     const answer = body.answer ?? "";
+    if (answer.includes("__leaky__")) {
+      res.writeHead(500, { "Content-Type": "text/plain" });
+      return res.end(`crash: header x-api-key=${KEY} user ali.khan@example.com token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop key sb_secret_abcdefghij123456`);
+    }
     if (answer.includes("__timeout__")) await new Promise((r) => setTimeout(r, TIMEOUT_WAIT));
     if (answer.includes("__slow__")) await new Promise((r) => setTimeout(r, SLOW));
     if (answer.includes("__500__")) {

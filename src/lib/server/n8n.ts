@@ -107,6 +107,21 @@ export function parseN8nResponse(body: unknown): N8nMarking | null {
   };
 }
 
+/**
+ * Makes a snippet of an n8n reply safe to keep in the admin error log: removes our own
+ * secrets, anything that looks like a login token or API key, and email addresses.
+ */
+export function redactForLog(text: string): string {
+  let out = text.slice(0, 500);
+  for (const secret of [process.env.N8N_API_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY]) {
+    if (secret && secret.length >= 8) out = out.split(secret).join("[redacted-secret]");
+  }
+  return out
+    .replace(/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, "[redacted-token]")
+    .replace(/\b(sb_(secret|publishable)_[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9_-]{16,})\b/g, "[redacted-key]")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted-email]");
+}
+
 /** n8n timeout; N8N_TIMEOUT_MS env can lower it (used by the local test stack). */
 export function n8nTimeoutMs(): number {
   const v = Number(process.env.N8N_TIMEOUT_MS);
@@ -132,15 +147,15 @@ export async function callN8n(exerciseSlug: string, answer: string): Promise<N8n
     });
     const text = await res.text();
     const latencyMs = Date.now() - start;
-    if (!res.ok) return { ok: false, kind: "http", error: `n8n returned HTTP ${res.status}`, latencyMs, raw: text.slice(0, 500) };
+    if (!res.ok) return { ok: false, kind: "http", error: `n8n returned HTTP ${res.status}`, latencyMs, raw: redactForLog(text) };
     let json: unknown;
     try {
       json = JSON.parse(text);
     } catch {
-      return { ok: false, kind: "invalid_response", error: "n8n response is not JSON", latencyMs, raw: text.slice(0, 500) };
+      return { ok: false, kind: "invalid_response", error: "n8n response is not JSON", latencyMs, raw: redactForLog(text) };
     }
     const data = parseN8nResponse(json);
-    if (!data) return { ok: false, kind: "invalid_response", error: "n8n response does not match the contract", latencyMs, raw: text.slice(0, 500) };
+    if (!data) return { ok: false, kind: "invalid_response", error: "n8n response does not match the contract", latencyMs, raw: redactForLog(text) };
     return { ok: true, data, latencyMs };
   } catch (e) {
     const latencyMs = Date.now() - start;

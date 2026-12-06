@@ -145,6 +145,23 @@ describe("T22: n8n failures (controlled, local mock)", () => {
     expect(await count("select count(*) as n from public.error_log where user_id = $1 and source = 'n8n'", [u.id])).toBe(1);
   });
 
+  it("failure logs do not keep keys, tokens, emails or the learner's answer", async () => {
+    const u = await newUser();
+    const answer = "=SUM(C2:C9) my-private-answer-text __leaky__";
+    const r = await grade(u.token, "x1", answer);
+    expect(r.status).toBe(502);
+    const rows = await q("select message, details::text as d from public.error_log where user_id = $1", [u.id]);
+    const logs = await q("select error, rules::text as r from public.ai_evaluation_logs where user_id = $1", [u.id]);
+    const all = JSON.stringify([rows, logs]);
+    expect(all).not.toContain(process.env.N8N_API_KEY!);
+    expect(all).not.toContain(process.env.SUPABASE_SERVICE_ROLE_KEY!);
+    expect(all).not.toContain("ali.khan@example.com");
+    expect(all).not.toMatch(/eyJhbGciOiJIUzI1NiJ9\.eyJ/);
+    expect(all).not.toContain("sb_secret_");
+    expect(all).not.toContain("my-private-answer-text");
+    expect(all).toContain("[redacted-secret]");
+  });
+
   it("n8n completely unreachable: same safe behaviour", async () => {
     const u = await newUser();
     process.env.N8N_GRADE_URL = "http://127.0.0.1:9/webhook/grade"; // nothing listens there
