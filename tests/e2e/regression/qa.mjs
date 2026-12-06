@@ -29,10 +29,19 @@ async function signIn(email) {
 }
 async function grade(token, slug, answer) {
   const t0 = Date.now();
-  const r = await fetch(SITE + "/api/grade", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ exerciseSlug: slug, answer }) });
-  const j = await r.json().catch(() => ({}));
-  return { status: r.status, j, ms: Date.now() - t0 };
+  for (;;) {
+    const r = await fetch(SITE + "/api/grade", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ exerciseSlug: slug, answer }) });
+    const j = await r.json().catch(() => ({}));
+    // Phase 1A: at most 6 AI answers a minute. Wait as the server asks, then retry.
+    if (r.status === 429 && j.code === "rate_limited") {
+      rateLimitWaits++;
+      await new Promise((ok) => setTimeout(ok, ((j.retryAfterS ?? 60) + 1) * 1000));
+      continue;
+    }
+    return { status: r.status, j, ms: Date.now() - t0 };
+  }
 }
+let rateLimitWaits = 0;
 async function cookieFor(email) {
   const jar = [];
   const sc = createServerClient(SB_URL, SB_KEY, { cookies: { getAll: () => jar, setAll: (cs) => { for (const c of cs) { const i = jar.findIndex((x) => x.name === c.name); if (i >= 0) jar.splice(i, 1); jar.push({ name: c.name, value: c.value }); } } } });
@@ -105,7 +114,8 @@ async function phase1() {
   rec("T18", up.status === 200 && uj.plan === "premium" && g2.j.usage?.limit === 300, `upgrade status ${up.status}; plan ${uj.plan}; new limit ${g2.j.usage?.limit}`);
 
   // T23 the 24-answer test set, as B (premium)
-  const cases = JSON.parse(readFileSync("cases.json", "utf8"));
+  // The original 24 answers (x1-x3, s1-s3) from the regression fixture in the repo.
+  const cases = JSON.parse(readFileSync(new URL("../../fixtures/grading-regression-48.json", import.meta.url), "utf8")).filter((c) => /^[xs]/.test(c.s));
   const rows = []; let pass = 0;
   for (const c of cases) {
     const r = await grade(B.token, c.s, c.a);
@@ -115,7 +125,7 @@ async function phase1() {
     console.log(c.s, c.e, "->", got, r.j.source, r.ms + "ms");
   }
   out.T23rows = rows;
-  rec("T23", true, `${pass}/${cases.length} matched (${Math.round((pass / cases.length) * 100)}%)`);
+  rec("T23", true, `${pass}/${cases.length} matched (${(Math.round((pass / cases.length) * 10000) / 100).toFixed(2)}%); waited for the per-minute limit ${rateLimitWaits} times`);
   out.emailA = emailA; out.emailB = emailB; out.idA = A.id; out.idB = B.id;
   writeFileSync("qa-phase1.json", JSON.stringify(out, null, 1));
 }
