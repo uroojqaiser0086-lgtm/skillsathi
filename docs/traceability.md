@@ -1,6 +1,6 @@
 # SkillSathi requirement tracker
 
-Updated: 6 December 2026, end of Phase 1A (branch `phase-1a`, not merged, not deployed).
+Updated: 6 December 2026, Phase 1A finalisation. Branch `phase-1a` pushed to GitHub (head `d0f5f41`), CI green, preview deployed on a staging database. Not merged; production unchanged.
 Source of requirements: `docs/phase-0b-gap-audit-and-roadmap.md` (v2.1).
 
 Status key (correction I14: compiling is not completion):
@@ -11,7 +11,7 @@ Status key (correction I14: compiling is not completion):
 - **Outstanding**: not started yet; the phase is shown.
 - **Preserved**: already working, deliberately left unchanged and covered by regression tests.
 
-Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on the local stack (`npm run test:integration`), **B** = browser test on the local stack (`tests/e2e/local-smoke.ts`), **N** = n8n run against the real course model.
+Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on the local stack (`npm run test:integration`), **CI** = the same suites on GitHub Actions with Postgres 17, **S** = staging Supabase (Postgres 17), **P** = deployed Vercel preview (production build), **B** = browser test on the local stack (`tests/e2e/local-smoke.ts`), **N** = n8n run against the real course model.
 
 ## A. Authentication, security and reliability
 
@@ -20,13 +20,13 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | A1 | Email verification complete and verified | Outstanding (1B) | Needs the Supabase dashboard steps |
 | A2 | Forgot password and reset | Outstanding (1B) | |
 | A3 | Resend verification, error handling | Outstanding (1B, test only) | Code exists; real-inbox test planned in 1B |
-| A4 | Atomic AI quota | **Tested** (I, B) | 10 simultaneous reservations with 1 answer left: exactly 1 reserved. 5 simultaneous answers through `/api/grade`: exactly 1 marked, 4 refused, usage 20/20 |
-| A5 | Burst rate limiting | **Tested** (I, B) | 7th request in a minute refused with a wait time; 10 at once with a limit of 6 lets exactly 6 through; failed requests count; bilingual message shown in the browser |
+| A4 | Atomic AI quota | **Tested** (I, CI, S, B) | 10 simultaneous reservations with 1 answer left: exactly 1 reserved. 5 simultaneous answers through `/api/grade`: exactly 1 marked, 4 refused, usage 20/20 |
+| A5 | Burst rate limiting | **Tested** (I, CI, S, B) | 7th request in a minute refused with a wait time; 10 at once with a limit of 6 lets exactly 6 through; failed requests count; bilingual message shown in the browser |
 | A6 | Correct model and cost logging | **Tested** (U, I, B) | Model `qwen36-35b-a3b`; `actual_cost` = 0 (course-provided) and `commercial_cost_est` > 0 stored per call; admin shows both |
-| A7 | Security headers | **Partial** (B) | CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP served; 0 CSP violations on 5 pages in dev mode. Still to check on a production build (preview deployment) |
-| A8 | T22: n8n failure handling | **Tested** (I) | HTTP 500, plain text, wrong shape, timeout and unreachable: friendly bilingual message, no quota, no XP, no submission, reservation released, failure logged. Run on the local stack, not the live workflow (I7) |
+| A7 | Security headers | **Tested** (P) | All 7 headers on the production build; CSP limited to the staging Supabase project on the preview. Real-browser check 18/18 (4 pages × 3 widths, plus language tag and console). The first preview found the Vercel review toolbar blocked by CSP; allowed on previews only (`11b939c`) |
+| A8 | T22: n8n failure handling | **Tested** (I, CI) | HTTP 500, plain text, wrong shape, timeout and unreachable: friendly bilingual message, no quota, no XP, no submission, reservation released, failure logged. Run on the local stack, not the live workflow (I7) |
 | A9 | Privacy policy and terms | Outstanding (1B) | |
-| A10 | Remaining security issues | **Partial** | Done: headers, FK indexes (I), AI guard functions not callable by learners (I). Left: open test upgrade (1B), leaked-password protection (manual, 1B) |
+| A10 | Remaining security issues | **Partial** | Done: headers (P), FK indexes (I, S), AI guard functions not callable by learners or visitors (I, S), failure logs scrubbed of keys, tokens, emails and answers (I). Left: open test upgrade (1B), leaked-password protection (manual, 1B), **n8n run history stores the plain API key and learner answers** (found in finalisation; needs your decision) |
 | A11 | Admin-issued Premium demo codes | Outstanding (1B) | |
 
 ## B. Visual design and user experience
@@ -58,7 +58,7 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | F1 to F6 | Tutor, hints, grounding, generated questions, validation, coach | Outstanding (5, 6) | |
 | F7 | Keep hybrid grading | **Preserved** (U, N) | grade-v3.1 gives identical verdicts and feedback to live grade-v3 for 48 answers × 7 AI replies (336 comparisons, U). Real model: see F9 |
 | F8 | Admin review extended where needed | **Tested** (I, B) | Admin verdict and note stored on resolve; learners cannot write them; invalid verdicts rejected |
-| F9 | Quality monitoring, prompt versions, evidence | **Partial** | Evidence logging tested (U, I, B, N: 48/48 staging replies carried `grade-v3.1` evidence). Live workflow still on grade-v3 until approval. Quality screens: Phase 5 |
+| F9 | Quality monitoring, prompt versions, evidence | **Partial** | Evidence logging tested (U, I, B, N: 48/48 staging replies carried `grade-v3.1` evidence). End-to-end on the preview is waiting for the staging secret key. Live workflow still on grade-v3 until approval. Quality screens: Phase 5 |
 | F10 | 100+ independently labelled answers, held-out set | **Blocked** (people) | Needs two team members to label; answer bank planned for the end of 1A, see Phase 1A report |
 | F11 | Bilingual, ambiguous, injection, malformed, tutor-quality evaluation | **Partial** | Malformed replies tested (U, I). Others: Phase 5 |
 | F12 | Limits and cost controls on every AI feature | **Partial** (I) | Shared guard built and tested (monthly per feature, burst, daily cap, in-flight counting). New features plug into it in Phase 5 |
@@ -74,10 +74,15 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 |---|---|---|---|
 | H1 to H5 | Reminders, settings, learner reports, welcome email | Outstanding (8); email part Blocked (credential) | In-app part does not need email (I10) |
 | H6 | Admin AI quality, usage, cost, latency | **Partial** (B) | Actual and commercial cost shown and tested. Quality and latency screens: Phase 5 |
-| H7 | Unit tests and CI | **Partial** | 42 unit + 42 integration tests pass locally. CI workflow written; not yet run on GitHub (needs the branch pushed) |
-| H8 | Regression and end-to-end tests | **Partial** | Local browser smoke (13 checks) passes. Old T01 to T30 scripts still hold a hard-coded test password; moved into the repo in a later 1A follow-up once parameterised |
+| H7 | Unit tests and CI | **Tested** (CI) | GitHub Actions on `phase-1a`: type check, 42/42 unit, 45/45 integration on Postgres 17.12. Green on `fc217c0` and `d0f5f41` |
+| H8 | Regression and end-to-end tests | **Partial** | Local browser smoke 13/13; preview public-page browser check 18/18. **Correction:** the old T01 to T30 scripts *were* moved into `tests/e2e/regression/` in Phase 1A with no hard-coded password (the earlier note was wrong). But they had **not** been run since the move, imported a package the repo does not install, and `qa.mjs` would have been blocked by the new per-minute limit; all three fixed in finalisation. They have still **not been run** against the preview: waiting for the staging secret key and the staging "Confirm email" setting |
 | H9, H10 | Usability testing, cost analysis | Outstanding (2, 8) | |
 | H11 | Documentation | Partial | `docs/` updated each phase |
+
+## Rollback (finalisation)
+
+- Code: tag `prod-before-phase-1a` (= `a4bdee9`) on GitHub; Vercel production deployment `dpl_5VVZ6hwinzkFfCBec43VXEtPknNQ` is the instant-rollback target.
+- Database: the pre-1A app works unchanged on the migrated schema (tested on S), so a code rollback needs no database change. Full schema removal: `supabase/rollback/20261206000001_phase1a_reliability.down.sql`, tested (I, CI, S); it restored `record_submission` to production's exact version.
 
 ## Issues found by the new tests (not yet fixed)
 
@@ -85,3 +90,5 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 |---|---|---|
 | Phase 1A unit tests | `smm-1-3-q3`: the lesson's own model answer (persona in Shahrah-e-Faisal, Karachi) is marked "partly", because the location keyword list misses several Karachi areas | Phase 3 content batch (tracked in `tests/unit/evaluator.test.ts`) |
 | Phase 1A n8n run | The AI model is called even when a rule has already decided the answer is too short or unclear ("gate"). 12 of 48 test answers were gated, so about 25% of those calls were not needed | Skipping the AI call for gated answers is a small saving but changes the workflow shape; proposed for Phase 5 with the AI quality work, after approval |
+| Finalisation | n8n stores each webhook request in its run history, including the `X-Api-Key` header value and the learner's answer, for the live and staging grading workflows | Needs your decision (see the Phase 1A finalisation report): turn on execution redaction or stop saving successful runs, then rotate the key |
+| Finalisation | Production and the repository's migration files differ only in spacing and comments for 4 functions (checked by fingerprint after stripping both) | None needed |
