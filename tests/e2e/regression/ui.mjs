@@ -1,5 +1,5 @@
 // SkillSathi browser QA on a phone-sized screen. node ui.mjs journey | node ui.mjs admin <email>
-import { chromium, devices } from "playwright";
+import { chromium, devices } from "playwright-core";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 // Moved into the repo in Phase 1A. Settings come from the environment (no passwords in git):
@@ -58,7 +58,7 @@ async function answerLesson(page, path, writtenAnswers) {
 }
 
 async function journey() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   const page = await ctx.newPage();
   const errors = [];
@@ -139,7 +139,7 @@ async function journey() {
 }
 
 async function admin(email) {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   const ctx = await browser.newContext({ ...devices["iPhone 13"] });
   const page = await ctx.newPage();
   await page.goto(SITE + "/login", { waitUntil: "networkidle" });

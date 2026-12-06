@@ -1,5 +1,5 @@
 // QA for the new Freelancing and Canva courses on a phone-sized screen.
-import { chromium, devices } from "playwright";
+import { chromium, devices } from "playwright-core";
 
 // Moved into the repo in Phase 1A. Settings come from the environment (no passwords in git):
 //   BASE_URL       site to test (default: the local dev server)
@@ -44,7 +44,7 @@ async function doLesson(page, path, written) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

@@ -1,5 +1,5 @@
 // QA for Mistake Gym, Weekly league, Certificate, Admin cost. node ui2.mjs a  |  node ui2.mjs b <email>
-import { chromium, devices } from "playwright";
+import { chromium, devices } from "playwright-core";
 import { writeFileSync } from "node:fs";
 
 // Moved into the repo in Phase 1A. Settings come from the environment (no passwords in git):
@@ -26,7 +26,7 @@ async function login(page, email) {
 }
 
 async function partA() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -130,7 +130,7 @@ async function partA() {
 }
 
 async function partB(email) {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   const page = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
   await login(page, email);
   // Certificate: claim from the course page
