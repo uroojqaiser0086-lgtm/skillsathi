@@ -1,0 +1,106 @@
+# Phase 1A checks against a deployed PREVIEW and the STAGING Supabase project.
+# Starts when a commit pushed to phase-1a has [preview-tests] in its message (it then waits
+# for Vercel to finish building that commit), or by hand once this file is on main.
+# Never runs against production.
+#
+# Runs, in order:
+#   preview-phase1a.mjs  setup, AI evidence through staging n8n, burst (6 a minute),
+#                        duplicate request id, fill to 19 of 20 through the app,
+#                        concurrency (5 at once: exactly 1 marked)
+#   qa.mjs phase2        T17: the same learner, now at 20 of 20, is refused
+#   qa.mjs phase1, ui.mjs, ui2.mjs, ui3.mjs   signed-in regression T01 to T30
+#
+# No secrets. Each run makes a random password for its own throwaway test learners.
+# The Supabase URL and publishable key below are public values for the staging project.
+name: Preview tests
+
+on:
+  push:
+    branches: [phase-1a]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Preview URL (https://...vercel.app), never production
+        required: true
+
+permissions:
+  contents: read
+  statuses: read
+
+concurrency:
+  group: preview-tests
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[preview-tests]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      BASE_URL: ${{ inputs.base_url || 'https://skillsathi-git-phase-1a-skillsaathi1.vercel.app' }}
+      SUPABASE_URL: https://zyehbngbgboaouvnhves.supabase.co
+      SUPABASE_ANON_KEY: sb_publishable_X8FiHvd7U41l1Ef_fBtYpA_WnZAiFM8
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - name: Refuse production
+        run: |
+          case "$BASE_URL" in
+            https://*.vercel.app) ;;
+            *) echo "base_url must be a vercel.app preview URL"; exit 1 ;;
+          esac
+          if echo "$BASE_URL" | grep -q "skillsathi-seven.vercel.app"; then echo "production URL refused"; exit 1; fi
+      - name: Wait for the Vercel preview of this commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            state="$(gh api repos/${{ github.repository }}/commits/${{ github.sha }}/statuses --jq '[.[] | select(.context=="Vercel")][0].state' 2>/dev/null || true)"
+            echo "Vercel status: ${state:-none}"
+            [ "$state" = "success" ] && exit 0
+            [ "$state" = "failure" ] || [ "$state" = "error" ] && { echo "Vercel build failed"; exit 1; }
+            sleep 20
+          done
+          echo "Timed out waiting for Vercel"; exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run checks
+        working-directory: tests/e2e
+        run: |
+          QA_PASSWORD="$(openssl rand -hex 16)"
+          echo "::add-mask::$QA_PASSWORD"
+          export QA_PASSWORD
+          fail=0
+          run() { echo "::group::$*"; "$@" || fail=1; echo "::endgroup::"; }
+          run node preview-phase1a.mjs setup
+          run node preview-phase1a.mjs evidence
+          sleep 65
+          run node preview-phase1a.mjs burst
+          sleep 65
+          run node preview-phase1a.mjs duplicate
+          sleep 65
+          run node preview-phase1a.mjs fill
+          run node preview-phase1a.mjs concurrency
+          P1A_EMAIL="$(node -e 'console.log(JSON.parse(require("fs").readFileSync("p1a-state.json","utf8")).email)')"
+          cd regression
+          run node qa.mjs phase2 "$P1A_EMAIL"
+          run node qa.mjs phase1
+          run node ui.mjs
+          run node ui2.mjs
+          run node ui3.mjs
+          exit $fail
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-results
+          path: |
+            tests/e2e/p1a-state.json
+            tests/e2e/regression/*.json
+            tests/e2e/regression/*.txt
+            tests/e2e/regression/shots/
+          if-no-files-found: ignore

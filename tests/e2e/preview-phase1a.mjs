@@ -11,7 +11,8 @@
 //   node preview-phase1a.mjs evidence     one AI answer through the real staging n8n workflow
 //   node preview-phase1a.mjs burst        7 answers in a minute: 6 marked, 7th refused
 //   node preview-phase1a.mjs duplicate    same request id twice at once: marked once
-//   node preview-phase1a.mjs concurrency  (after usage is set to 19 of 20) 5 at once: exactly 1 marked
+//   node preview-phase1a.mjs fill         answers through the app until usage is 19 of 20
+//   node preview-phase1a.mjs concurrency  (at 19 of 20) 5 at once: exactly 1 marked
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -82,6 +83,21 @@ if (step === "setup") {
     const again = await grade(cookie, tok, "x1", "=SUM(C2:C9)", id);
     rec("duplicate request id marked once", [a.status, b.status].sort().join(",") === "200,409" && again.status === 409, `parallel: ${a.status}, ${b.status}; resend: ${again.status} ${again.j.code}`);
     writeFileSync(STATE, JSON.stringify({ ...st, duplicateRequestId: id }));
+  }
+
+  if (step === "fill") {
+    // Uses the app itself (no database edit) to bring the learner to one answer below the
+    // monthly limit, waiting whenever the per-minute limit asks.
+    let used = 0, limit = 20;
+    for (let i = 0; i < 40; i++) {
+      const r = await grade(cookie, tok, "x1", "=SUM(C2:C9)");
+      if (r.status === 429 && r.j.code === "rate_limited") { await sleep(((r.j.retryAfterS ?? 60) + 1) * 1000); continue; }
+      if (r.status !== 200) break;
+      used = r.j.usage?.used ?? used; limit = r.j.usage?.limit ?? limit;
+      if (used >= limit - 1) break;
+    }
+    rec("fill: learner at limit minus one", used === limit - 1, `usage ${used}/${limit}`);
+    await sleep(65 * 1000); // fresh minute for the concurrency check
   }
 
   if (step === "concurrency") {
