@@ -18,7 +18,7 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
 | A1 | Email verification complete and verified | **Blocked** (your approval and SMTP password) | Read-only check 8 Dec: all 13 production sign-ups in 30 days were confirmed instantly, so "Confirm email" is **off on production**. App side ready. Steps and templates: `docs/phase-1b-report.md` |
-| A2 | Forgot password and reset | **Built** (U); preview run pending; real-inbox check M2 pending | Code-based reset at `/reset-password`, link on log-in, neutral message, other devices logged out. `docs/phase-1b-report.md` |
+| A2 | Forgot password and reset | **Tested** (U, P); real-inbox check M2 pending | Preview run [48025332144](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48025332144): link on log-in, page fits a phone, neutral message, wrong code refused with the new-password step kept hidden. | Code-based reset at `/reset-password`, link on log-in, neutral message, other devices logged out. `docs/phase-1b-report.md` |
 | A3 | Resend verification, error handling | Outstanding (1B, test only) | Code exists; real-inbox check M1 waits for email sending (A1) |
 | A4 | Atomic AI quota | **Tested** (I, CI, S, B, P) | 10 simultaneous reservations with 1 answer left: exactly 1 reserved. 5 simultaneous answers through `/api/grade`: exactly 1 marked, 4 refused, usage 20/20. **Preview (P):** learner at 19 of 20, 5 answers at once: exactly 1 marked, 4 refused `limit_reached`; then T17 refused at 20 of 20 |
 | A5 | Burst rate limiting | **Tested** (I, CI, S, B, P) | 7th request in a minute refused with a wait time; 10 at once with a limit of 6 lets exactly 6 through; failed requests count; bilingual message shown in the browser. **Preview (P):** 6 marked, 7th refused `rate_limited` with a wait time. Duplicate request id sent twice at once: marked once, resend refused `duplicate` |
@@ -88,7 +88,7 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | N3 | Course selection in onboarding, from the database, editable later | 1B | Outstanding | Onboarding has no course step |
 | N4 | Comfort level per selected course, no rewards from it | 1B | Outstanding | Only one global `skill_level` exists |
 | N5 | Overview plus per-course dashboard tabs | 6 | Outstanding | Dashboard has a single view |
-| N6 | Incorrect verdict in Roman Urdu reads "Jawab durust nahi!" | 1B | **Built** (U); preview run pending | `i18n.ts` `incorrect.ur` changed; unit test and browser test `ui4.mjs` |
+| N6 | Incorrect verdict in Roman Urdu reads "Jawab durust nahi!" | 1B | **Done** (U, P: run [48025332144](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48025332144)) | `i18n.ts` `incorrect.ur` changed; unit test and browser test `ui4.mjs` |
 | N7 | Seven themes plus System, picker with preview, saved per user | 2 | Outstanding | No theme system yet |
 | N8 | Sathi plus 4 course variants with 5 poses (Phase 2); personal mascot editor that replaces the avatar builder (Phase 6) | 2, 6 | Outstanding | Only `Logo.tsx` and course icons |
 

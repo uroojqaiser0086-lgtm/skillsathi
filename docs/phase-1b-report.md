@@ -48,6 +48,17 @@ email is confirmed, unconfirmed sign-ups deleted after 24 hours). What is missin
 setting, and before that, working email sending. Turning on "Confirm email" first would stop every
 new sign-up, because the built-in Supabase sender only delivers to the project's team members.
 
+### Batch 1 results
+Preview tests on the `staging` branch, run [48025332144](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48025332144): **all checks passed**, the full Phase 1A set
+(evidence, burst, duplicate, concurrency, T01 to T24, course and feature pages) plus the new
+`A2-screen`, `A2-wrong-code`, `N6` and `JS-1B`. Unit tests 50/50. The run first confirmed through
+the preview's security header that it talks to the staging database only.
+
+Note from the run before (48022519331): one AI reply out of about 170 that day came back in the
+wrong format. The app returned a 502, gave the reserved answer back to the learner, and still
+counted it towards the 6-a-minute limit, as designed. The burst test now checks the limiter
+rather than the model.
+
 ## Manual steps (need your approval for production; you type any password yourself)
 
 Do these **on staging first**, run M1 and M2, then repeat on production after approval.
