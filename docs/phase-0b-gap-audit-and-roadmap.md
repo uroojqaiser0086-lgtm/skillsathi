@@ -652,3 +652,224 @@ Approved by the project team before Phase 1A. Each correction is built into the 
 | I12 | Split complex phases into smaller batches | Phases 2 to 8 each run as 2 to 4 batches with their own tests and review; the batch plan is set at the start of each phase | All |
 | I13 | Keep a traceability tracker | `docs/traceability.md`, updated at the end of every batch | All |
 | I14 | Compiling is not completion | A requirement is marked "Tested" only after its acceptance tests have actually run and passed. Otherwise it stays "Implemented" or "Partial" | All |
+
+---
+
+## Part J. Additional approved requirements (N1 to N8, added 8 December 2026)
+
+Approved by the project team after Phase 1A. They are folded into the existing phases; no
+separate roadmap. Classifications come from inspecting the repository (`main` + `phase-1a`)
+and the database. Shared rules for all of them: bilingual, responsive, accessible,
+theme-compatible, server-side authorisation, RLS so learners see only their own rows, and
+**no AI calls** for usernames, themes, mascots or preference management.
+
+### N1. Admin user management (Phase 1B). Status: IMPROVE
+**Evidence:** `admin/page.tsx` lists up to 200 users (name, email, plan, sign-up date, AI
+usage and cost). There is no search, filter, detail view, suspension, plan management or
+audit trail. The review queue already exists and gained admin verdicts in Phase 1A.
+
+**Changes, extending the existing admin page:**
+- A Users section with search (name, username, email) and filters (plan, verified,
+  account status, selected skill, sign-up date). Results are paged on the server.
+- A user detail page `/admin/users/[id]`, read-only, showing:
+  - profile, username, verification and account status
+  - selected skills with comfort levels
+  - per-course progress and completed lessons
+  - XP and streak
+  - plan, AI usage this month, recent AI logs, review items
+- Actions:
+  - change the plan to free or premium
+  - issue a demo code (A11)
+  - suspend or reactivate, which bans or unbans the login and records the status on the
+    profile
+  - resolve reported AI feedback through the existing review queue
+- **No editing of progress, XP, certificates or submissions.**
+- Every action goes through one server route, which checks the caller is an admin (server
+  side, every request) and writes an `admin_audit_log` row in the same database call.
+
+**Database:**
+- `profiles.account_status` ('active' or 'suspended'), `suspended_at`, `suspended_reason`
+- a new `admin_audit_log` table (who, action, target, details, time), insert-only, readable
+  by admins only
+
+**API:** `GET /api/admin/users`, `GET /api/admin/users/[id]`,
+`POST /api/admin/users/[id]/{plan|suspend|reactivate}`, `POST /api/admin/codes`.
+Suspended users are refused by `/api/grade` and the other API routes.
+
+**Acceptance tests:**
+- A non-admin gets 403 on every admin route when calling the API directly, and RLS blocks
+  direct table access.
+- Responses never contain tokens, password hashes or keys.
+- A suspended user can't sign in or mark answers, and is restored on reactivation.
+- Every action writes exactly one audit row.
+- There is no route that edits XP, progress or certificates.
+
+### N2. Unique usernames with suggestions (Phase 1B). Status: NEW
+**Evidence:** there is no username anywhere. The leaderboard already shows first name plus
+last initial (`weekly_leaderboard`); that stays.
+
+**Rules:**
+- 3 to 20 characters: lowercase letters, digits, `.` and `_`
+- must start and end with a letter or digit, with no `..` or `__`
+- compared without regard to case
+- a reserved list (admin, support, skillsathi, sathi, moderator, official, help, root, …)
+  plus a short blocked-words list
+
+**Database:**
+- `profiles.username`, nullable for existing users, with a unique index on
+  `lower(username)` and a check constraint
+- a `claim_username(name)` function: validates, then claims safely under the unique index,
+  so two people at once can't take the same name
+- `username_suggestions()`: built in code from the caller's **own** display name or email
+  prefix, cleaned up, with suffixes (`.learns`, `_skills`, two-digit numbers chosen from a
+  hash). Returns 3 to 5 names that are actually free. Never shows another user's data.
+
+**API:** `GET /api/username/check?u=` for logged-in users only. The browser waits 400 ms
+after typing before checking, and the server allows 30 checks a minute per user, using a
+small reusable `api_rate_limits` table.
+
+**Flow:**
+- New users pick a username right after verifying their email, before onboarding.
+- Existing users are asked once at their next login, with suggestions; nothing else
+  changes for them.
+
+**Acceptance tests:**
+- `Ayesha` and `ayesha` clash.
+- 20 simultaneous claims of the same name give exactly 1 winner.
+- Reserved and invalid names are refused with bilingual reasons.
+- Suggestions are free, valid and never include someone else's email prefix.
+- Existing accounts keep all their data.
+
+### N3. Skill selection in onboarding (Phase 1B). Status: NEW, extending onboarding
+**Evidence:** `Onboarding.tsx` has 4 steps (name, language, one overall level, goals plus
+daily goal) and no course choice.
+
+**Change:**
+- One added step, "What do you want to learn?". Cards are built from the course list in
+  the database (name, description, icon or mascot once Phase 2 adds them, objectives), with
+  no fixed course count.
+- Pick one or more courses.
+- Editable later on the profile page.
+- Deselecting a course keeps all its progress.
+
+**Database:** a new `user_skills` table (user, course, comfort level, selected, selected_at,
+updated_at), unique on (user, course), with RLS for own rows only. Existing language,
+goals and daily goal settings are unchanged.
+
+**Acceptance tests:**
+- Selections persist.
+- Deselect then reselect keeps progress.
+- A 5th course added to the database appears with no code change.
+- Learner B can't read A's selections.
+
+### N4. Comfort level per skill (Phase 1B). Status: NEW
+**Change:** for each selected course, the learner picks Beginner, Intermediate or Advanced,
+each with a short English and Roman Urdu explanation. Stored in
+`user_skills.comfort_level`.
+- The old single `profiles.skill_level` stays for older code and is no longer used for new
+  personalisation.
+- A comfort level never gives XP, completion, mastery or certificates; this is enforced
+  because only server functions award those.
+
+**Used by:** recommendations (Phase 6), tutor explanations (Phase 5), and the starting skill
+check (Phase 6), whose result is shown next to the learner's own rating, not overwriting it.
+
+**Acceptance tests:**
+- Different levels per course are stored independently.
+- Choosing Advanced changes no XP, progress or certificate rows.
+
+### N5. Skill tabs on the dashboard (Phase 6). Status: NEW
+**Change:** an Overview tab plus one tab per selected course. On small screens the tabs
+become a scrollable row or a picker. Each tab reuses:
+- `lib/path.ts` for progress and the next lesson
+- `lib/skills.ts` for skill bars (Phase 3)
+- Mistake Gym filtered by course
+- flashcards, notes and bookmarks filtered by course (Phase 4)
+- the course's mascot (Phase 2)
+- challenges and badges (Phases 6 and 7)
+
+Parts that belong to a later phase appear only once built; no placeholder screens.
+
+**Database:** none beyond `user_skills`.
+
+**Acceptance tests:**
+- Tab numbers match the existing progress page.
+- 4 selected courses work at 360 px.
+- Changing selections on the profile updates the tabs.
+
+### N6. Roman Urdu wording for incorrect answers (Phase 1B). Status: IMPROVE (tiny)
+**Evidence:** "Abhi sahi nahi" appears once, as `incorrect.ur` in `src/lib/i18n.ts`, which
+every verdict display uses. It doesn't appear in any n8n workflow or response template.
+
+**Change:** set `incorrect.ur` to **"Jawab durust nahi!"**. No grading, score or rubric
+change.
+
+**Acceptance tests:**
+- A unit test that `incorrect` in Roman Urdu is exactly "Jawab durust nahi!".
+- English "Not quite" and the other three verdicts are unchanged.
+- A browser test that a wrong answer in Roman Urdu shows the phrase.
+
+### N7. Personalised themes (Phase 2). Status: NEW, extending B1 and B2
+**Change:** the planned theme tokens become named themes:
+- Original
+- Pastel
+- Dark/night
+- Minimalist
+- Vibrant
+- Cinema, with original Bollywood-inspired art: marquee lights, film-strip borders, warm
+  gold and maroon; no photos or film stills
+- Magical academy, with original art: parchment, stars, a crest of our own; nothing from
+  Harry Potter or any other franchise
+
+Plus "System" (follows light or dark). Themes are CSS token sets with small, lightweight SVG
+decorations; no page components are duplicated.
+
+**Storage:** `profiles.theme`, with a cookie and local copy so the right theme shows before
+the page loads.
+
+**Theme picker:** on the profile page, with a live preview. Charts, sheets, certificates and
+later screens all read the same tokens.
+
+**Acceptance tests:**
+- Every theme passes WCAG AA contrast.
+- No flash of the wrong theme.
+- The choice persists across devices.
+- Screenshots in English and Roman Urdu at 360, 768 and 1440 px.
+
+### N8. Sathi, course mascots and personal mascots (Phases 2 and 6). Status: NEW, reconciled
+**Reconciled with B4 and E1, E2, E4, E8:** there is **one** mascot system.
+- **Phase 2:**
+  - an original main mascot, **Sathi**
+  - four course variants that share Sathi's design, each with a course detail
+  - 5 poses each: welcome, explain, think, revise, celebrate
+  - used in onboarding, lessons, feedback, loading, empty and completion screens
+  - layered SVG
+- **Phase 6:** the planned avatar builder **becomes** the personal-mascot editor, using the
+  same layered SVG parts (colours, outfits, hairstyles where it fits, accessories including
+  Pakistani-inspired ones, backgrounds).
+  - Stored in the already-planned `profiles.avatar` column, renamed `profiles.mascot`.
+  - Locked items are checked against `user_awards` on the server.
+  - Earned items are never taken away (I11).
+
+**Acceptance tests:**
+- All art is original.
+- Equipping a locked item is refused by the server.
+- The setup persists and shows on the profile and dashboard.
+- Earned items survive retired events.
+
+### Updated Phase 1B scope
+
+The original 1B items (A1, A2, A3, A9, A11, leaked-password protection) plus N1, N2, N3, N4
+and N6. Done in batches:
+1. **Batch 1:** N6 wording, the email verification check, password reset.
+2. **Batch 2:** usernames (N2), skill selection and comfort levels (N3, N4).
+3. **Batch 3:** admin user management (N1) with demo codes (A11), privacy and terms (A9).
+
+New 1B migration content:
+- `profiles.username`, `profiles.account_status`, `profiles.suspended_at`,
+  `profiles.suspended_reason`, `profiles.terms_accepted_at`
+- tables `user_skills`, `admin_audit_log`, `upgrade_codes`, `api_rate_limits`
+- functions `claim_username`, `username_suggestions`, `redeem_upgrade_code`
+- the admin action functions
+
+Additions to the Part D table list: `user_skills`, `admin_audit_log`, `api_rate_limits`.

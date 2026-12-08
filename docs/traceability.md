@@ -79,6 +79,19 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | H9, H10 | Usability testing, cost analysis | Outstanding (2, 8) | |
 | H11 | Documentation | Partial | `docs/` updated each phase |
 
+## N. Additional requirements (approved 8 Dec 2026, roadmap Part J)
+
+| ID | Requirement | Phase | Status | Evidence |
+|---|---|---|---|---|
+| N1 | Admin user management: search, detail, plan, demo codes, suspend/reactivate, review queue, audit log, admin-only API | 1B | Outstanding | Admin page lists users only; no search, detail, suspension or audit |
+| N2 | Unique usernames, live availability check, 3 to 5 suggestions, safe step for existing users | 1B | Outstanding | No username field exists |
+| N3 | Course selection in onboarding, from the database, editable later | 1B | Outstanding | Onboarding has no course step |
+| N4 | Comfort level per selected course, no rewards from it | 1B | Outstanding | Only one global `skill_level` exists |
+| N5 | Overview plus per-course dashboard tabs | 6 | Outstanding | Dashboard has a single view |
+| N6 | Incorrect verdict in Roman Urdu reads "Jawab durust nahi!" | 1B | Outstanding | Only place: `i18n.ts` `incorrect.ur` = "Abhi sahi nahi" |
+| N7 | Seven themes plus System, picker with preview, saved per user | 2 | Outstanding | No theme system yet |
+| N8 | Sathi plus 4 course variants with 5 poses (Phase 2); personal mascot editor that replaces the avatar builder (Phase 6) | 2, 6 | Outstanding | Only `Logo.tsx` and course icons |
+
 ## Rollback (finalisation)
 
 - Code: tag `prod-before-phase-1a` (= `a4bdee9`) on GitHub; Vercel production deployment `dpl_5VVZ6hwinzkFfCBec43VXEtPknNQ` is the instant-rollback target.
@@ -90,5 +103,5 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 |---|---|---|
 | Phase 1A unit tests | `smm-1-3-q3`: the lesson's own model answer (persona in Shahrah-e-Faisal, Karachi) is marked "partly", because the location keyword list misses several Karachi areas | Phase 3 content batch (tracked in `tests/unit/evaluator.test.ts`) |
 | Phase 1A n8n run | The AI model is called even when a rule has already decided the answer is too short or unclear ("gate"). 12 of 48 test answers were gated, so about 25% of those calls were not needed | Skipping the AI call for gated answers is a small saving but changes the workflow shape; proposed for Phase 5 with the AI quality work, after approval |
-| Finalisation | n8n stores each webhook request in its run history, including the `X-Api-Key` header value and the learner's answer, for the live and staging grading workflows | Needs your decision (see the Phase 1A finalisation report): turn on execution redaction or stop saving successful runs, then rotate the key |
+| Finalisation | n8n stores each webhook request in its run history, including the `X-Api-Key` header value and the learner's answer (live grading, staging grading, live certificate post) | **Staging fixed 8 Dec** (no run data saved). Live workflows: same 4 settings, waiting for approval. Key rotation procedure: `docs/n8n-security-and-key-rotation.md` |
 | Finalisation | Production and the repository's migration files differ only in spacing and comments for 4 functions (checked by fingerprint after stripping both) | None needed |
