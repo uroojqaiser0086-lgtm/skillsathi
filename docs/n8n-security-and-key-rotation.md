@@ -113,7 +113,7 @@ ever written in this repo.
 | 2026-12-08 | n8n staging workflow `NFFlJyCiKwsCqAKs` | Settings: success, error and manual runs not saved | Claude |
 | 2026-12-08 | n8n credentials | New Header Auth credential **SkillSathi staging key** (`idfcyCiSIoBq3l5V`), header `X-Api-Key` | Team member (value), Claude (fields) |
 | 2026-12-08 | n8n staging workflow `NFFlJyCiKwsCqAKs` | Webhook auth switched from *Header Auth account 155* to *SkillSathi staging key*; republished (version `3ef80bda`) | Claude |
-| 2026-12-08 | Vercel, Preview `phase-1a` | `N8N_API_KEY` set to the new staging key | Team member (pending) |
+| 2026-12-08 | Vercel, Preview `phase-1a` | `N8N_API_KEY` set to the new staging key (stray line break removed before saving) | Team member (value), Claude (save) |
 
 Production (live workflows, *Header Auth account 155*, Vercel Production variables) is
 unchanged and waits for approval.
