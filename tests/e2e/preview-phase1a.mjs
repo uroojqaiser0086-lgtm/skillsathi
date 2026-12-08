@@ -74,7 +74,12 @@ if (step === "setup") {
       const r = await grade(cookie, tok, "x1", "=SUM(C2:C9)");
       statuses.push(r.status === 429 ? `429:${r.j.code}:${r.j.retryAfterS}s` : String(r.status));
     }
-    rec("burst: 6 marked, 7th refused", statuses.slice(0, 6).every((s) => s === "200") && statuses[6].startsWith("429:rate_limited"), statuses.join(", "));
+    // The limiter is under test, not the model: a failed marking (502, quota given back) still counts
+    // towards the 6 a minute, so the first 6 must get through the limiter and the 7th must not.
+    const passedLimiter = statuses.slice(0, 6).every((s) => s === "200" || s === "502");
+    const modelFailures = statuses.slice(0, 6).filter((s) => s === "502").length;
+    rec("burst: 6 through the limiter, 7th refused", passedLimiter && statuses[6].startsWith("429:rate_limited") && modelFailures <= 1,
+      `${statuses.join(", ")}${modelFailures ? ` (${modelFailures} model reply in the wrong format, quota given back)` : ""}`);
   }
 
   if (step === "duplicate") {

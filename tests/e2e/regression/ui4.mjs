@@ -41,7 +41,7 @@ try {
   await page.click('[data-testid="reset-send-btn"]');
   await page.waitForSelector('[data-testid="reset-code"]', { timeout: 20000 }).catch(() => {});
   const codeStep = !!(await page.$('[data-testid="reset-code"]'));
-  const sentText = codeStep ? (await page.textContent('[role="status"]').catch(() => "")) ?? "" : "";
+  const sentText = codeStep ? (await page.textContent('[data-testid="reset-code"] p[role="status"]').catch(() => "")) ?? "" : "";
   await page.screenshot({ path: "shots/reset-code.png", fullPage: true });
   rec("A2-screen", !!link && onReset && resetFits && codeStep && /If an account exists/.test(sentText),
     `link on log-in: ${!!link}; reset page: ${onReset}; fits phone: ${resetFits}; code step: ${codeStep}; neutral message: ${/If an account exists/.test(sentText)}`);
@@ -49,8 +49,11 @@ try {
   if (codeStep) {
     await page.fill('[data-testid="reset-code-input"]', "000000");
     await page.click('[data-testid="reset-verify-btn"]');
-    await page.waitForSelector('[role="alert"]', { timeout: 20000 }).catch(() => {});
-    const alert = ((await page.textContent('[role="alert"]').catch(() => "")) ?? "").trim();
+    // Scoped to the form: Next.js also has a hidden route announcer with role="alert".
+    const sel = '[data-testid="reset-code"] p[role="alert"]';
+    await page.waitForSelector(sel, { timeout: 20000 }).catch(() => {});
+    const alert = ((await page.textContent(sel).catch(() => "")) ?? "").trim();
+    await page.screenshot({ path: "shots/reset-wrong-code.png", fullPage: true });
     const stillOnCode = !!(await page.$('[data-testid="reset-code"]'));
     const noPasswordStep = !(await page.$('[data-testid="reset-password"]'));
     rec("A2-wrong-code", stillOnCode && noPasswordStep && /wrong or has expired/i.test(alert),
