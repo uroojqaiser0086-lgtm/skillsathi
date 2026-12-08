@@ -4,6 +4,7 @@
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import type { AuthUser, Bi, Lang, Profile } from "@/lib/types";
+import { RESET_SENT, codeProblem, emailProblem, newPasswordProblem, normaliseCode, normaliseEmail, passwordProblem } from "@/lib/authRules";
 import { newDemoUser, readDemo, withDemoUser, writeDemo } from "./demo/store";
 
 export type AuthResult = { ok: true; needsConfirmation?: boolean } | { ok: false; error: Bi; unconfirmed?: boolean };
@@ -28,9 +29,8 @@ function friendlyAuthError(message: string): AuthResult {
 }
 
 function validate(email: string, password: string): AuthResult | null {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Please enter a valid email address.", "Sahi email address likhein.");
-  if (password.length < 8) return err("Password must be at least 8 characters.", "Password kam az kam 8 characters ka ho.");
-  return null;
+  const bad = emailProblem(email) ?? passwordProblem(password);
+  return bad ? { ok: false, error: bad } : null;
 }
 
 // ---------------------------------------------------------------- session
@@ -97,8 +97,9 @@ export async function signIn(input: { email: string; password: string }): Promis
 /** Checks the code from the "confirm your email" message and logs the learner in. */
 export async function verifyEmailCode(rawEmail: string, rawCode: string): Promise<AuthResult> {
   const email = rawEmail.trim().toLowerCase();
-  const code = rawCode.replace(/\s+/g, "");
-  if (!/^\d{6,8}$/.test(code)) return err("Enter the code from the email (numbers only).", "Email wala code likhein (sirf numbers).");
+  const code = normaliseCode(rawCode);
+  const badCode = codeProblem(code);
+  if (badCode) return { ok: false, error: badCode };
   if (!isSupabaseMode) return { ok: true };
   const { error } = await browserSupabase().auth.verifyOtp({ email, token: code, type: "email" });
   if (!error) return { ok: true };
@@ -118,6 +119,79 @@ export async function resendEmailCode(rawEmail: string): Promise<AuthResult> {
     options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding` },
   });
   return error ? friendlyAuthError(error.message) : { ok: true };
+}
+
+// ---------------------------------------------------------------- password reset
+// Same pattern as sign-up: we email a code, the learner types it here. The new-password step
+// only opens after a valid code, so an old signed-in session can't change the password.
+
+export type ResetResult = { ok: true; info?: Bi } | { ok: false; error: Bi };
+
+/** Step 1: ask Supabase to email a reset code. Answers the same whether or not the account exists. */
+export async function requestPasswordReset(rawEmail: string): Promise<ResetResult> {
+  const email = normaliseEmail(rawEmail);
+  const bad = emailProblem(email);
+  if (bad) return { ok: false, error: bad };
+  if (isSupabaseMode) {
+    const { error } = await browserSupabase().auth.resetPasswordForEmail(email);
+    if (error) {
+      const m = error.message.toLowerCase();
+      // Only problems the learner can act on are shown; "user not found" never is.
+      if (m.includes("rate limit") || m.includes("too many") || m.includes("seconds"))
+        return { ok: false, error: { en: "Too many attempts. Please wait a minute and try again.", ur: "Bohat zyada koshishein. Ek minute ruk kar dobara karein." } };
+      if (m.includes("fetch") || m.includes("network"))
+        return { ok: false, error: { en: "Could not reach the server. Check your internet.", ur: "Server tak rabta nahi hua. Internet check karein." } };
+    }
+    return { ok: true, info: RESET_SENT };
+  }
+  return { ok: true, info: { en: "Demo mode: no email is sent. Use any 6-digit code.", ur: "Demo mode: email nahi jati. Koi bhi 6 digit ka code likhein." } };
+}
+
+/** Step 2: check the code. On success the learner is signed in for this reset only. */
+export async function verifyResetCode(rawEmail: string, rawCode: string): Promise<ResetResult> {
+  const email = normaliseEmail(rawEmail);
+  const code = normaliseCode(rawCode);
+  const bad = codeProblem(code);
+  if (bad) return { ok: false, error: bad };
+  if (!isSupabaseMode) return { ok: true };
+  const { error } = await browserSupabase().auth.verifyOtp({ email, token: code, type: "recovery" });
+  if (!error) return { ok: true };
+  const m = error.message.toLowerCase();
+  if (m.includes("expired") || m.includes("invalid") || m.includes("not found"))
+    return { ok: false, error: { en: "That code is wrong or has expired. Check the latest email or send a new code.", ur: "Yeh code ghalat hai ya expire ho gaya. Nayi email dekhein ya naya code mangwayein." } };
+  const f = friendlyAuthError(error.message);
+  return f.ok ? { ok: true } : { ok: false, error: f.error };
+}
+
+/** Step 3: save the new password, then sign out every other device. */
+export async function setNewPassword(rawEmail: string, password: string, confirm: string): Promise<ResetResult> {
+  const bad = newPasswordProblem(password, confirm);
+  if (bad) return { ok: false, error: bad };
+  if (isSupabaseMode) {
+    const sb = browserSupabase();
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) {
+      const m = error.message.toLowerCase();
+      if (m.includes("different from the old") || m.includes("same"))
+        return { ok: false, error: { en: "Choose a password you have not used for this account before.", ur: "Aisa password chunein jo is account ke liye pehle use na hua ho." } };
+      if (m.includes("session") || m.includes("jwt") || m.includes("not authenticated"))
+        return { ok: false, error: { en: "This reset has expired. Please ask for a new code.", ur: "Yeh reset expire ho gaya. Naya code mangwayein." } };
+      if (m.includes("weak") || m.includes("pwned") || m.includes("leaked") || m.includes("known"))
+        return { ok: false, error: { en: "This password is too easy to guess or has appeared in a data leak. Choose another.", ur: "Yeh password asaan hai ya kisi data leak mein aa chuka hai. Koi aur chunein." } };
+      const f = friendlyAuthError(error.message);
+      return f.ok ? { ok: true } : { ok: false, error: f.error };
+    }
+    await sb.auth.signOut({ scope: "others" });
+    return { ok: true };
+  }
+  const db = readDemo();
+  const u = db.users[normaliseEmail(rawEmail)];
+  if (u) {
+    u.password = password;
+    db.sessionUserId = u.id;
+    writeDemo(db);
+  }
+  return { ok: true };
 }
 
 export async function signOut(): Promise<void> {

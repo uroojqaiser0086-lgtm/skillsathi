@@ -186,6 +186,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               minLength={8}
             />
             {mode === "signup" && <span className="mt-1 block text-xs text-muted">{t("passwordHint")}</span>}
+            {mode === "login" && (
+              <Link
+                className="mt-1 inline-block text-xs font-bold text-jade-700 underline-offset-2 hover:underline"
+                href="/reset-password"
+                data-testid="forgot-password-link"
+              >
+                {p({ en: "Forgot password?", ur: "Password bhool gaye?" })}
+              </Link>
+            )}
           </label>
           {(error || urlError) && (
             <p role="alert" className="flex items-start gap-2 rounded-xl bg-coral-50 p-3 text-sm font-semibold text-coral-700">

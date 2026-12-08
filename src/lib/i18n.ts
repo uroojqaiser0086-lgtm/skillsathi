@@ -110,7 +110,7 @@ const d = {
   typeAnswer: { en: "Type your answer", ur: "Apna jawab likhein" },
   correct: { en: "Correct", ur: "Sahi" },
   partly: { en: "Partly correct", ur: "Kuch sahi" },
-  incorrect: { en: "Not quite", ur: "Abhi sahi nahi" },
+  incorrect: { en: "Not quite", ur: "Jawab durust nahi!" },
   unsure: { en: "Need a bit more", ur: "Thori aur wazahat chahiye" },
   whatWasWrong: { en: "What we noticed", ur: "Humne kya dekha" },
   howToFix: { en: "How to fix it", ur: "Kaise theek karein" },

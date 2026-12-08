@@ -1,6 +1,8 @@
 # Phase 1A checks against a deployed PREVIEW and the STAGING Supabase project.
-# Starts when a commit pushed to phase-1a has [preview-tests] in its message (it then waits
-# for Vercel to finish building that commit), or by hand once this file is on main.
+# Starts when a commit pushed to the `staging` branch has [preview-tests] in its message (it then
+# waits for Vercel to finish building that commit), or by hand once this file is on main.
+# Only the `staging` branch preview has the staging settings in Vercel; previews of other branches
+# use the PRODUCTION database, so the job checks the preview's code before testing anything.
 # Never runs against production.
 #
 # Runs, in order:
@@ -9,6 +11,7 @@
 #                        concurrency (5 at once: exactly 1 marked)
 #   qa.mjs phase2        T17: the same learner, now at 20 of 20, is refused
 #   qa.mjs phase1, ui.mjs, ui2.mjs, ui3.mjs   signed-in regression T01 to T30
+#   ui4.mjs              Phase 1B batch 1: Roman Urdu wording, password reset screens
 #
 # No secrets. Each run makes a random password for its own throwaway test learners.
 # The Supabase URL and publishable key below are public values for the staging project.
@@ -16,7 +19,7 @@ name: Preview tests
 
 on:
   push:
-    branches: [phase-1a]
+    branches: [staging]
   workflow_dispatch:
     inputs:
       base_url:
@@ -37,7 +40,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      BASE_URL: ${{ inputs.base_url || 'https://skillsathi-git-phase-1a-skillsaathi1.vercel.app' }}
+      BASE_URL: ${{ inputs.base_url || 'https://skillsathi-git-staging-skillsaathi1.vercel.app' }}
       SUPABASE_URL: https://zyehbngbgboaouvnhves.supabase.co
       SUPABASE_ANON_KEY: sb_publishable_X8FiHvd7U41l1Ef_fBtYpA_WnZAiFM8
       CHROME: /usr/bin/google-chrome
@@ -64,6 +67,16 @@ jobs:
             sleep 20
           done
           echo "Timed out waiting for Vercel"; exit 1
+      - name: Refuse a preview that uses the production database
+        run: |
+          html="$(curl -fsSL "$BASE_URL/login")"
+          found=""
+          for src in $(echo "$html" | grep -oE '/_next/static/[^"]+\.js' | sort -u); do
+            found="$found$(curl -fsSL "$BASE_URL$src" | grep -oE 'zyehbngbgboaouvnhves|wlrgjhhzytosiysrckmn' | sort -u)"
+          done
+          echo "Supabase projects referenced: ${found:-none}"
+          if echo "$found" | grep -q wlrgjhhzytosiysrckmn; then echo "This preview uses the PRODUCTION database. Stopping."; exit 1; fi
+          echo "$found" | grep -q zyehbngbgboaouvnhves || { echo "Staging database not found in the preview. Stopping."; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -94,6 +107,7 @@ jobs:
           run node ui.mjs
           run node ui2.mjs
           run node ui3.mjs
+          run node ui4.mjs
           exit $fail
       - name: Keep results
         if: always()
