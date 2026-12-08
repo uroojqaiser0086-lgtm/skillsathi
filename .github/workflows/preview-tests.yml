@@ -41,6 +41,8 @@ jobs:
       SUPABASE_URL: https://zyehbngbgboaouvnhves.supabase.co
       SUPABASE_ANON_KEY: sb_publishable_X8FiHvd7U41l1Ef_fBtYpA_WnZAiFM8
       CHROME: /usr/bin/google-chrome
+      # Staging webhook address (not a secret). T14 checks it refuses calls with no key or a wrong key.
+      N8N_GRADE_URL: https://n8n.devplusops.com/webhook/skillsathi-grade-staging
     steps:
       - name: Refuse production
         run: |
