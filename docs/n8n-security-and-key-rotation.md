@@ -100,3 +100,20 @@ between, and lose no quota or XP (tested as T22).
   both places (step 2 then step 4) and redeploy.
 - **Rolling back the key change:** put the previous value back in both places. This
   isn't recommended, because the old key is exposed.
+
+## Change log (configuration outside the code)
+
+These changes live in dashboards, not in code, so they are recorded here. No key values are
+ever written in this repo.
+
+| Date (PKT) | Where | Change | By |
+|---|---|---|---|
+| 2026-12-08 | Supabase staging | Auth: Confirm email turned off (staging only) | Claude, verified |
+| 2026-12-08 | Vercel, Preview `phase-1a` | `SUPABASE_SERVICE_ROLE_KEY` added (staging secret key, Sensitive) | Team member |
+| 2026-12-08 | n8n staging workflow `NFFlJyCiKwsCqAKs` | Settings: success, error and manual runs not saved | Claude |
+| 2026-12-08 | n8n credentials | New Header Auth credential **SkillSathi staging key** (`idfcyCiSIoBq3l5V`), header `X-Api-Key` | Team member (value), Claude (fields) |
+| 2026-12-08 | n8n staging workflow `NFFlJyCiKwsCqAKs` | Webhook auth switched from *Header Auth account 155* to *SkillSathi staging key*; republished (version `3ef80bda`) | Claude |
+| 2026-12-08 | Vercel, Preview `phase-1a` | `N8N_API_KEY` set to the new staging key | Team member (pending) |
+
+Production (live workflows, *Header Auth account 155*, Vercel Production variables) is
+unchanged and waits for approval.
