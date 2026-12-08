@@ -69,14 +69,11 @@ jobs:
           echo "Timed out waiting for Vercel"; exit 1
       - name: Refuse a preview that uses the production database
         run: |
-          html="$(curl -fsSL "$BASE_URL/login")"
-          found=""
-          for src in $(echo "$html" | grep -oE '/_next/static/[^"]+\.js' | sort -u); do
-            found="$found$(curl -fsSL "$BASE_URL$src" | grep -oE 'zyehbngbgboaouvnhves|wlrgjhhzytosiysrckmn' | sort -u)"
-          done
-          echo "Supabase projects referenced: ${found:-none}"
-          if echo "$found" | grep -q wlrgjhhzytosiysrckmn; then echo "This preview uses the PRODUCTION database. Stopping."; exit 1; fi
-          echo "$found" | grep -q zyehbngbgboaouvnhves || { echo "Staging database not found in the preview. Stopping."; exit 1; }
+          # The security header lists the one Supabase project the site may talk to (next.config.ts).
+          csp="$(curl -fsSL -D - -o /dev/null "$BASE_URL/login" | tr -d '\r' | grep -i '^content-security-policy:' | tail -1)"
+          echo "$csp" | grep -oE 'connect-src[^;]*' || true
+          if echo "$csp" | grep -q wlrgjhhzytosiysrckmn; then echo "This preview uses the PRODUCTION database. Stopping."; exit 1; fi
+          echo "$csp" | grep -q zyehbngbgboaouvnhves || { echo "Staging database not found in the preview. Stopping."; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
