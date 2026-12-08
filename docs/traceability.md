@@ -1,6 +1,6 @@
 # SkillSathi requirement tracker
 
-Updated: 6 December 2026, Phase 1A finalisation. Branch `phase-1a` pushed to GitHub (head `d0f5f41`), CI green, preview deployed on a staging database. Not merged; production unchanged.
+Updated: 8 December 2026. Phase 1A preview sign-in and grading tests still **not run** (staging secret key not yet in Vercel; see `docs/phase-1a-finalisation.md`). Earlier: 6 December 2026, Phase 1A finalisation. Branch `phase-1a` pushed to GitHub (head `d0f5f41`), CI green, preview deployed on a staging database. Not merged; production unchanged.
 Source of requirements: `docs/phase-0b-gap-audit-and-roadmap.md` (v2.1).
 
 Status key (correction I14: compiling is not completion):
@@ -103,5 +103,5 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 |---|---|---|
 | Phase 1A unit tests | `smm-1-3-q3`: the lesson's own model answer (persona in Shahrah-e-Faisal, Karachi) is marked "partly", because the location keyword list misses several Karachi areas | Phase 3 content batch (tracked in `tests/unit/evaluator.test.ts`) |
 | Phase 1A n8n run | The AI model is called even when a rule has already decided the answer is too short or unclear ("gate"). 12 of 48 test answers were gated, so about 25% of those calls were not needed | Skipping the AI call for gated answers is a small saving but changes the workflow shape; proposed for Phase 5 with the AI quality work, after approval |
-| Finalisation | n8n stores each webhook request in its run history, including the `X-Api-Key` header value and the learner's answer (live grading, staging grading, live certificate post) | **Staging fixed 8 Dec** (no run data saved). Live workflows: same 4 settings, waiting for approval. Key rotation procedure: `docs/n8n-security-and-key-rotation.md` |
+| Finalisation | n8n stores each webhook request in its run history, including the `X-Api-Key` header value and the learner's answer (live grading, staging grading, live certificate post) | **Staging fixed 8 Dec** (no run data saved for successful, failed or manual runs; checked: a manual test run left no stored execution. Production-mode webhook runs will be checked during the preview tests). Live workflows: same 4 settings, waiting for approval. Key rotation procedure: `docs/n8n-security-and-key-rotation.md` |
 | Finalisation | Production and the repository's migration files differ only in spacing and comments for 4 functions (checked by fingerprint after stripping both) | None needed |

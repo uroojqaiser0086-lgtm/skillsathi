@@ -705,8 +705,8 @@ Suspended users are refused by `/api/grade` and the other API routes.
 - There is no route that edits XP, progress or certificates.
 
 ### N2. Unique usernames with suggestions (Phase 1B). Status: NEW
-**Evidence:** there is no username anywhere. The leaderboard already shows first name plus
-last initial (`weekly_leaderboard`); that stays.
+**Evidence:** there is no username anywhere. The leaderboard already shows only the learner's
+first name, or "Learner" if none is set (`weekly_leaderboard`); that stays, and usernames are not shown there.
 
 **Rules:**
 - 3 to 20 characters: lowercase letters, digits, `.` and `_`
