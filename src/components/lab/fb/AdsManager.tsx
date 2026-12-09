@@ -111,6 +111,7 @@ export function AdsManager({ courseSlug }: { courseSlug: string }) {
     if (!config || !business) return;
     setMentorOpen(true);
     setDraft("");
+    const history = messages.filter((m) => m.role !== "error").slice(-6).map((m) => ({ role: m.role as "you" | "mentor", text: m.text }));
     setMessages((m) => [...m, { role: "you", text: q }]);
     setMentorBusy(true);
     const r = await labService.askMentor({
@@ -122,6 +123,7 @@ export function AdsManager({ courseSlug }: { courseSlug: string }) {
       businessSlug: business.slug,
       config,
       launched: step === "results",
+      history,
     });
     setMentorBusy(false);
     if (r.ok) {

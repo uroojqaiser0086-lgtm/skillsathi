@@ -79,7 +79,13 @@ export async function POST(req: Request) {
 
   const config = sanitizeConfig(body.config, business, pkDate());
   const context = mentorContext(config, business, challenge, step, body.launched === true);
-  const call = await callMentor({ question, lang, step, context });
+  const history = (Array.isArray(body.history) ? body.history : [])
+    .filter((h): h is { role: string; text: string } => !!h && typeof h === "object" && typeof (h as Record<string, unknown>).text === "string")
+    .filter((h) => h.role === "you" || h.role === "mentor")
+    .slice(-6)
+    .map((h) => `${h.role === "you" ? "Learner" : "Mentor"}: ${h.text.slice(0, 600)}`)
+    .join("\n");
+  const call = await callMentor({ question, lang, step, context, history });
 
   if (!call.ok) {
     await releaseAi(admin, requestId, `mentor_${call.kind}`);

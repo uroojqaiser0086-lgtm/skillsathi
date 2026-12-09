@@ -114,6 +114,11 @@ ever written in this repo.
 | 2026-12-08 | n8n credentials | New Header Auth credential **SkillSathi staging key** (`idfcyCiSIoBq3l5V`), header `X-Api-Key` | Team member (value), Claude (fields) |
 | 2026-12-08 | n8n staging workflow `NFFlJyCiKwsCqAKs` | Webhook auth switched from *Header Auth account 155* to *SkillSathi staging key*; republished (version `3ef80bda`) | Claude |
 | 2026-12-08 | Vercel, Preview `phase-1a` | `N8N_API_KEY` set to the new staging key (stray line break removed before saving) | Team member (value), Claude (save) |
+| 2026-12-08 | Vercel, Preview | The 5 staging variables moved from branch `phase-1a` to branch `staging` (scope only, no values changed) | Claude |
+| 2026-12-09 | n8n | New workflow *SkillSathi - Marketing Mentor (STAGING)* (`Mb1zIqmx6QbsC4ad`): SkillSathi staging key, Course model, no run history; published | Claude |
+| 2026-12-09 | Vercel, Preview `staging` | `N8N_MENTOR_URL` added (plain; staging Mentor webhook) | Claude |
+| 2026-12-09 | Supabase staging | Migration `marketing_lab` (lab_runs, record_lab_run, league with Lab XP) | Claude |
+
 
 Production (live workflows, *Header Auth account 155*, Vercel Production variables) is
 unchanged and waits for approval.

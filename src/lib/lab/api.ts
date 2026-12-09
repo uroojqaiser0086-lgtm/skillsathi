@@ -32,6 +32,8 @@ export type MentorRequest = {
   config: FbCampaignConfig;
   /** True when the learner is looking at results; the server recomputes them. */
   launched: boolean;
+  /** The last few messages, so follow-up questions make sense (max 6, trimmed on the server). */
+  history?: { role: "you" | "mentor"; text: string }[];
 };
 
 export type MentorResponse =

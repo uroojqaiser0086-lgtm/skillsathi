@@ -129,10 +129,11 @@ try {
       console.log("DEBUG panel:", ((await page.textContent('[data-testid="mentor-panel"]').catch(() => "")) ?? "").slice(0, 500));
       await page.screenshot({ path: `${SHOTS}/${tag}-debug-mentor.png` });
     });
+    if (process.env.EXPECT_MENTOR === "1") await page.waitForSelector('[data-testid="mentor-reply"]', { timeout: 60000 }).catch(() => {});
     const reply = await page.evaluate(() => (document.querySelector('[data-testid="mentor-reply"]') ?? document.querySelector('[data-testid="mentor-error"]'))?.textContent ?? "");
     await page.screenshot({ path: `${SHOTS}/${tag}-7-mentor.png`, fullPage: false });
     const mentorExpect = process.env.EXPECT_MENTOR === "1" ? !!(await page.$('[data-testid="mentor-reply"]')) : true;
-    rec(`LAB-mentor-${tag}`, !!reply && mentorExpect, `reply: "${(reply ?? "").replace(/\s+/g, " ").slice(0, 160)}"`);
+    rec(`LAB-mentor-${tag}`, !!reply && mentorExpect, `reply: "${(reply ?? "").replace(/\s+/g, " ").slice(0, process.env.EXPECT_MENTOR === "1" ? 900 : 160)}"`);
     await page.keyboard.press("Escape");
 
     // History on the Lab home

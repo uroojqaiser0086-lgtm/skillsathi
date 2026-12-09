@@ -2,7 +2,7 @@ import "server-only";
 import { n8nTimeoutMs, redactForLog } from "./n8n";
 
 // Calls the n8n "Sathi Marketing Mentor" workflow. Server only: the key never reaches the browser.
-// Contract: request { question, lang, step, context } -> reply { reply: string, meta?: {...} }
+// Contract: request { question, lang, step, context, history } -> reply { reply: string, meta?: {...} }
 
 export type MentorMeta = { promptVersion: string | null; executionId: string | null; inputChars: number | null; outputChars: number | null };
 export type MentorCall =
@@ -27,7 +27,7 @@ export function parseMentorReply(body: unknown): { reply: string; meta: MentorMe
   };
 }
 
-export async function callMentor(payload: { question: string; lang: "en" | "ur"; step: string; context: string }): Promise<MentorCall> {
+export async function callMentor(payload: { question: string; lang: "en" | "ur"; step: string; context: string; history: string }): Promise<MentorCall> {
   const url = process.env.N8N_MENTOR_URL;
   const key = process.env.N8N_API_KEY;
   const start = Date.now();

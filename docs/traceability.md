@@ -66,7 +66,8 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 ## G. Practical learning
 | ID | Requirement | Status |
 |---|---|---|
-| G1 to G8 | Excel simulator, simulations, challenges, final projects | Outstanding (3, 7) |
+| G1 to G8 | Excel simulator, simulations, challenges, final projects | Outstanding (3, 7), except the Social Media part of G3/G4 below |
+| G3/G4 (part) | Social media practice: **Marketing Lab, Facebook Ads Manager simulation** (added 9 Dec by request, ahead of Phase 7) | **Built and tested locally** (U, I, B); staging preview run pending. Details: `docs/marketing-lab.md` |
 | G9 | Keep certificates and completion rules | Preserved |
 
 ## H. Automation and production readiness
@@ -91,6 +92,23 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | N6 | Incorrect verdict in Roman Urdu reads "Jawab durust nahi!" | 1B | **Done** (U, P: run [48025332144](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48025332144)) | `i18n.ts` `incorrect.ur` changed; unit test and browser test `ui4.mjs` |
 | N7 | Seven themes plus System, picker with preview, saved per user | 2 | Outstanding | No theme system yet |
 | N8 | Sathi plus 4 course variants with 5 poses (Phase 2); personal mascot editor that replaces the avatar builder (Phase 6) | 2, 6 | Outstanding | Only `Logo.tsx` and course icons |
+
+## L. Marketing Lab (requested 9 Dec 2026; Facebook Ads Manager only)
+| ID | Requirement | Status | Evidence |
+|---|---|---|---|
+| L1 | Learn / Practice in Marketing Lab tabs in Social Media Management | Built (B) | `CourseTabs`, ui5 |
+| L2 | Choose a fictional business with background, products, PKR prices, audience, objective | Built (U, B) | 7 businesses in `content/lab/businesses.ts` |
+| L3 | Campaign level: name, objective (Awareness, Traffic, Engagement, Leads, Sales) with explanations; campaign vs ad set vs ad explained | Built (B) | `Steps.tsx` |
+| L4 | Audience: Pakistani cities, age, gender, interests, behaviours, languages; live size meter and effect on results | Built (U, B) | `audienceSize`, `audienceFit`, `marketReach` |
+| L5 | Daily or lifetime budget in PKR, start and end dates, duration, guidance | Built (U, B) | `validateConfig`, `budgetFit` |
+| L6 | Placements: Facebook and Instagram Feed, Stories, Reels (Advantage+ or manual) | Built (U, B) | `placementShares`, `byPlacement` |
+| L7 | Ad: name, primary text, headline, description, button, link, creatives; copy feedback | Built (U, B) | `CreativeArt`, `checkCopy`, Mentor review |
+| L8 | Review screen and Launch Simulation; never publishes or spends | Built (I, B) | `ReviewStep`, server route never calls any ad platform |
+| L9 | Dashboard: spent, reach, impressions, frequency, clicks, CTR, CPC, conversions, conversion rate, CPA, ROAS; linked, scenario-based, labelled simulated | Built (U, B) | `simulate.ts`, 29 unit tests |
+| L10 | Analysis (worked, didn't, audience, budget, ad, next) and edit-and-re-run with comparison | Built (U, B) | `analyse.ts`, ui5 re-run check |
+| L11 | Sathi Marketing Mentor, context-aware, on every step, guides not decides, Roman Urdu support, n8n + course model | Built (I); real AI run pending on staging | `mentorContext.ts`, workflow `Mb1zIqmx6QbsC4ad` |
+| L12 | XP, streak, daily goal, league, levels (beginner to advanced), challenges, history | Built (U, I, B) | `record_lab_run`, `challengeUnlocked`, Lab history |
+| L13 | Modular for future platforms; desktop and mobile | Built (B) | platform registry; ui5 desktop + phone |
 
 ## Rollback (finalisation)
 

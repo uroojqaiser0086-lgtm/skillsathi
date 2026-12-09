@@ -12,6 +12,7 @@
 #   qa.mjs phase2        T17: the same learner, now at 20 of 20, is refused
 #   qa.mjs phase1, ui.mjs, ui2.mjs, ui3.mjs   signed-in regression T01 to T30
 #   ui4.mjs              Phase 1B batch 1: Roman Urdu wording, password reset screens
+#   ui5-lab.mjs          Marketing Lab: Ads Manager steps, launch, results, re-run, Mentor (real AI)
 #
 # No secrets. Each run makes a random password for its own throwaway test learners.
 # The Supabase URL and publishable key below are public values for the staging project.
@@ -105,6 +106,7 @@ jobs:
           run node ui2.mjs
           run node ui3.mjs
           run node ui4.mjs
+          run env EXPECT_MENTOR=1 node ui5-lab.mjs
           exit $fail
       - name: Keep results
         if: always()
