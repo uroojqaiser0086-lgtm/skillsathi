@@ -11,7 +11,7 @@ import { LangToggle } from "../LangToggle";
 import { useApp } from "../AppProvider";
 import { useFreelance } from "./FreelanceProvider";
 import { SathiPanel } from "./SathiPanel";
-import { Avatar, Toaster, cx } from "./ui";
+import { Avatar, ErrorBox, Toaster, cx } from "./ui";
 
 const NAV = [
   { href: "/freelance", label: { en: "Dashboard", ur: "Dashboard" }, icon: LayoutDashboard, exact: true },
@@ -23,7 +23,7 @@ const NAV = [
 
 export function FreelanceShell({ children }: { children: ReactNode }) {
   const { p, stats, profile: account, signOut } = useApp();
-  const { state, now, openSathi } = useFreelance();
+  const { state, now, openSathi, error, reload } = useFreelance();
   const path = usePathname();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -154,7 +154,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
           })}
         </p>
       </div>
-      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{children}</main>
+      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
       <SathiPanel />
       <Toaster />
     </div>

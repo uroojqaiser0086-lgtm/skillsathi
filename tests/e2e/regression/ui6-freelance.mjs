@@ -26,7 +26,7 @@ const step = async (name, fn) => {
   try {
     await fn();
   } catch (e) {
-    rec(name, false, "threw: " + String(e.message ?? e).split("\n")[0].slice(0, 300));
+    rec(name, false, "threw: " + String(e.message ?? e).split("\n")[0].slice(0, 900));
   }
 };
 
@@ -273,10 +273,18 @@ try {
     });
 
     await step("FL-persist", async () => {
-      await page.reload({ waitUntil: "networkidle" });
-      await page.waitForSelector('[data-testid="reply-message"]');
-      await page.goto(SITE + "/freelance", { waitUntil: "networkidle" });
-      await page.waitForSelector('[data-testid="recent-proposals"]');
+      const wait = async (sel, label) => {
+        try {
+          await page.waitForSelector(sel, { timeout: 30000 });
+        } catch {
+          const body = (await page.evaluate(() => document.body.innerText).catch(() => "")).replace(/\s+/g, " ").slice(0, 600);
+          throw new Error(`${label}: ${sel} not found at ${page.url()}; page shows: ${body}`);
+        }
+      };
+      await page.reload({ waitUntil: "load" });
+      await wait('[data-testid="reply-message"]', "proposal after reload");
+      await page.goto(SITE + "/freelance", { waitUntil: "load" });
+      await wait('[data-testid="recent-proposals"]', "dashboard");
       const gigs = (await page.$$('[data-testid="dash-gigs"] li')).length;
       const saved = (await page.$$('[data-testid="dash-saved"] li')).length;
       const props = (await page.$$('[data-testid="recent-proposals"] li')).length;
