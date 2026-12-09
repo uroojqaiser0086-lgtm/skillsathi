@@ -12,6 +12,16 @@ export type DemoUserData = {
   usage: Record<string, number>;
   /** Marketing Lab runs (demo mode only; Supabase mode uses the lab_runs table). */
   labRuns?: DemoLabRun[];
+  /** Freelancing Lab (demo mode only; Supabase mode uses the freelance_* tables). */
+  freelance?: DemoFreelance;
+};
+
+export type DemoFreelance = {
+  profile: unknown | null;
+  gigs: unknown[];
+  saved: { jobSlug: string; createdAt: string }[];
+  proposals: unknown[];
+  xp: { kind: string; ref: string; xp: number; createdAt: string }[];
 };
 
 export type DemoLabRun = {

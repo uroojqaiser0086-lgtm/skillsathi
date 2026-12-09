@@ -110,6 +110,20 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | L12 | XP, streak, daily goal, league, levels (beginner to advanced), challenges, history | **Tested** (U, I, B, P) | `record_lab_run`, `challengeUnlocked`, Lab history |
 | L13 | Modular for future platforms; desktop and mobile | **Tested** (B, P) | platform registry; ui5 desktop + phone |
 
+## FL. Freelancing Lab, phase 1 (requested 10 Dec 2026; 4 of 12 features)
+| ID | Requirement | Status | Evidence |
+|---|---|---|---|
+| FL1 | Professional, Fiverr/Upwork-inspired design, SkillSathi-branded; own workspace and top navigation; desktop first, responsive | Built (B) | `/freelance/*`, `FreelanceShell`, design kit `components/freelance/ui.tsx`; ui6 desktop + phone |
+| FL2 | Profile builder: avatar, title, niche, overview, skills, languages, experience, USD rate, city, portfolio with sample images, education, certificates; edit; preview; completeness; Sathi checks | Built (U, I, B) | `profile/*`, `profileCheck.ts`, route `api/freelance/profile` |
+| FL3 | Fiverr gig simulator: overview, 3 packages, gallery, FAQs + requirements, preview, publish; saved and shown on the dashboard; Sathi feedback | Built (U, I, B) | `gigs/*`, `gigCheck.ts`, route `api/freelance/gigs` |
+| FL4 | Upwork job marketplace: 18 fictional jobs with full client details; search; filters (category, skills match, budget, level, type, location, beginner); job pages; save and saved list | Built (U, I, B) | `content/freelance/jobs.ts`, `jobs/*`, route `api/freelance/saved` |
+| FL5 | Proposal simulator: bid and fee, timeline, cover letter, screening answers, portfolio from profile; scoring on 7 criteria against the job; mixed simulated outcomes; history and status | Built (U, I, B) | `proposalCheck.ts`, `outcome.ts`, `record_freelance_proposal`, `proposals/*` |
+| FL6 | One connected ecosystem (profile and portfolio reused in proposals; gigs, saved jobs, proposals on the dashboard; journey) | Built (B) | `FreelanceProvider`, dashboard journey, ui6 FL-persist |
+| FL7 | Sathi in the Lab: page-aware, sees the learner's actual work, English and Roman Urdu, AI review of submitted proposals | Built (I); real AI run pending on staging | `mentorContext.ts`, route `api/freelance/mentor`, workflow `GNPDwC4rh3i5HdpO` |
+| FL8 | Ready for the 8 later features (client chat, interviews, negotiation, workspace, delivery, earnings, reviews, challenges) | Built | `freelance_messages`, ids shared across tables, "Coming next" panel |
+| FL9 | XP, streak, daily goal and league through the existing system; each milestone pays once | Built (I, U) | `freelance_xp`, `award_freelance_xp`, league union, home daily goal |
+| FL10 | Everything fictional; nothing posted or paid; staging only | Built | simulation strip on every page; staging DB, n8n and Vercel only |
+
 ## Rollback (finalisation)
 
 - Code: tag `prod-before-phase-1a` (= `a4bdee9`) on GitHub; Vercel production deployment `dpl_5VVZ6hwinzkFfCBec43VXEtPknNQ` is the instant-rollback target.

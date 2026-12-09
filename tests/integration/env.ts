@@ -11,6 +11,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = SERVICE_KEY;
 process.env.N8N_GRADE_URL = `http://127.0.0.1:${MOCK_N8N_PORT}/webhook/grade`;
 process.env.N8N_API_KEY = MOCK_N8N_KEY;
 process.env.N8N_MENTOR_URL = `http://127.0.0.1:${MOCK_N8N_PORT}/webhook/mentor`;
+process.env.N8N_FREELANCE_MENTOR_URL = `http://127.0.0.1:${MOCK_N8N_PORT}/webhook/freelance-mentor`;
 process.env.N8N_TIMEOUT_MS = "1500";
 process.env.AI_BURST_PER_MINUTE = "6";
 process.env.AI_GLOBAL_DAILY_CAP = "2000";

@@ -65,6 +65,30 @@ export function startMockN8n(opts: { port: number; key: string; timeoutWaitMs?: 
     });
     return;
   }
+  if (req.method === "POST" && req.url === "/webhook/freelance-mentor") {
+    // Mock Sathi (Freelancing Lab): echoes page, mode and which context blocks it received,
+    // so tests can check the app sends the learner's own profile, job and proposal.
+    if (req.headers["x-api-key"] !== KEY) {
+      res.writeHead(401, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ message: "Authorization data is wrong!" }));
+    }
+    let fraw = "";
+    req.on("data", (c) => (fraw += c));
+    req.on("end", () => {
+      const b = JSON.parse(fraw || "{}") as { question?: string; page?: string; mode?: string; context?: string; lang?: string };
+      if (b.question?.includes("__500__")) {
+        res.writeHead(500);
+        return res.end("boom");
+      }
+      const ctx = b.context ?? "";
+      const title = /^Title: (.*)$/m.exec(ctx)?.[1] ?? "-";
+      const job = /JOB POST \(fictional client, simulated\): "([^"]+)"/.exec(ctx)?.[1] ?? "-";
+      const blocks = ["LEARNER'S PROFILE", "GIG BEING EDITED", "JOB POST", "PROPOSAL DRAFT", "SUBMITTED PROPOSAL"].filter((k) => ctx.includes(k)).join(",");
+      res.writeHead(200, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ reply: `[mock sathi] page=${b.page} mode=${b.mode} lang=${b.lang} title=${title} job=${job} blocks=${blocks}`, meta: { prompt_version: "fl-mentor-mock", execution_id: String(++execution), input_chars: ctx.length, output_chars: 80 } }));
+    });
+    return;
+  }
   if (req.method !== "POST" || req.url !== "/webhook/grade") {
     res.writeHead(404);
     return res.end();

@@ -10,6 +10,8 @@ export type MentorCall =
   | { ok: false; kind: "not_configured" | "timeout" | "http" | "network" | "invalid_response"; error: string; latencyMs: number; raw?: string };
 
 export const mentorConfigured = () => Boolean(process.env.N8N_MENTOR_URL && process.env.N8N_API_KEY);
+/** Sathi in the Freelancing Lab uses its own n8n workflow (its own prompt), same key and contract. */
+export const freelanceMentorConfigured = () => Boolean(process.env.N8N_FREELANCE_MENTOR_URL && process.env.N8N_API_KEY);
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
 const short = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : typeof v === "number" ? String(v) : null);
@@ -28,10 +30,17 @@ export function parseMentorReply(body: unknown): { reply: string; meta: MentorMe
 }
 
 export async function callMentor(payload: { question: string; lang: "en" | "ur"; step: string; context: string; history: string }): Promise<MentorCall> {
-  const url = process.env.N8N_MENTOR_URL;
+  return callMentorAt(process.env.N8N_MENTOR_URL, payload);
+}
+
+export async function callFreelanceMentor(payload: { question: string; lang: "en" | "ur"; page: string; mode: "chat" | "review"; context: string; history: string }): Promise<MentorCall> {
+  return callMentorAt(process.env.N8N_FREELANCE_MENTOR_URL, payload);
+}
+
+async function callMentorAt(url: string | undefined, payload: Record<string, unknown>): Promise<MentorCall> {
   const key = process.env.N8N_API_KEY;
   const start = Date.now();
-  if (!url || !key) return { ok: false, kind: "not_configured", error: "N8N_MENTOR_URL or N8N_API_KEY is not set", latencyMs: 0 };
+  if (!url || !key) return { ok: false, kind: "not_configured", error: "Mentor URL or N8N_API_KEY is not set", latencyMs: 0 };
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), n8nTimeoutMs());
   try {

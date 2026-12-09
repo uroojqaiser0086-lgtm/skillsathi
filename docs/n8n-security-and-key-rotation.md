@@ -118,6 +118,9 @@ ever written in this repo.
 | 2026-12-09 | n8n | New workflow *SkillSathi - Marketing Mentor (STAGING)* (`Mb1zIqmx6QbsC4ad`): SkillSathi staging key, Course model, no run history; published | Claude |
 | 2026-12-09 | Vercel, Preview `staging` | `N8N_MENTOR_URL` added (plain; staging Mentor webhook) | Claude |
 | 2026-12-09 | Supabase staging | Migration `marketing_lab` (lab_runs, record_lab_run, league with Lab XP) | Claude |
+| 2026-12-10 | n8n | New workflow *SkillSathi - Freelancing Mentor (STAGING)* (`GNPDwC4rh3i5HdpO`, prompt fl-mentor-v1): SkillSathi staging key, Course model, no run history; published | Claude |
+| 2026-12-10 | Vercel, Preview `staging` | `N8N_FREELANCE_MENTOR_URL` added (plain; staging Freelancing Mentor webhook) | Claude |
+| 2026-12-10 | Supabase staging | Migration `freelancing_lab` (6 freelance_* tables, record_freelance_proposal, award_freelance_xp, league with Freelancing Lab XP) | Claude |
 
 
 Production (live workflows, *Header Auth account 155*, Vercel Production variables) is

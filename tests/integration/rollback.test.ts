@@ -59,3 +59,23 @@ describe("Marketing Lab rollback", () => {
     await db().query("select * from public.weekly_leaderboard()");
   });
 });
+
+describe("Freelancing Lab rollback", () => {
+  const flUp = readFileSync(join(root, "supabase/migrations/20261210000001_freelancing_lab.sql"), "utf8");
+  const flDown = readFileSync(join(root, "supabase/rollback/20261210000001_freelancing_lab.down.sql"), "utf8");
+  it("down removes the Freelancing Lab and leaves the league working; up re-applies and is safe to run twice", async () => {
+    await db().query(flDown);
+    for (const t of ["freelance_profiles", "freelance_gigs", "freelance_saved_jobs", "freelance_proposals", "freelance_messages", "freelance_xp"]) {
+      expect(await exists(`select to_regclass('public.${t}') is null as x`)).toBe(true);
+    }
+    expect(await exists("select not exists (select 1 from pg_proc where proname in ('record_freelance_proposal', 'award_freelance_xp', 'freelance_add_xp')) as x")).toBe(true);
+    await db().query("select * from public.weekly_leaderboard()");
+    await db().query(flUp);
+    await db().query(flUp);
+    expect(await exists("select to_regclass('public.freelance_proposals') is not null as x")).toBe(true);
+    expect(await exists("select has_function_privilege('authenticated', 'public.record_freelance_proposal(uuid,uuid,text,jsonb,jsonb,int,text,jsonb,int,text,int,int)', 'execute') = false as x")).toBe(true);
+    expect(await exists("select has_function_privilege('authenticated', 'public.award_freelance_xp(uuid,text,text,int)', 'execute') = false as x")).toBe(true);
+    expect(await exists("select has_table_privilege('authenticated', 'public.freelance_profiles', 'insert') = false as x")).toBe(true);
+    await db().query("select * from public.weekly_leaderboard()");
+  });
+});
