@@ -6,6 +6,7 @@ import type { PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { CertificateCard } from "./CertificateCard";
 import { ProgressBar } from "./ui";
+import { CourseTabs } from "./lab/CourseTabs";
 
 /** The course path, drawn as a route with stations (lessons). */
 export function LearningPath({ course }: { course: PublicCourse }) {
@@ -15,6 +16,7 @@ export function LearningPath({ course }: { course: PublicCourse }) {
 
   return (
     <div className="mx-auto max-w-3xl">
+      <CourseTabs courseSlug={course.slug} active="learn" />
       <div className="card jaali-light p-6">
         <h1 className="text-3xl font-extrabold">{p(course.name)}</h1>
         <p className="mt-1 text-muted">{p(course.description)}</p>

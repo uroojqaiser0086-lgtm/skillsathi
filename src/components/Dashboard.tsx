@@ -10,16 +10,20 @@ import { ProgressBar, ProgressRing, StatCard } from "./ui";
 import { gymSummary } from "./MistakeGym";
 import { CourseIcon } from "./CourseIcon";
 import { tierFor, useLeaderboard } from "./Leaderboard";
+import { useLabRuns } from "./lab/useLabRuns";
 
 export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const { t, p, profile, stats, progress, usage } = useApp();
   const { subs } = useSubmissions();
+  const { runs: labRuns } = useLabRuns();
   const { rows: league } = useLeaderboard();
   const myLeague = league?.find((r) => r.isMe);
   const myTier = tierFor(myLeague?.xp ?? 0);
 
   const today = pkDate();
-  const xpToday = (subs ?? []).filter((s) => pkDate(new Date(s.createdAt)) === today).reduce((a, s) => a + s.xpAwarded, 0);
+  const xpToday =
+    (subs ?? []).filter((s) => pkDate(new Date(s.createdAt)) === today).reduce((a, s) => a + s.xpAwarded, 0) +
+    (labRuns ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xpAwarded, 0);
   const goal = stats?.dailyGoal ?? 30;
   const streak = stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0;
 

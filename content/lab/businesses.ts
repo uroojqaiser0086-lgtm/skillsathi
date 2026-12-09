@@ -472,6 +472,7 @@ export const BUSINESSES: LabBusiness[] = [
       { destination: "instant_form", url: "https://bytehub.example/form", label: { en: "Instant form (name, phone, city)", ur: "Instant form (naam, phone, shehar)" } },
       { destination: "website", url: "https://bytehub.example/laptop-plan", label: { en: "Instalment plan page", ur: "Qiston ke plan ka page" } },
       { destination: "whatsapp", url: "https://wa.example/bytehub", label: { en: "WhatsApp", ur: "WhatsApp" } },
+      { destination: "page", url: "https://facebook.example/bytehub", label: { en: "Facebook Page", ur: "Facebook Page" } },
     ],
     creatives: [
       {

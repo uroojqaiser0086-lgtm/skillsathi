@@ -10,6 +10,24 @@ export type DemoUserData = {
   progress: Record<string, LessonProgress>;
   submissions: Submission[];
   usage: Record<string, number>;
+  /** Marketing Lab runs (demo mode only; Supabase mode uses the lab_runs table). */
+  labRuns?: DemoLabRun[];
+};
+
+export type DemoLabRun = {
+  id: string;
+  platform: string;
+  challengeSlug: string;
+  businessSlug: string;
+  config: unknown;
+  quality: number;
+  goalMet: boolean;
+  xpAwarded: number;
+  spend: number;
+  conversions: number;
+  roas: number;
+  reach: number;
+  createdAt: string;
 };
 
 type DemoDB = {

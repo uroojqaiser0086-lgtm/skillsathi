@@ -449,3 +449,20 @@ export function runXp(ch: LabChallenge, allMet: boolean): number {
   if (ch.goals.length === 0) return ch.xp; // free practice: once per business, enforced by the server
   return allMet ? ch.xp : 5;
 }
+
+// ---------------------------------------------------------------- live estimate (ad set screen)
+
+/** Rough daily reach range while the learner edits the ad set, like Ads Manager's estimate panel. */
+export function estimateDelivery(c: FbCampaignConfig, b: LabBusiness): { size: number; breadth: Breadth; dailyReach: [number, number]; dailyBudget: number } {
+  const size = audienceSize(c);
+  const days = Math.max(1, daysBetween(c.adSet.startDate, c.adSet.endDate));
+  const dailyBudget = totalBudget(c) / days;
+  const objective = c.campaign.objective ?? "traffic";
+  const narrow = size < 50_000 ? 1.5 : size < 200_000 ? 1.25 : size < 1_000_000 ? 1.08 : 1;
+  const cpm = b.baseCpm * CPM_MULT[objective] * narrow * 0.95;
+  const impr = (dailyBudget / cpm) * 1000;
+  const reach = size > 0 ? size * (1 - Math.exp(-impr / size)) : 0;
+  const lo = Math.round((reach * 0.85) / 100) * 100;
+  const hi = Math.round((reach * 1.15) / 100) * 100;
+  return { size, breadth: breadth(size), dailyReach: [lo, hi], dailyBudget };
+}
