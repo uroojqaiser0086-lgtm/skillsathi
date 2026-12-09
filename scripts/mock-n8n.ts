@@ -19,6 +19,9 @@
  * Otherwise the response includes `meta` like the grade-v3.1 workflow.
  * GET /__hits returns how many marking requests were received.
  *
+ * POST /webhook/mentor is a mock Sathi Marketing Mentor: it echoes the step and the first
+ * line of the context. Questions containing "__500__" or "__badshape__" simulate failures.
+ *
  * Tests can also start it in-process: startMockN8n({ port, key }).
  */
 import { createServer, type Server } from "node:http";
@@ -41,6 +44,26 @@ export function startMockN8n(opts: { port: number; key: string; timeoutWaitMs?: 
   if (req.method === "GET" && req.url === "/__hits") {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(JSON.stringify({ hits }));
+  }
+  if (req.method === "POST" && req.url === "/webhook/mentor") {
+    if (req.headers["x-api-key"] !== KEY) {
+      res.writeHead(401, { "Content-Type": "application/json" });
+      return res.end(JSON.stringify({ message: "Authorization data is wrong!" }));
+    }
+    let mraw = "";
+    req.on("data", (c) => (mraw += c));
+    req.on("end", () => {
+      const b = JSON.parse(mraw || "{}") as { question?: string; step?: string; context?: string; lang?: string };
+      if (b.question?.includes("__500__")) {
+        res.writeHead(500);
+        return res.end("boom");
+      }
+      res.writeHead(200, { "Content-Type": "application/json" });
+      if (b.question?.includes("__badshape__")) return res.end(JSON.stringify({ text: "wrong" }));
+      const first = (b.context ?? "").split("\n")[1] ?? "";
+      return res.end(JSON.stringify({ reply: `[mock mentor] step=${b.step} lang=${b.lang} business=${first.split(":")[0]}`, meta: { prompt_version: "mentor-mock", execution_id: String(++execution), input_chars: (b.context ?? "").length, output_chars: 60 } }));
+    });
+    return;
   }
   if (req.method !== "POST" || req.url !== "/webhook/grade") {
     res.writeHead(404);

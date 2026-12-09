@@ -1,0 +1,64 @@
+import "server-only";
+import { n8nTimeoutMs, redactForLog } from "./n8n";
+
+// Calls the n8n "Sathi Marketing Mentor" workflow. Server only: the key never reaches the browser.
+// Contract: request { question, lang, step, context } -> reply { reply: string, meta?: {...} }
+
+export type MentorMeta = { promptVersion: string | null; executionId: string | null; inputChars: number | null; outputChars: number | null };
+export type MentorCall =
+  | { ok: true; reply: string; meta: MentorMeta; latencyMs: number }
+  | { ok: false; kind: "not_configured" | "timeout" | "http" | "network" | "invalid_response"; error: string; latencyMs: number; raw?: string };
+
+export const mentorConfigured = () => Boolean(process.env.N8N_MENTOR_URL && process.env.N8N_API_KEY);
+
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+const short = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : typeof v === "number" ? String(v) : null);
+
+export function parseMentorReply(body: unknown): { reply: string; meta: MentorMeta } | null {
+  if (Array.isArray(body) && body.length === 1) body = body[0];
+  if (!body || typeof body !== "object") return null;
+  const b = body as Record<string, unknown>;
+  const reply = typeof b.reply === "string" ? b.reply.trim() : "";
+  if (!reply || reply.length > 6000) return null;
+  const m = (b.meta && typeof b.meta === "object" ? b.meta : {}) as Record<string, unknown>;
+  return {
+    reply,
+    meta: { promptVersion: short(m.prompt_version, 40), executionId: short(m.execution_id, 64), inputChars: num(m.input_chars), outputChars: num(m.output_chars) },
+  };
+}
+
+export async function callMentor(payload: { question: string; lang: "en" | "ur"; step: string; context: string }): Promise<MentorCall> {
+  const url = process.env.N8N_MENTOR_URL;
+  const key = process.env.N8N_API_KEY;
+  const start = Date.now();
+  if (!url || !key) return { ok: false, kind: "not_configured", error: "N8N_MENTOR_URL or N8N_API_KEY is not set", latencyMs: 0 };
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), n8nTimeoutMs());
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Api-Key": key },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
+      cache: "no-store",
+    });
+    const text = await res.text();
+    const latencyMs = Date.now() - start;
+    if (!res.ok) return { ok: false, kind: "http", error: `n8n returned HTTP ${res.status}`, latencyMs, raw: redactForLog(text) };
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      return { ok: false, kind: "invalid_response", error: "Mentor response is not JSON", latencyMs, raw: redactForLog(text) };
+    }
+    const parsed = parseMentorReply(json);
+    if (!parsed) return { ok: false, kind: "invalid_response", error: "Mentor response does not match the contract", latencyMs, raw: redactForLog(text) };
+    return { ok: true, ...parsed, latencyMs };
+  } catch (e) {
+    const latencyMs = Date.now() - start;
+    if ((e as Error).name === "AbortError") return { ok: false, kind: "timeout", error: "Mentor did not answer in time", latencyMs };
+    return { ok: false, kind: "network", error: "Could not reach n8n: " + (e as Error).message, latencyMs };
+  } finally {
+    clearTimeout(timer);
+  }
+}

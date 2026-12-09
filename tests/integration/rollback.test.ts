@@ -42,3 +42,20 @@ describe("Phase 1A rollback", () => {
     expect(await exists("select count(*) = 1 as x from pg_proc where proname = 'reserve_ai_call'")).toBe(true);
   });
 });
+
+describe("Marketing Lab rollback", () => {
+  const labUp = readFileSync(join(root, "supabase/migrations/20261209000001_marketing_lab.sql"), "utf8");
+  const labDown = readFileSync(join(root, "supabase/rollback/20261209000001_marketing_lab.down.sql"), "utf8");
+  it("down removes the Lab and leaves the league working; up re-applies and is safe to run twice", async () => {
+    await db().query(labDown);
+    expect(await exists("select to_regclass('public.lab_runs') is null as x")).toBe(true);
+    expect(await exists("select not exists (select 1 from pg_proc where proname = 'record_lab_run') as x")).toBe(true);
+    expect(await exists("select exists (select 1 from pg_proc where proname = 'weekly_leaderboard') as x")).toBe(true);
+    await db().query("select * from public.weekly_leaderboard()");
+    await db().query(labUp);
+    await db().query(labUp);
+    expect(await exists("select to_regclass('public.lab_runs') is not null as x")).toBe(true);
+    expect(await exists("select has_function_privilege('authenticated', 'public.record_lab_run(uuid,uuid,text,text,text,jsonb,jsonb,int,boolean,int,text)', 'execute') = false as x")).toBe(true);
+    await db().query("select * from public.weekly_leaderboard()");
+  });
+});
