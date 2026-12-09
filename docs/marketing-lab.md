@@ -170,3 +170,11 @@ How XP works:
 1. Apply the migration to the production database.
 2. Make a production copy of the Mentor workflow with the production key, and set `N8N_MENTOR_URL` for Production in Vercel.
 3. Merge into `main`.
+
+## Staging test result (9 Dec 2026)
+
+Preview run [48333510077](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48333510077) on the `staging` branch (staging database and staging n8n) passed every check:
+the Lab hub, the four campaign steps, results, re-run comparison, Mentor and history, on desktop and on a phone, with no page errors.
+The Mentor gave real, context-aware replies: it used the learner's own numbers (CTR 1.35%, 8,057 people reached in Karachi),
+pointed to the "Pakistan (all)" location as the cause, and asked the learner which change to try first instead of making it for them.
+All earlier checks (sign-up, AI marking, limits, security, Mistake Gym, league, password reset) passed in the same run.
