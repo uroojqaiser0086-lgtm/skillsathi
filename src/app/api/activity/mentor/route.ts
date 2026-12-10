@@ -1,6 +1,7 @@
 // POST /api/activity/mentor
 // Sathi for practice activities: explains the learner's OWN answers against the rules, gives
 // hints without revealing answers, and reviews written work. Scores come only from the rules.
+import { instanceFor } from "@/lib/activity/instance";
 import { randomUUID } from "node:crypto";
 import { tutorLimit, type PlanId } from "@/config/plans";
 import { AI_MODEL_NAME } from "@/config/ai";
@@ -11,7 +12,6 @@ import { context, json, MSG, readBody } from "@/lib/server/freelance";
 import { getActivity } from "@content/activities";
 import { cleanAnswers } from "@/lib/activity/grade";
 import { activityContext } from "@/lib/activity/mentorContext";
-import { seedFor } from "@/lib/excel/exercise";
 import type { AMentorResponse as DMentorResponse } from "@/lib/activity/api";
 
 const DS_MENTOR_MAX_QUESTION = 600;
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   }
   if (res.repeated) return json<DMentorResponse>({ ok: false, code: "duplicate", message: { en: "This question is already being answered.", ur: "Is sawal ka jawab pehle se aa raha hai." } }, 409);
 
-  const inst = act.make(seedFor(userId, act.id, variant));
+  const inst = instanceFor(act, userId, variant);
   const contextText = activityContext(act, inst, cleanAnswers(inst, body.answers), clip(body.itemId, 40) || undefined);
   const history = (Array.isArray(body.history) ? body.history : [])
     .filter((h): h is { role: string; text: string } => !!h && typeof h === "object" && typeof (h as Record<string, unknown>).text === "string")

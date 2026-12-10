@@ -7,6 +7,7 @@ import { useApp } from "./AppProvider";
 import { CertificateCard } from "./CertificateCard";
 import { ProgressBar } from "./ui";
 import { CourseTabs } from "./lab/CourseTabs";
+import { CourseLevels } from "./CourseLevels";
 
 /** The course path, drawn as a route with stations (lessons). */
 export function LearningPath({ course }: { course: PublicCourse }) {
@@ -26,6 +27,7 @@ export function LearningPath({ course }: { course: PublicCourse }) {
         </div>
       </div>
       <CertificateCard course={course} />
+      <CourseLevels courseSlug={course.slug} lessonPct={cc.pct} />
 
       <div className="mt-8 space-y-10">
         {course.modules.map((m) => (

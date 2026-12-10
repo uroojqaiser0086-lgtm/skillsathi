@@ -45,3 +45,20 @@ begin
     execute format('create policy "%s own or admin select" on public.%I for select to authenticated using (user_id = (select auth.uid()) or (select public.is_admin()))', t, t);
   end loop;
 end $$;
+
+-- Batch 4: My Portfolio. Private by default; the learner can make it public at /p/<slug>.
+-- Public pages are read on the server with the service role, and only when is_public is true.
+create table if not exists public.portfolios (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  slug text not null unique check (slug ~ '^[a-z0-9-]{3,40}$'),
+  is_public boolean not null default false,
+  headline text not null default '' check (char_length(headline) <= 120),
+  bio text not null default '' check (char_length(bio) <= 600),
+  hidden text[] not null default '{}' check (cardinality(hidden) <= 100),
+  updated_at timestamptz not null default now()
+);
+alter table public.portfolios enable row level security;
+revoke all on public.portfolios from anon, authenticated;
+grant select on public.portfolios to authenticated;
+drop policy if exists "portfolios own or admin select" on public.portfolios;
+create policy "portfolios own or admin select" on public.portfolios for select to authenticated using (user_id = (select auth.uid()) or (select public.is_admin()));

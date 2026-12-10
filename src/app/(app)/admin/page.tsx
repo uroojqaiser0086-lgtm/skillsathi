@@ -6,6 +6,7 @@ import { pkMonth } from "@/lib/dates";
 import { planLimit } from "@/config/plans";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { resolveReview } from "./actions";
+import { LabMetrics } from "@/components/admin/LabMetrics";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin · SkillSathi" };
@@ -105,6 +106,8 @@ export default async function AdminPage() {
           </div>
         ))}
       </section>
+
+      <LabMetrics sb={sb} />
 
       <section className="card overflow-x-auto p-5">
         <h2 className="text-xl font-extrabold">Usage per user ({month.slice(0, 7)})</h2>

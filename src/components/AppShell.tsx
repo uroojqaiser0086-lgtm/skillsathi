@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, BookOpen, Dumbbell, History, Home, LogOut, ShieldCheck, Trophy, User } from "lucide-react";
+import { Award, BarChart3, BookOpen, Dumbbell, History, Home, LogOut, ShieldCheck, Trophy, User } from "lucide-react";
 import type { ReactNode } from "react";
 import { Logo } from "./Logo";
 import { LangToggle } from "./LangToggle";
@@ -20,6 +20,7 @@ const NAV: { href: string; key: DictKey; icon: typeof Home }[] = [
 const EXTRA: typeof NAV = [
   { href: "/gym", key: "navGym", icon: Dumbbell },
   { href: "/leaderboard", key: "navLeague", icon: Trophy },
+  { href: "/portfolio", key: "navPortfolio", icon: Award },
 ];
 
 /** Signed-in layout: sidebar on desktop, top bar plus bottom tabs on mobile. */

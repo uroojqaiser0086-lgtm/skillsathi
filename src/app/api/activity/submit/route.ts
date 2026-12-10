@@ -1,9 +1,9 @@
 // POST /api/activity/submit
 // Re-grades a practice activity (Marketing Lab expansion, Freelancing practice, cross-course)
 // from the learner's seed, stores the attempt and pays XP once per activity.
-import { getActivity } from "@content/activities";
+import { instanceFor } from "@/lib/activity/instance";
+import { getActivity, weeklyOpen } from "@content/activities";
 import { cleanAnswers, gradeActivity } from "@/lib/activity/grade";
-import { seedFor } from "@/lib/excel/exercise";
 import type { ASubmitResponse } from "@/lib/activity/api";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 
@@ -17,10 +17,11 @@ export async function POST(req: Request) {
   const act = typeof body.activityId === "string" ? getActivity(body.activityId) : undefined;
   const variant = Number(body.variant);
   if (!act || !Number.isInteger(variant) || variant < 0 || variant > 10000) return json<ASubmitResponse>({ ok: false, code: "bad_request", message: MSG.bad }, 400);
+  if (!weeklyOpen(act.id)) return json<ASubmitResponse>({ ok: false, code: "closed", message: { en: "This weekly challenge has closed. Try this week's challenge instead.", ur: "Yeh hafta war challenge band ho chuka. Is hafte ka challenge try karein." } }, 400);
   const c = await context(req);
   if (!c.ok) return c.res;
   const ctx = c.ctx;
-  const inst = act.make(seedFor(ctx.demo ? "demo" : ctx.userId, act.id, variant));
+  const inst = instanceFor(act, ctx.demo ? "demo" : ctx.userId, variant);
   const answers = cleanAnswers(inst, body.answers);
   const g = gradeActivity(act, inst, answers);
   if (ctx.demo) return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });

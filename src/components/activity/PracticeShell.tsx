@@ -18,6 +18,8 @@ export function PracticeShell({ children }: { children: ReactNode }) {
             <Link href="/marketing-studio" className="rounded-lg px-2.5 py-1.5 text-slate-600 hover:bg-slate-100">{p({ en: "Marketing Studio", ur: "Marketing Studio" })}</Link>
             <Link href="/freelance-practice" className="rounded-lg px-2.5 py-1.5 text-slate-600 hover:bg-slate-100">{p({ en: "Freelancing practice", ur: "Freelancing practice" })}</Link>
             <Link href="/projects" className="rounded-lg px-2.5 py-1.5 text-slate-600 hover:bg-slate-100">{p({ en: "Projects", ur: "Projects" })}</Link>
+            <Link href="/weekly" className="rounded-lg px-2.5 py-1.5 text-slate-600 hover:bg-slate-100">{p({ en: "Weekly", ur: "Hafta war" })}</Link>
+            <Link href="/portfolio" className="rounded-lg px-2.5 py-1.5 text-slate-600 hover:bg-slate-100">{p({ en: "Portfolio", ur: "Portfolio" })}</Link>
             <Link href="/dashboard" className="hidden items-center gap-1 rounded-lg px-2.5 py-1.5 text-slate-600 hover:bg-slate-100 md:inline-flex"><LayoutDashboard className="h-4 w-4" aria-hidden /> {p({ en: "Home", ur: "Home" })}</Link>
             <LangToggle compact />
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-bold text-amber-800 ring-1 ring-amber-200"><Zap className="h-4 w-4" aria-hidden /> {stats?.totalXp ?? 0}</span>

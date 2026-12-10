@@ -170,6 +170,20 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | FL17 | Freelancing practice drills F1-F4 (pricing and fees, safety, vague brief, scope creep) | Built (U) | `content/freelance/activities.ts`, `/freelance-practice` |
 | FL18 | XP once per milestone (interview, contract complete, five-star, safety spot); not farmable | Built, needs migration `20261211000002` | `award_freelance_xp` kinds |
 
+## Batch 4: cross-course work (12 Dec 2026, staging only)
+
+| ID | Requirement | Status | Where |
+|---|---|---|---|
+| CX1 | "Build a Business": one business per learner across Canva, Excel, Social media and Freelancing steps, plus a one-page plan capstone | Built (U, L) | `content/cross/index.ts`, `src/lib/activity/instance.ts`, `/projects` |
+| CX2 | Weekly challenges: rotating pool, bonus XP once per week, only this or last week can be submitted | Built (U, L) | `content/activities/index.ts` (`wk-N`), `/weekly`, home card |
+| CX3 | Structured feedback with revise-and-resubmit comparison; length never rewarded | Built (U) | activity grader, `previousPercent` in submit; padding test in `tests/unit/batch4.test.ts` |
+| CX4 | My Portfolio, private by default, public link `/p/<slug>`, hide items | Built (L in demo); public page needs migration | `/portfolio`, `/api/portfolio`, `src/app/p/[slug]` |
+| CX5 | Competency report per skill from best attempts | Built (U) | `src/lib/portfolio/report.ts` |
+| CX6 | Capstone achievements incl. "Advanced capstone: all-rounder" | Built (U) | `achievements()` |
+| CX7 | Courses shown as Beginner, Intermediate and Advanced levels with real progress | Built (L) | `src/components/CourseLevels.tsx` on each course page |
+| CX8 | Admin: genuine lab metrics (attempts, learners, pass rate, capstones, hardest exercises, contracts, safety, public portfolios) | Built, not yet seen with staging data | `src/components/admin/LabMetrics.tsx` |
+| CX9 | Paid services investigation with verified prices and sources | Done | `docs/paid-services.md` |
+
 ## Rollback (finalisation)
 
 - Code: tag `prod-before-phase-1a` (= `a4bdee9`) on GitHub; Vercel production deployment `dpl_5VVZ6hwinzkFfCBec43VXEtPknNQ` is the instant-rollback target.

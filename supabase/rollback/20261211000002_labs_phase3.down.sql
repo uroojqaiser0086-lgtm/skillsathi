@@ -1,4 +1,5 @@
 -- Rollback for 20261211000002_labs_phase3.sql
+drop table if exists public.portfolios;
 drop table if exists public.freelance_safety;
 drop table if exists public.freelance_contracts;
 delete from public.freelance_xp where kind in ('interview', 'contract_complete', 'five_star', 'safety_spot');

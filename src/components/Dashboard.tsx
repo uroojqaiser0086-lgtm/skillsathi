@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Briefcase, Crown, Dumbbell, FlaskConical, Flame, Palette, Sheet, Sparkles, Target, Trophy, Zap } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Briefcase, Crown, Dumbbell, FlaskConical, Flame, Palette, Sheet, Sparkles, Target, Trophy, Zap, CalendarClock, Rocket } from "lucide-react";
 import { liveStreak, pkDate } from "@/lib/dates";
 import { courseCompletion, lessonHref, masteryByModule, nextLesson, weakAreas, flatLessons } from "@/lib/path";
 import type { PublicCourse } from "@/lib/types";
@@ -165,6 +165,26 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
           <span className="min-w-0 flex-1">
             <span className="block font-extrabold">{p({ en: "Design Studio", ur: "Design Studio" })}</span>
             <span className="block text-sm text-muted">{p({ en: "Canva-style editor, real briefs, today's design brief", ur: "Canva jaisa editor, asal briefs, aaj ka design brief" })}</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-muted" aria-hidden />
+        </Link>
+        <Link href="/weekly" className="card focus-ring flex items-center gap-4 p-5 hover:border-gold-200" data-testid="dash-weekly">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold-100 text-gold-700">
+            <CalendarClock className="h-6 w-6" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">{p({ en: "This week's challenge", ur: "Is hafte ka challenge" })}</span>
+            <span className="block text-sm text-muted">{p({ en: "New every Thursday · bonus XP once a week", ur: "Har Jumeraat naya · hafte mein ek baar bonus XP" })}</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-muted" aria-hidden />
+        </Link>
+        <Link href="/projects" className="card focus-ring flex items-center gap-4 p-5 hover:border-iris-100" data-testid="dash-projects">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
+            <Rocket className="h-6 w-6" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">{p({ en: "Build a Business", ur: "Business banayein" })}</span>
+            <span className="block text-sm text-muted">{p({ en: "One project across all four courses, then My Portfolio", ur: "Chaaron courses par ek project, phir Mera Portfolio" })}</span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-muted" aria-hidden />
         </Link>

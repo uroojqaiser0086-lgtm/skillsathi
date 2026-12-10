@@ -12,6 +12,7 @@ const d = {
   navAdmin: { en: "Admin", ur: "Admin" },
   navGym: { en: "Mistake Gym", ur: "Mistake Gym" },
   navLeague: { en: "League", ur: "League" },
+  navPortfolio: { en: "Portfolio", ur: "Portfolio" },
   navPricing: { en: "Pricing", ur: "Qeemat" },
   login: { en: "Log in", ur: "Log in" },
   signup: { en: "Sign up free", ur: "Free sign up" },

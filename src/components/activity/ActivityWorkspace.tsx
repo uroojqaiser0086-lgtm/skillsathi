@@ -1,13 +1,13 @@
 "use client";
 // Workspace for practice activities: the brief and data on the left, questions on the right.
 // "Check" runs the rules instantly; "Submit" re-grades on the server, saves and pays XP once.
+import { instanceFor } from "@/lib/activity/instance";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, Circle, Loader2, MessageCircle, RotateCcw, Send, Shuffle, Sparkles, X, XCircle } from "lucide-react";
 import { getActivity } from "@content/activities";
 import type { Bi } from "@content/types";
 import { isSupabaseMode } from "@/lib/mode";
-import { seedFor } from "@/lib/excel/exercise";
 import { gradeItem } from "@/lib/activity/grade";
 import type { ActGrade, ActInstance, Activity, Answer, Answers, Block, Item, ItemOutcome } from "@/lib/activity/types";
 import { askActivityMentor, clearDraft, getVariant, loadDraft, saveDraft, setVariant, submitAttempt } from "@/services/activityService";
@@ -27,7 +27,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
   const { p, user, lang, refresh } = useApp();
   const userKey = isSupabaseMode ? (user?.id ?? "anon") : "demo";
   const [variant, setVar] = useState(() => getVariant(userKey, act.id));
-  const inst = useMemo<ActInstance>(() => act.make(seedFor(userKey, act.id, variant)), [act, userKey, variant]);
+  const inst = useMemo<ActInstance>(() => instanceFor(act, userKey, variant), [act, userKey, variant]);
   const [answers, setAnswers] = useState<Answers>(() => loadDraft(userKey, act.id, variant)?.answers ?? {});
   const [checked, setChecked] = useState<Record<string, ItemOutcome>>({});
   const [server, setServer] = useState<null | { grade: ActGrade; xp: number; prev: number | null; best: number }>(null);

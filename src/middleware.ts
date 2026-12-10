@@ -5,7 +5,7 @@ const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 // Pages that need a signed-in user.
-const PROTECTED = ["/dashboard", "/learn", "/progress", "/history", "/profile", "/onboarding", "/admin", "/gym", "/leaderboard"];
+const PROTECTED = ["/dashboard", "/learn", "/progress", "/history", "/profile", "/onboarding", "/admin", "/gym", "/leaderboard", "/portfolio"];
 
 export async function middleware(request: NextRequest) {
   // Demo mode: auth is handled in the browser (see components/AuthGate).

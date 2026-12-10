@@ -16,6 +16,7 @@
 #   ui6-freelance.mjs    Freelancing Lab: profile, gig, job board, proposal, client reply, Sathi (real AI)
 #   ui8-design.mjs       Design Studio: editor, brief checks, spot-the-problem, daily brief, PNG export, Sathi
 #   ui7-excel.mjs        Excel Lab: real keyboard formulas, server re-grade, hardcode rejected, pivot + chart, Sathi
+#   ui9-labs.mjs         Marketing Studio, Freelancing practice, scam report, Build a Business, weekly, levels, portfolio
 #
 # No secrets. Each run makes a random password for its own throwaway test learners.
 # The Supabase URL and publishable key below are public values for the staging project.
@@ -113,6 +114,7 @@ jobs:
           run env EXPECT_MENTOR=1 node ui6-freelance.mjs
           run env EXPECT_MENTOR=1 node ui7-excel.mjs
           run env EXPECT_MENTOR=1 node ui8-design.mjs
+          run node ui9-labs.mjs
           exit $fail
       - name: Keep results
         if: always()
