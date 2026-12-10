@@ -124,6 +124,20 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | FL9 | XP, streak, daily goal and league through the existing system; each milestone pays once | Built (I, U) | `freelance_xp`, `award_freelance_xp`, league union, home daily goal |
 | FL10 | Everything fictional; nothing posted or paid; staging only | Built | simulation strip on every page; staging DB, n8n and Vercel only |
 
+## XL. Excel Analytics Lab (Batch 1 of the advanced expansion, requested 10 Dec 2026)
+| ID | Requirement | Status | Evidence |
+|---|---|---|---|
+| XL1 | Spreadsheet: editable cells, headers, formula bar, name box, range selection, sheets, undo/redo, copy/paste (formulas shift; paste values), fill handle, formatting (Rs, $, %, date), sort, filter, conditional formatting, find and replace, remove duplicates, insert/delete rows, highlighted task cells, autosave, reset | Built (B) | `components/excel/Spreadsheet.tsx`, `useWorkbook.ts`, `Dialogs.tsx`; ui7 |
+| XL2 | Safe, real formula engine (no eval): about 80 functions incl. SUMIFS, XLOOKUP, IFERROR, text and date; cross-sheet refs; circular-reference detection | Built (U) | `lib/excel/engine.ts`, `tests/unit/excelEngine.test.ts` |
+| XL3 | Upload .xlsx/.csv, download .xlsx/.csv | Built | `components/excel/xlsxIO.ts` (exceljs, MIT); charts not written into .xlsx |
+| XL4 | Charts (column, bar, line, pie) and PivotTable summary (labelled educational equivalent writing live SUMIFS) | Built (U, B) | `ChartView.tsx`, `tools.ts pivotCells` |
+| XL5 | Curriculum in 3 levels: B1–B5, I1–I5, A1–A3 with labels, prerequisites, time, objectives, progress | Built (U) | `content/excel-lab/*`, `ExcelLabHub.tsx` |
+| XL6 | Seeded datasets for fictional Pakistani businesses with injected problems; new dataset per attempt; reproducible answer keys | Built (U) | `lib/excel/datasets.ts` |
+| XL7 | Challenges A–E and 10-step capstone with rubric, improve and resubmit, download | Built (U) | `challenges.ts`, `capstone.ts`, `ExerciseWorkspace.tsx` |
+| XL8 | Deterministic checking; hardcoded numbers rejected (perturbation test); server re-grades | Built (U, B) | `lib/excel/checks.ts`, route `api/excel/submit` |
+| XL9 | Sathi Excel Mentor: sees task, formulas, last check and past mistakes; progressive hints; insight review | Built; real AI run pending | `mentorContext.ts`, route `api/excel/mentor`, workflow `l0fBZzP9gGt15GVG` |
+| XL10 | XP once per exercise, streak, daily goal, league | Built; needs migration `practice_labs` on staging | `record_practice_attempt`, league union, home daily goal |
+
 ## Rollback (finalisation)
 
 - Code: tag `prod-before-phase-1a` (= `a4bdee9`) on GitHub; Vercel production deployment `dpl_5VVZ6hwinzkFfCBec43VXEtPknNQ` is the instant-rollback target.

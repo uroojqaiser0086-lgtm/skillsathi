@@ -14,6 +14,13 @@ export type DemoUserData = {
   labRuns?: DemoLabRun[];
   /** Freelancing Lab (demo mode only; Supabase mode uses the freelance_* tables). */
   freelance?: DemoFreelance;
+  /** Excel Analytics Lab attempts and XP (demo mode only; Supabase mode uses practice_*). */
+  excel?: DemoPractice;
+};
+
+export type DemoPractice = {
+  attempts: { exerciseId: string; variant: number; percent: number; passed: boolean; xpAwarded: number; createdAt: string; codes: string[] }[];
+  xp: { ref: string; xp: number; createdAt: string }[];
 };
 
 export type DemoFreelance = {

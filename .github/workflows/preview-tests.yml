@@ -14,6 +14,7 @@
 #   ui4.mjs              Phase 1B batch 1: Roman Urdu wording, password reset screens
 #   ui5-lab.mjs          Marketing Lab: Ads Manager steps, launch, results, re-run, Mentor (real AI)
 #   ui6-freelance.mjs    Freelancing Lab: profile, gig, job board, proposal, client reply, Sathi (real AI)
+#   ui7-excel.mjs        Excel Lab: real keyboard formulas, server re-grade, hardcode rejected, pivot + chart, Sathi
 #
 # No secrets. Each run makes a random password for its own throwaway test learners.
 # The Supabase URL and publishable key below are public values for the staging project.
@@ -109,6 +110,7 @@ jobs:
           run node ui4.mjs
           run env EXPECT_MENTOR=1 node ui5-lab.mjs
           run env EXPECT_MENTOR=1 node ui6-freelance.mjs
+          run env EXPECT_MENTOR=1 node ui7-excel.mjs
           exit $fail
       - name: Keep results
         if: always()
