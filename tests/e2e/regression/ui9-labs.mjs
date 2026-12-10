@@ -51,12 +51,33 @@ await step("L9-signup", async () => { await signup(page); rec("L9-signup", true,
 await step("L9-marketing", () => submitActivity("/marketing-studio/mk-m7-abtest", "L9-marketing"));
 await step("L9-freelance-practice", () => submitActivity("/freelance-practice/fl-f1-pricing", "L9-freelance-practice"));
 await step("L9-project", () => submitActivity("/projects/cx-c2-numbers", "L9-project"));
+await step("L9-mentor", async () => {
+  if (process.env.EXPECT_MENTOR !== "1") return rec("L9-mentor", true, "skipped (EXPECT_MENTOR not set)");
+  await page.goto(SITE + "/projects/cx-c2-numbers", { waitUntil: "networkidle" });
+  await page.click('[data-testid="act-sathi-open"]');
+  await page.fill('[data-testid="act-mentor-input"]', "How do I work out break-even? Don't give me the answer.");
+  await page.press('[data-testid="act-mentor-input"]', "Enter");
+  await page.waitForSelector('[data-testid="act-mentor-reply"], [data-testid="act-mentor-error"]', { timeout: 90000 });
+  const reply = await page.$('[data-testid="act-mentor-reply"]');
+  rec("L9-mentor", !!reply, reply ? ((await reply.textContent()) ?? "").replace(/\s+/g, " ").slice(0, 200) : "error: " + (await page.textContent('[data-testid="act-mentor-error"]')));
+});
 await step("L9-weekly", () => submitActivity("/weekly", "L9-weekly"));
 await step("L9-scam", async () => {
   await page.goto(SITE + "/freelance/jobs/data-entry-easy-50-dollars-hour", { waitUntil: "networkidle" });
   await page.click('[data-testid="report-job"] button');
   await page.waitForSelector('[data-testid="report-result"]', { timeout: 20000 });
   rec("L9-scam", /scam/i.test((await page.textContent('[data-testid="report-result"]')) ?? ""), "report result shown");
+});
+await step("L9-portfolio-public", async () => {
+  if (!process.env.EXPECT_MENTOR) return rec("L9-portfolio-public", true, "skipped in demo mode");
+  await page.goto(SITE + "/portfolio", { waitUntil: "networkidle" });
+  await page.waitForSelector('[data-testid="pf-visibility"]', { timeout: 30000 });
+  await page.click('[data-testid="pf-visibility"]');
+  await page.waitForSelector('a[href*="/p/"]', { timeout: 20000 });
+  const href = await page.getAttribute('a[href*="/p/"]', "href");
+  await page.goto(href, { waitUntil: "networkidle" });
+  rec("L9-portfolio-public", /Bilal Labs/.test((await page.textContent("main")) ?? ""), href);
+  await page.screenshot({ path: `${SHOTS}/L9-public.png`, fullPage: true });
 });
 await step("L9-levels", async () => {
   await page.goto(SITE + "/learn/excel-for-work", { waitUntil: "networkidle" });

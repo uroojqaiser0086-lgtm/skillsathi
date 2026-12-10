@@ -30,6 +30,10 @@ on:
       base_url:
         description: Preview URL (https://...vercel.app), never production
         required: true
+      suite:
+        description: "all = every check; labs = only the practical-labs walkthrough (ui9, with real Sathi)"
+        required: false
+        default: all
 
 permissions:
   contents: read
@@ -93,6 +97,11 @@ jobs:
           export QA_PASSWORD
           fail=0
           run() { echo "::group::$*"; "$@" || fail=1; echo "::endgroup::"; }
+          if [ "${{ inputs.suite }}" = "labs" ]; then
+            cd regression
+            run env EXPECT_MENTOR=1 node ui9-labs.mjs
+            exit $fail
+          fi
           run node preview-phase1a.mjs setup
           run node preview-phase1a.mjs evidence
           sleep 65
