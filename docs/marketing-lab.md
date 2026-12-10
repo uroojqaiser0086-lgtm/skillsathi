@@ -178,3 +178,7 @@ the Lab hub, the four campaign steps, results, re-run comparison, Mentor and his
 The Mentor gave real, context-aware replies: it used the learner's own numbers (CTR 1.35%, 8,057 people reached in Karachi),
 pointed to the "Pakistan (all)" location as the cause, and asked the learner which change to try first instead of making it for them.
 All earlier checks (sign-up, AI marking, limits, security, Mistake Gym, league, password reset) passed in the same run.
+
+## Marketing Studio (Batch 3, 11 Dec 2026)
+
+`/marketing-studio` adds 9 lessons (persona, SMART goals, content calendar, captions, inbox replies, crisis, A/B test, funnel, fatigue and ROAS), challenges A-E and a capstone campaign report, all on fictional Pakistani businesses with seeded numbers. Written answers are marked by explicit rules and a word range (answers outside it lose 30%), so length never helps. Sathi (n8n `SkillSathi - Activity Mentor (STAGING)`) explains and hints but never marks. The Facebook Ads simulator stays as it was. Needs the staging migration `20261211000002_labs_phase3.sql` (adds the `marketing`, `freelance` and `cross` labs to the practice tables).

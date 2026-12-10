@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Briefcase, ChevronDown, FileText, LayoutDashboard, LogOut, Search, Sparkles, Store, User, Zap } from "lucide-react";
+import { ArrowLeft, Briefcase, Handshake, ChevronDown, FileText, LayoutDashboard, LogOut, Search, Sparkles, Store, User, Zap } from "lucide-react";
 import { FREELANCE_COURSE } from "@content/freelance";
 import { Logo } from "../Logo";
 import { LangToggle } from "../LangToggle";
@@ -18,7 +18,9 @@ const NAV = [
   { href: "/freelance/jobs", label: { en: "Find work", ur: "Kaam dhoondein" }, icon: Briefcase },
   { href: "/freelance/gigs", label: { en: "My gigs", ur: "Meri gigs" }, icon: Store },
   { href: "/freelance/proposals", label: { en: "Proposals", ur: "Proposals" }, icon: FileText },
+  { href: "/freelance/contracts", label: { en: "Contracts", ur: "Contracts" }, icon: Handshake },
   { href: "/freelance/profile", label: { en: "Profile", ur: "Profile" }, icon: User },
+  { href: "/freelance-practice", label: { en: "Practice", ur: "Practice" }, icon: Zap },
 ];
 
 export function FreelanceShell({ children }: { children: ReactNode }) {

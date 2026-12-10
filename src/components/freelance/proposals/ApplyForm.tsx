@@ -10,6 +10,7 @@ import { DURATION_LABEL, EXPERIENCE_LABEL, getJob } from "@content/freelance";
 import { LIMITS, TIMELINES, type FlProposalInput } from "@/lib/freelance/model";
 import { checkProposal, SERVICE_FEE } from "@/lib/freelance/proposalCheck";
 import { newRequestId } from "@/services/freelanceService";
+import { noteScamApplied } from "@/services/contractService";
 import { useApp } from "../../AppProvider";
 import { useFreelance, useSathiPage } from "../FreelanceProvider";
 import { SampleArt } from "../SampleArt";
@@ -99,6 +100,7 @@ export function ApplyForm({ slug }: { slug: string }) {
     setBusy(false);
     if (!res.ok) {
       setConfirm(false);
+      if (res.code === "scam") noteScamApplied(slug);
       return setErr(p(res.message));
     }
     if ("record" in res) {

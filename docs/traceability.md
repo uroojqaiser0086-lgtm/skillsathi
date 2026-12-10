@@ -151,6 +151,25 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | DS8 | Capstone branding package (logo, post, story, business card) with rubric, rationale, resubmit, PDF export | Built (U) | `CAP` in `challenges.ts` |
 | DS9 | XP, streak, daily goal, league through practice tables; course tab and home card | Built | `practice_xp` (lab canva), Dashboard, CourseTabs |
 
+## Batch 3: Marketing Studio and Freelancing Lab completion (11 Dec 2026, staging only)
+
+| ID | Requirement | Status | Where |
+|---|---|---|---|
+| MS1 | Organic planning: persona, SMART goals, content calendar, captions (M1-M4) | Built (U) | `content/marketing-studio/strategy.ts` |
+| MS2 | Community management: inbox replies, crisis simulation (M5-M6) | Built (U) | `content/marketing-studio/community.ts` |
+| MS3 | Deeper ads: A/B tests, funnels, fatigue/ROAS, retargeting, budget (M7-M9) | Built (U) | `content/marketing-studio/ads.ts` |
+| MS4 | Challenges A-E and capstone campaign report | Built (U) | `content/marketing-studio/challenges.ts` |
+| MS5 | Rule-based marking, length never rewarded (×0.7 outside word range), seeded variants re-graded on the server | Built (U) | `src/lib/activity/grade.ts`, `/api/activity/submit` |
+| MS6 | Sathi for activities (hints, review) via n8n, counts against the monthly allowance | Built, not yet tested on the preview | workflow `CafsNFLbcWeDrdlS`, `/api/activity/mentor` |
+| FL11 | Contract flow: interview → offer/negotiation → work and delivery → revision → payment → review | Built (U) | `src/lib/freelance/contract.ts`, `/api/freelance/contracts`, `/freelance/contracts/[id]` |
+| FL12 | AI client persona separate from the mentor; never sets price, rating or payment | Built, not yet tested on the preview | workflow `3LDeETa6MmoSp4jx`, `/api/freelance/client-chat` |
+| FL13 | Earnings dashboard in USD and PKR with labelled simulated fees and rate | Built | `/freelance/contracts` |
+| FL14 | Rating and review derived from decisions (interview, negotiation, delivery, revision) | Built (U) | `complete()` in `contract.ts` |
+| FL15 | Safety: 6 suspicious listings in the job board, Report button, applying is blocked with the lesson | Built (L) | `content/freelance/scams.ts`, `/api/freelance/safety` |
+| FL16 | Capstone readiness report from real Lab activity | Built | `src/lib/freelance/readiness.ts`, `/freelance/readiness` |
+| FL17 | Freelancing practice drills F1-F4 (pricing and fees, safety, vague brief, scope creep) | Built (U) | `content/freelance/activities.ts`, `/freelance-practice` |
+| FL18 | XP once per milestone (interview, contract complete, five-star, safety spot); not farmable | Built, needs migration `20261211000002` | `award_freelance_xp` kinds |
+
 ## Rollback (finalisation)
 
 - Code: tag `prod-before-phase-1a` (= `a4bdee9`) on GitHub; Vercel production deployment `dpl_5VVZ6hwinzkFfCBec43VXEtPknNQ` is the instant-rollback target.

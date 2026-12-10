@@ -4,7 +4,7 @@
 // The server scores the proposal against the job and the learner's SAVED profile, decides the
 // simulated client reply, and saves everything with XP in one transaction. Nothing is sent to
 // any real client or platform.
-import { getJob } from "@content/freelance";
+import { getJob, isScam } from "@content/freelance";
 import { context, json, loadProfile, logError, MSG, readBody } from "@/lib/server/freelance";
 import { isUuid } from "@/lib/server/aiGuard";
 import { sanitizeProposal } from "@/lib/freelance/model";
@@ -49,6 +49,11 @@ export async function POST(req: Request) {
   const rawJob = (b.body.proposal as { jobSlug?: unknown } | undefined)?.jobSlug;
   const job = typeof rawJob === "string" ? getJob(rawJob) : undefined;
   if (!job) return json<ProposalResponse>({ ok: false, code: "bad_request", message: { en: "Unknown job.", ur: "Na-maloom job." } }, 400);
+  if (isScam(job)) {
+    // A practice scam listing: applying is the lesson. Record it (once) and explain.
+    if (!ctx.demo) await ctx.admin.from("freelance_safety").upsert({ user_id: ctx.userId, job_slug: job.slug, action: "applied", correct: false }, { onConflict: "user_id,job_slug", ignoreDuplicates: true });
+    return json<ProposalResponse>({ ok: false, code: "scam", message: { en: `Careful! This was a scam listing. ${job.scam.lesson.en} Warning signs: ${job.scam.signs.map((x) => x.en).join("; ")}.`, ur: `Khabardar! Yeh scam listing thi. ${job.scam.lesson.ur} Nishaniyan: ${job.scam.signs.map((x) => x.ur).join("; ")}.` } }, 400);
+  }
 
   const profile = await loadProfile(ctx, b.body.profile);
   if (!profile || !profile.title || profile.overview.length < 50 || profile.skills.length < 3) return json<ProposalResponse>({ ok: false, code: "profile_needed", message: PROFILE_FIRST }, 400);

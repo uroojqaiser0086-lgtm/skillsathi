@@ -1,0 +1,36 @@
+// POST /api/activity/submit
+// Re-grades a practice activity (Marketing Lab expansion, Freelancing practice, cross-course)
+// from the learner's seed, stores the attempt and pays XP once per activity.
+import { getActivity } from "@content/activities";
+import { cleanAnswers, gradeActivity } from "@/lib/activity/grade";
+import { seedFor } from "@/lib/excel/exercise";
+import type { ASubmitResponse } from "@/lib/activity/api";
+import { context, json, MSG, readBody } from "@/lib/server/freelance";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(req: Request) {
+  const b = await readBody(req, 120_000);
+  if (!b.ok) return b.res;
+  const body = b.body;
+  const act = typeof body.activityId === "string" ? getActivity(body.activityId) : undefined;
+  const variant = Number(body.variant);
+  if (!act || !Number.isInteger(variant) || variant < 0 || variant > 10000) return json<ASubmitResponse>({ ok: false, code: "bad_request", message: MSG.bad }, 400);
+  const c = await context(req);
+  if (!c.ok) return c.res;
+  const ctx = c.ctx;
+  const inst = act.make(seedFor(ctx.demo ? "demo" : ctx.userId, act.id, variant));
+  const answers = cleanAnswers(inst, body.answers);
+  const g = gradeActivity(act, inst, answers);
+  if (ctx.demo) return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
+  const { data: prev } = await ctx.admin.from("practice_attempts").select("percent").eq("user_id", ctx.userId).eq("lab", act.lab).eq("exercise_id", act.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const { data, error } = await ctx.admin.rpc("record_practice_attempt", { p_user_id: ctx.userId, p_lab: act.lab, p_exercise_id: act.id, p_variant: variant, p_percent: g.percent, p_passed: g.passed, p_result: g, p_work: answers, p_insight: null, p_xp: act.xp });
+  if (error) {
+    console.error("[activity] record failed", error.message);
+    await ctx.admin.from("error_log").insert({ source: "activity", message: error.message.slice(0, 500), user_id: ctx.userId, details: { activity: act.id } });
+    return json<ASubmitResponse>({ ok: false, code: "save_failed", message: MSG.save }, 500);
+  }
+  const row = (Array.isArray(data) ? data[0] : data) as { xp_awarded: number; best_percent: number; attempts: number } | null;
+  return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: row?.xp_awarded ?? 0, bestPercent: row?.best_percent ?? g.percent, attempts: row?.attempts ?? 1, previousPercent: prev?.percent ?? null });
+}

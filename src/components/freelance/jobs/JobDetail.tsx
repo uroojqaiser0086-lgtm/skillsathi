@@ -2,6 +2,9 @@
 // One job post, laid out like an Upwork job page: summary, details, deliverables, skills and
 // activity on the left; apply, save, your fit and "about the client" on the right.
 import Link from "next/link";
+import { useState } from "react";
+import { Flag } from "lucide-react";
+import { reportJob, type SafetyRes } from "@/services/contractService";
 import { ArrowLeft, BadgeCheck, Briefcase, CalendarClock, CheckCircle2, Clock, DollarSign, Gauge, MapPin, Sparkles, Users, XCircle } from "lucide-react";
 import { DURATION_LABEL, EXPERIENCE_LABEL, PROPOSAL_BAND_LABEL, getCategory, getJob, getSubcategory } from "@content/freelance";
 import { jobFit } from "@/lib/freelance/match";
@@ -155,6 +158,7 @@ export function JobDetail({ slug }: { slug: string }) {
             <Button variant="secondary" className="mt-4 w-full" onClick={() => openSathi(p({ en: "What is this client really looking for, and am I a good fit?", ur: "Yeh client asal mein kya chahta hai, aur kya main munasib hoon?" }))} data-testid="explain-job">
               <Sparkles className="h-4 w-4 text-iris-600" aria-hidden /> {p({ en: "Ask Sathi about this job", ur: "Is job ke baare mein Sathi se poochein" })}
             </Button>
+            <ReportJob slug={job.slug} />
           </Card>
 
           {state.profile && (
@@ -265,5 +269,45 @@ function FitRow({ ok, text }: { ok: boolean; text: string }) {
       {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-jade-600" aria-hidden /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-hidden />}
       <span className="text-slate-700">{text}</span>
     </li>
+  );
+}
+
+/** Report a listing as suspicious. Scam listings teach the warning signs; genuine ones explain why they're fine. */
+function ReportJob({ slug }: { slug: string }) {
+  const { p } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<SafetyRes | null>(null);
+  return (
+    <div className="mt-3" data-testid="report-job">
+      {!res ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="w-full"
+          busy={busy}
+          onClick={async () => {
+            setBusy(true);
+            setRes(await reportJob(slug));
+            setBusy(false);
+          }}
+        >
+          <Flag className="h-4 w-4 text-red-600" aria-hidden /> {p({ en: "Report as suspicious", ur: "Mashkook report karein" })}
+        </Button>
+      ) : res.ok ? (
+        <div className={res.correct ? "rounded-xl bg-jade-50 p-3 text-sm text-jade-900 ring-1 ring-jade-100" : "rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-100"} data-testid="report-result">
+          <p className="font-semibold">{res.correct ? p({ en: "Correct: this is a scam.", ur: "Sahi: yeh scam hai." }) : p({ en: "Not a scam.", ur: "Scam nahi." })}{res.xpAwarded ? ` +${res.xpAwarded} XP` : ""}</p>
+          <p className="mt-1">{p(res.message)}</p>
+          {res.signs.length > 0 && (
+            <ul className="mt-2 list-disc pl-5">
+              {res.signs.map((s, i) => (
+                <li key={i}>{p(s)}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <p className="text-sm text-red-700">{p(res.message)}</p>
+      )}
+    </div>
   );
 }

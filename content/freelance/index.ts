@@ -6,3 +6,4 @@ export * from "./types";
 export * from "./categories";
 export * from "./jobs";
 export * from "./art";
+export * from "./scams";

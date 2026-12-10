@@ -1,6 +1,6 @@
 // Freelancing Lab rules: content integrity, profile/gig/proposal checks, outcomes, Sathi context.
 import { describe, expect, it } from "vitest";
-import { ART, CATEGORIES, JOBS, getJob, getSubcategory } from "@content/freelance";
+import { ART, CATEGORIES, JOBS, getJob, getSubcategory, isScam } from "@content/freelance";
 import { emptyGig, emptyProfile, sanitizeGig, sanitizeProfile, sanitizeProposal } from "@/lib/freelance/model";
 import { checkProfile } from "@/lib/freelance/profileCheck";
 import { checkGig } from "@/lib/freelance/gigCheck";
@@ -27,7 +27,7 @@ describe("content", () => {
     expect(new Set(JOBS.map((j) => j.category)).size).toBeGreaterThanOrEqual(6);
     for (const lvl of ["beginner", "intermediate", "advanced"]) expect(JOBS.some((j) => j.learnerLevel === lvl)).toBe(true);
     expect(JOBS.some((j) => j.client.countryCode === "PK") && JOBS.some((j) => j.client.countryCode !== "PK")).toBe(true);
-    for (const j of JOBS) {
+    for (const j of JOBS.filter((x) => !isScam(x))) {
       expect(getSubcategory(j.category, j.subcategory), j.slug).toBeTruthy();
       expect(j.description.join(" ").length, j.slug).toBeGreaterThan(400);
       expect(j.deliverables.length).toBeGreaterThanOrEqual(2);

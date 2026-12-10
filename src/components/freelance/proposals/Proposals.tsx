@@ -9,6 +9,8 @@ import { TIMELINES } from "@/lib/freelance/model";
 import { OUTCOME_LABEL } from "@/lib/freelance/outcome";
 import type { FlProposalRecord } from "@/lib/freelance/api";
 import { askSathi, newRequestId } from "@/services/freelanceService";
+import { startContract } from "@/services/contractService";
+import { useRouter } from "next/navigation";
 import { useApp } from "../../AppProvider";
 import { markSeen } from "../FreelanceShell";
 import { useFreelance, useSathiPage } from "../FreelanceProvider";
@@ -215,12 +217,12 @@ export function ProposalDetail({ id }: { id: string }) {
                       <span className="font-semibold">{job.client.name}</span> <span className="text-slate-400">· {job.client.company}</span>
                     </p>
                     <div className={cx("mt-2 rounded-2xl rounded-tl-md px-4 py-3 text-[15px] leading-relaxed", x.outcome === "rejected" ? "bg-slate-100 text-slate-700" : "bg-jade-50 text-slate-800 ring-1 ring-jade-100")}>{x.clientMessage}</div>
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <Button size="sm" variant="secondary" disabled title={p({ en: "Client conversations come in a later Lab activity", ur: "Client se baat cheet aage ki Lab activity mein" })}>
-                        <Lock className="h-3.5 w-3.5" aria-hidden /> {p({ en: "Reply", ur: "Jawab dein" })}
-                      </Button>
-                      <span className="text-xs text-slate-500">{p({ en: "Client conversations and interviews arrive in a later Lab activity.", ur: "Client se baat cheet aur interviews aage ki Lab activity mein aayenge." })}</span>
-                    </div>
+                    {x.outcome !== "rejected" && x.status === "submitted" && (
+                      <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <StartContract x={x} />
+                        <span className="text-xs text-slate-500">{p({ en: "Reply to start the interview. Everything is simulated: no real client or money.", ur: "Interview shuru karne ke liye jawab dein. Sab simulated hai: koi asal client ya paisa nahi." })}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -396,5 +398,28 @@ export function ProposalDetail({ id }: { id: string }) {
         </p>
       </Modal>
     </div>
+  );
+}
+
+function StartContract({ x }: { x: FlProposalRecord }) {
+  const { p } = useApp();
+  const router = useRouter();
+  const { toast } = useFreelance();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Button
+      size="sm"
+      busy={busy}
+      data-testid="start-contract"
+      onClick={async () => {
+        setBusy(true);
+        const r = await startContract(x);
+        setBusy(false);
+        if (!r.ok) return toast("error", p(r.message));
+        router.push(`/freelance/contracts/${r.contract.id}`);
+      }}
+    >
+      <MessageSquare className="h-3.5 w-3.5" aria-hidden /> {p({ en: "Reply and start the interview", ur: "Jawab dein aur interview shuru karein" })}
+    </Button>
   );
 }

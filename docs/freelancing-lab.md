@@ -136,3 +136,13 @@ clients, listings or payments. Built and tested on the `staging` branch and stag
 - Replying to clients.
 - Orders.
 - The other 8 features.
+
+## Phase 2 (Batch 3, 11 Dec 2026)
+
+- **Contracts.** A positive client reply opens a contract: interview (4 questions, rule-scored, 50% to be hired), the client's offer (accept, up to two counter-offers judged on reason and tone, or keep your rate by dropping a deliverable; the client has a hidden maximum), work and delivery (scope checklist, sample, delivery note), one revision (in-scope or out-of-scope; the right call is "do it" or "paid add-on"), then payment and a review. Rating, review text and earnings are calculated on the server from these decisions.
+- **Client chat.** A separate AI persona (n8n `SkillSathi - Freelance Client (STAGING)`) answers questions in character. It cannot change prices, ratings or payment. 12 messages per contract; counts against the monthly AI allowance. Not available in demo mode.
+- **Earnings.** USD and PKR with a labelled simulated 10% platform fee, $2 withdrawal fee and Rs 280 per USD.
+- **Safety.** Six fictional scam listings sit among real-looking jobs. Report gives XP once when right; applying is refused with the warning signs.
+- **Readiness report** at `/freelance/readiness`.
+- **Practice drills** F1-F4 at `/freelance-practice`.
+- Needs the staging migration `20261211000002_labs_phase3.sql` (tables `freelance_contracts`, `freelance_safety`, new XP kinds).

@@ -18,6 +18,8 @@ export type DemoUserData = {
   excel?: DemoPractice;
   /** Design Studio attempts and XP (demo mode only). */
   design?: DemoPractice;
+  /** Practice activities (Marketing, Freelancing practice, cross-course; demo mode only). */
+  activities?: DemoPractice;
 };
 
 export type DemoPractice = {
@@ -31,6 +33,8 @@ export type DemoFreelance = {
   saved: { jobSlug: string; createdAt: string }[];
   proposals: unknown[];
   xp: { kind: string; ref: string; xp: number; createdAt: string }[];
+  contracts?: unknown[];
+  safety?: { jobSlug: string; action: string; correct: boolean; createdAt: string }[];
 };
 
 export type DemoLabRun = {

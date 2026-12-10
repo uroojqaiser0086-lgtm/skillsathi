@@ -21,6 +21,11 @@ export const designMentorConfigured = () => Boolean(process.env.N8N_DESIGN_MENTO
 /** Set DESIGN_MENTOR_VISION=1 only after confirming the model endpoint accepts images. */
 export const designMentorSeesImages = () => process.env.DESIGN_MENTOR_VISION === "1";
 
+/** Sathi for practice activities (Marketing Lab expansion, Freelancing practice, cross-course). */
+export const activityMentorConfigured = () => Boolean(process.env.N8N_ACTIVITY_MENTOR_URL && process.env.N8N_API_KEY);
+/** The simulated client in the Freelancing Lab (a persona, not the mentor). */
+export const clientPersonaConfigured = () => Boolean(process.env.N8N_FREELANCE_CLIENT_URL && process.env.N8N_API_KEY);
+
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
 const short = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : typeof v === "number" ? String(v) : null);
 
@@ -51,6 +56,14 @@ export async function callExcelMentor(payload: { question: string; lang: "en" | 
 
 export async function callDesignMentor(payload: { question: string; lang: "en" | "ur"; mode: "chat" | "hint" | "review"; context: string; history: string; image: string }): Promise<MentorCall> {
   return callMentorAt(process.env.N8N_DESIGN_MENTOR_URL, payload);
+}
+
+export async function callActivityMentor(payload: { question: string; lang: "en" | "ur"; mode: "chat" | "hint" | "review"; lab: string; context: string; history: string }): Promise<MentorCall> {
+  return callMentorAt(process.env.N8N_ACTIVITY_MENTOR_URL, payload);
+}
+
+export async function callClientPersona(payload: { question: string; lang: "en" | "ur"; mode: "chat"; context: string; history: string }): Promise<MentorCall> {
+  return callMentorAt(process.env.N8N_FREELANCE_CLIENT_URL, payload);
 }
 
 async function callMentorAt(url: string | undefined, payload: Record<string, unknown>): Promise<MentorCall> {

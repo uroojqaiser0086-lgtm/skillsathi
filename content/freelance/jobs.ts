@@ -1,9 +1,10 @@
 import type { FlJob } from "./types";
+import { SCAM_JOBS } from "./scams";
 
 // Simulated Upwork-style job posts. Every client, company and number is FICTIONAL.
 // `keywords` and `mustAddress` let the proposal checker see whether a cover letter is about
 // this job; `followUp`, `interested` and `rejectReason` are the simulated client replies.
-export const JOBS: FlJob[] = [
+const BASE_JOBS: FlJob[] = [
   {
     slug: "social-media-manager-lawn-brand",
     title: "Social Media Manager for Eid Lawn Collection (Instagram + Facebook)",
@@ -1019,6 +1020,9 @@ export const JOBS: FlJob[] = [
     rejectReason: "We went with a designer from our incubator network. Thank you for the thoughtful proposal.",
   },
 ];
+
+// Suspicious listings are mixed in among real ones (every 3rd position), like on real platforms.
+export const JOBS: FlJob[] = BASE_JOBS.flatMap((j, i) => (i % 3 === 2 && SCAM_JOBS[Math.floor(i / 3)] ? [j, SCAM_JOBS[Math.floor(i / 3)]] : [j]));
 
 export function getJob(slug: string): FlJob | undefined {
   return JOBS.find((j) => j.slug === slug);
