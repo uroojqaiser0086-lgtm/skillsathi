@@ -160,15 +160,15 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | MS3 | Deeper ads: A/B tests, funnels, fatigue/ROAS, retargeting, budget (M7-M9) | Built (U) | `content/marketing-studio/ads.ts` |
 | MS4 | Challenges A-E and capstone campaign report | Built (U) | `content/marketing-studio/challenges.ts` |
 | MS5 | Rule-based marking, length never rewarded (×0.7 outside word range), seeded variants re-graded on the server | Built (U) | `src/lib/activity/grade.ts`, `/api/activity/submit` |
-| MS6 | Sathi for activities (hints, review) via n8n, counts against the monthly allowance | Built, not yet tested on the preview | workflow `CafsNFLbcWeDrdlS`, `/api/activity/mentor` |
+| MS6 | Sathi for activities (hints, review) via n8n, counts against the monthly allowance | **Tested** (P): real reply on staging, run [48631569642](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48631569642) | workflow `CafsNFLbcWeDrdlS`, `/api/activity/mentor` |
 | FL11 | Contract flow: interview → offer/negotiation → work and delivery → revision → payment → review | Built (U) | `src/lib/freelance/contract.ts`, `/api/freelance/contracts`, `/freelance/contracts/[id]` |
 | FL12 | AI client persona separate from the mentor; never sets price, rating or payment | Built, not yet tested on the preview | workflow `3LDeETa6MmoSp4jx`, `/api/freelance/client-chat` |
 | FL13 | Earnings dashboard in USD and PKR with labelled simulated fees and rate | Built | `/freelance/contracts` |
 | FL14 | Rating and review derived from decisions (interview, negotiation, delivery, revision) | Built (U) | `complete()` in `contract.ts` |
-| FL15 | Safety: 6 suspicious listings in the job board, Report button, applying is blocked with the lesson | Built (L) | `content/freelance/scams.ts`, `/api/freelance/safety` |
+| FL15 | Safety: 6 suspicious listings in the job board, Report button, applying is blocked with the lesson | **Tested** (L, P) run [48631569642](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48631569642) | `content/freelance/scams.ts`, `/api/freelance/safety` |
 | FL16 | Capstone readiness report from real Lab activity | Built | `src/lib/freelance/readiness.ts`, `/freelance/readiness` |
 | FL17 | Freelancing practice drills F1-F4 (pricing and fees, safety, vague brief, scope creep) | Built (U) | `content/freelance/activities.ts`, `/freelance-practice` |
-| FL18 | XP once per milestone (interview, contract complete, five-star, safety spot); not farmable | Built, needs migration `20261211000002` | `award_freelance_xp` kinds |
+| FL18 | XP once per milestone (interview, contract complete, five-star, safety spot); not farmable | Built; migration `20261211000002` applied to staging 11 Dec | `award_freelance_xp` kinds |
 
 ## Batch 4: cross-course work (12 Dec 2026, staging only)
 
@@ -177,7 +177,7 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | CX1 | "Build a Business": one business per learner across Canva, Excel, Social media and Freelancing steps, plus a one-page plan capstone | Built (U, L) | `content/cross/index.ts`, `src/lib/activity/instance.ts`, `/projects` |
 | CX2 | Weekly challenges: rotating pool, bonus XP once per week, only this or last week can be submitted | Built (U, L) | `content/activities/index.ts` (`wk-N`), `/weekly`, home card |
 | CX3 | Structured feedback with revise-and-resubmit comparison; length never rewarded | Built (U) | activity grader, `previousPercent` in submit; padding test in `tests/unit/batch4.test.ts` |
-| CX4 | My Portfolio, private by default, public link `/p/<slug>`, hide items | Built (L in demo); public page needs migration | `/portfolio`, `/api/portfolio`, `src/app/p/[slug]` |
+| CX4 | My Portfolio, private by default, public link `/p/<slug>`, hide items | **Tested** (L, P): public page on staging, run [48631569642](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48631569642) | `/portfolio`, `/api/portfolio`, `src/app/p/[slug]` |
 | CX5 | Competency report per skill from best attempts | Built (U) | `src/lib/portfolio/report.ts` |
 | CX6 | Capstone achievements incl. "Advanced capstone: all-rounder" | Built (U) | `achievements()` |
 | CX7 | Courses shown as Beginner, Intermediate and Advanced levels with real progress | Built (L) | `src/components/CourseLevels.tsx` on each course page |
