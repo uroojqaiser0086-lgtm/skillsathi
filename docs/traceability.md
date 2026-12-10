@@ -162,7 +162,7 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | MS5 | Rule-based marking, length never rewarded (×0.7 outside word range), seeded variants re-graded on the server | Built (U) | `src/lib/activity/grade.ts`, `/api/activity/submit` |
 | MS6 | Sathi for activities (hints, review) via n8n, counts against the monthly allowance | **Tested** (P): real reply on staging, run [48631569642](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48631569642) | workflow `CafsNFLbcWeDrdlS`, `/api/activity/mentor` |
 | FL11 | Contract flow: interview → offer/negotiation → work and delivery → revision → payment → review | Built (U) | `src/lib/freelance/contract.ts`, `/api/freelance/contracts`, `/freelance/contracts/[id]` |
-| FL12 | AI client persona separate from the mentor; never sets price, rating or payment | Built, not yet tested on the preview | workflow `3LDeETa6MmoSp4jx`, `/api/freelance/client-chat` |
+| FL12 | AI client persona separate from the mentor; never sets price, rating or payment | **Tested** (P) run [48637175681](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48637175681) | workflow `3LDeETa6MmoSp4jx`, `/api/freelance/client-chat` |
 | FL13 | Earnings dashboard in USD and PKR with labelled simulated fees and rate | Built | `/freelance/contracts` |
 | FL14 | Rating and review derived from decisions (interview, negotiation, delivery, revision) | Built (U) | `complete()` in `contract.ts` |
 | FL15 | Safety: 6 suspicious listings in the job board, Report button, applying is blocked with the lesson | **Tested** (L, P) run [48631569642](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48631569642) | `content/freelance/scams.ts`, `/api/freelance/safety` |
@@ -188,12 +188,12 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 
 | ID | Requirement | Status | Where |
 |---|---|---|---|
-| GF1 | Lab work in History (all attempts, improvement) and Mistake Gym (not-yet-passed tasks, repeated mistakes, retry) | Built (L) | `src/components/labs/LabSections.tsx`, `src/services/labHistory.ts` |
-| GF2 | Daily challenges for Excel, Marketing and Freelancing (XP once per day, today/yesterday only) | Built (L) | `xl-daily-N`, `mk-daily-N`, `fl-daily-N`; `/excel-lab/daily`, `/daily/[lab]` |
-| GF3 | Freelance delivery can attach the learner's own lab work (verified on the server); revision rounds up to the contract's limit | Built (L) | `contract.ts`, `ContractWorkspace.tsx`; e2e `FL-contract` |
+| GF1 | Lab work in History (all attempts, improvement) and Mistake Gym (not-yet-passed tasks, repeated mistakes, retry) | **Tested** (L, P) run [48637175681](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48637175681) | `src/components/labs/LabSections.tsx`, `src/services/labHistory.ts` |
+| GF2 | Daily challenges for Excel, Marketing and Freelancing (XP once per day, today/yesterday only) | **Tested** (L, P) run [48637175681](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48637175681) | `xl-daily-N`, `mk-daily-N`, `fl-daily-N`; `/excel-lab/daily`, `/daily/[lab]` |
+| GF3 | Freelance delivery can attach the learner's own lab work (verified on the server); revision rounds up to the contract's limit | **Tested** (L, P): full contract with real AI client on staging, run [48637175681](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48637175681) |`contract.ts`, `ContractWorkspace.tsx`; e2e `FL-contract` |
 | GF4 | Freelancing drills F5-F7 (proposal fix, unhappy client, milestones and off-platform payment) | Built (U) | `content/freelance/activities.ts` |
 | GF5 | Capstone certificates (verifiable public page, in portfolio) | Built; migration `20261212000001` applied to staging | `/certificate/lab/[id]`, `issueLabCertificate` |
-| GF6 | One marketing path: Ads simulator inside Marketing Studio, Studio progress on the course Lab tab, Sathi sees recent ad runs | Built (L) | `AdsSimulatorSection.tsx`, `StudioProgress.tsx`, activity mentor route |
+| GF6 | One marketing path: Ads simulator inside Marketing Studio, Studio progress on the course Lab tab, Sathi sees recent ad runs | **Tested** (L, P) run [48637175681](https://github.com/uroojqaiser0086-lgtm/skillsathi/actions/runs/48637175681) | `AdsSimulatorSection.tsx`, `StudioProgress.tsx`, activity mentor route |
 
 ## Rollback (finalisation)
 
