@@ -359,6 +359,7 @@ try {
           await page.click(extra ? '[data-testid="rev-paid_addon"]' : '[data-testid="rev-do_it"]');
           await page.fill('[data-testid="rev-text"]', extra ? "Thank you! The extra pieces are outside the original scope, so I can send a custom offer for $40." : "Thank you, sure! I'll have it to you by tomorrow.");
           await page.click('[data-testid="send-revision"]');
+          await page.waitForSelector('[data-testid="revision-step"]', { state: "detached", timeout: 30000 });
           continue;
         }
         for (const box of await page.$$('[data-testid="deliver-step"] input[type="checkbox"]')) if (!(await box.isChecked())) await box.check();
@@ -367,7 +368,7 @@ try {
         else await page.click('[data-testid="deliver-step"] button[aria-pressed]');
         await page.fill('[data-testid="delivery-note"]', "Here is the delivered work, attached as PNG files. To use them, upload to your page in this order. Let me know any changes or feedback.");
         await page.click('[data-testid="send-delivery"]');
-        await page.waitForTimeout(1500);
+        await page.waitForSelector('[data-testid="deliver-step"]', { state: "detached", timeout: 30000 });
       }
       await page.waitForSelector('[data-testid="completed-step"]', { timeout: 30000 });
       const rating = await text(page, '[data-testid="contract-rating"]');
