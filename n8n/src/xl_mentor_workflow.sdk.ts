@@ -51,7 +51,7 @@ const respond = node({
   config: { name: 'Respond to Webhook', parameters: { respondWith: 'json', responseBody: expr('{{ JSON.stringify($json) }}'), options: {} } }
 });
 
-export default workflow('skillsathi-excel-mentor-staging', 'SkillSathi - Excel Mentor (STAGING)')
+export default workflow('skillsathi-excel-mentor-staging', 'SkillSathi - Excel Mentor (STAGING)', { saveDataSuccessExecution: 'none', saveDataErrorExecution: 'none', saveManualExecutions: false, saveExecutionProgress: false })
   .add(webhook)
   .to(prepare)
   .to(answer)

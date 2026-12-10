@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Briefcase, Crown, Dumbbell, FlaskConical, Flame, Sheet, Sparkles, Target, Trophy, Zap } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Briefcase, Crown, Dumbbell, FlaskConical, Flame, Palette, Sheet, Sparkles, Target, Trophy, Zap } from "lucide-react";
 import { liveStreak, pkDate } from "@/lib/dates";
 import { courseCompletion, lessonHref, masteryByModule, nextLesson, weakAreas, flatLessons } from "@/lib/path";
 import type { PublicCourse } from "@/lib/types";
@@ -13,6 +13,7 @@ import { tierFor, useLeaderboard } from "./Leaderboard";
 import { useLabRuns } from "./lab/useLabRuns";
 import { useFreelanceXp } from "./freelance/useFreelanceXp";
 import { useExcelState } from "./excel/useExcelState";
+import { useDesignState } from "./design/useDesignState";
 
 export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const { t, p, profile, stats, progress, usage } = useApp();
@@ -20,6 +21,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const { runs: labRuns } = useLabRuns();
   const flXp = useFreelanceXp();
   const { state: xl } = useExcelState();
+  const { state: ds } = useDesignState();
   const { rows: league } = useLeaderboard();
   const myLeague = league?.find((r) => r.isMe);
   const myTier = tierFor(myLeague?.xp ?? 0);
@@ -29,7 +31,8 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
     (subs ?? []).filter((s) => pkDate(new Date(s.createdAt)) === today).reduce((a, s) => a + s.xpAwarded, 0) +
     (labRuns ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xpAwarded, 0) +
     (flXp ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xp, 0) +
-    (xl?.xp ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xp, 0);
+    (xl?.xp ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xp, 0) +
+    (ds?.xp ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xp, 0);
   const goal = stats?.dailyGoal ?? 30;
   const streak = stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0;
 
@@ -152,6 +155,16 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
                 ? p({ en: `#${myLeague.rank} this week · ${myLeague.xp} XP`, ur: `Is hafte #${myLeague.rank} · ${myLeague.xp} XP` })
                 : p({ en: "Earn XP this week to join the league", ur: "League mein aane ke liye is hafte XP kamayein" })}
             </span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-muted" aria-hidden />
+        </Link>
+        <Link href="/design-lab" className="card focus-ring flex items-center gap-4 p-5 hover:border-iris-100" data-testid="dash-design-lab">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-iris-50 text-iris-600">
+            <Palette className="h-6 w-6" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">{p({ en: "Design Studio", ur: "Design Studio" })}</span>
+            <span className="block text-sm text-muted">{p({ en: "Canva-style editor, real briefs, today's design brief", ur: "Canva jaisa editor, asal briefs, aaj ka design brief" })}</span>
           </span>
           <ArrowRight className="h-5 w-5 shrink-0 text-muted" aria-hidden />
         </Link>

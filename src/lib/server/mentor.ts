@@ -16,6 +16,11 @@ export const freelanceMentorConfigured = () => Boolean(process.env.N8N_FREELANCE
 /** Sathi Excel Mentor (Excel Analytics Lab): its own workflow and prompt, same key and contract. */
 export const excelMentorConfigured = () => Boolean(process.env.N8N_EXCEL_MENTOR_URL && process.env.N8N_API_KEY);
 
+/** Sathi Design Mentor (Design Studio): its own workflow and prompt, same key and contract. */
+export const designMentorConfigured = () => Boolean(process.env.N8N_DESIGN_MENTOR_URL && process.env.N8N_API_KEY);
+/** Set DESIGN_MENTOR_VISION=1 only after confirming the model endpoint accepts images. */
+export const designMentorSeesImages = () => process.env.DESIGN_MENTOR_VISION === "1";
+
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
 const short = (v: unknown, n: number) => (typeof v === "string" && v ? v.slice(0, n) : typeof v === "number" ? String(v) : null);
 
@@ -42,6 +47,10 @@ export async function callFreelanceMentor(payload: { question: string; lang: "en
 
 export async function callExcelMentor(payload: { question: string; lang: "en" | "ur"; mode: "chat" | "hint" | "review"; context: string; history: string }): Promise<MentorCall> {
   return callMentorAt(process.env.N8N_EXCEL_MENTOR_URL, payload);
+}
+
+export async function callDesignMentor(payload: { question: string; lang: "en" | "ur"; mode: "chat" | "hint" | "review"; context: string; history: string; image: string }): Promise<MentorCall> {
+  return callMentorAt(process.env.N8N_DESIGN_MENTOR_URL, payload);
 }
 
 async function callMentorAt(url: string | undefined, payload: Record<string, unknown>): Promise<MentorCall> {

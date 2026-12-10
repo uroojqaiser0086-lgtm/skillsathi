@@ -123,7 +123,9 @@ ever written in this repo.
 | 2026-12-10 | Supabase staging | Migration `freelancing_lab` (6 freelance_* tables, record_freelance_proposal, award_freelance_xp, league with Freelancing Lab XP) | Claude |
 | 2026-12-10 | n8n | New workflow *SkillSathi - Excel Mentor (STAGING)* (`l0fBZzP9gGt15GVG`, prompt xl-mentor-v1): SkillSathi staging key, Course model, no run history; published | Claude |
 | 2026-12-10 | Vercel, Preview `staging` | `N8N_EXCEL_MENTOR_URL` added (plain; staging Excel Mentor webhook) | Claude |
-| pending approval | Supabase staging | Migration `practice_labs` (practice_attempts, practice_xp, record_practice_attempt, league with practice XP) | Claude |
+| 2026-12-10 | Supabase staging | Migration `practice_labs` (practice_attempts, practice_xp, record_practice_attempt, league with practice XP) | Claude |
+| 2026-12-10 | n8n | New workflow *SkillSathi - Design Mentor (STAGING)* (`xOX8PXydUyk0vOS6`, prompt ds-mentor-v1, sends an optional page image): SkillSathi staging key, Course model, no run history; published. One manual vision test run (red/blue test image, answered correctly) before history was switched off | Claude |
+| 2026-12-10 | Vercel, Preview `staging` | `N8N_DESIGN_MENTOR_URL` and `DESIGN_MENTOR_VISION=1` added (plain) | Claude |
 
 
 Production (live workflows, *Header Auth account 155*, Vercel Production variables) is

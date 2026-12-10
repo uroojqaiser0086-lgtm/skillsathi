@@ -16,6 +16,8 @@ export type DemoUserData = {
   freelance?: DemoFreelance;
   /** Excel Analytics Lab attempts and XP (demo mode only; Supabase mode uses practice_*). */
   excel?: DemoPractice;
+  /** Design Studio attempts and XP (demo mode only). */
+  design?: DemoPractice;
 };
 
 export type DemoPractice = {

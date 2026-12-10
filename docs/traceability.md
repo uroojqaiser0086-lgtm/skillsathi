@@ -136,7 +136,20 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | XL7 | Challenges A–E and 10-step capstone with rubric, improve and resubmit, download | Built (U) | `challenges.ts`, `capstone.ts`, `ExerciseWorkspace.tsx` |
 | XL8 | Deterministic checking; hardcoded numbers rejected (perturbation test); server re-grades | Built (U, B) | `lib/excel/checks.ts`, route `api/excel/submit` |
 | XL9 | Sathi Excel Mentor: sees task, formulas, last check and past mistakes; progressive hints; insight review | Built; real AI run pending | `mentorContext.ts`, route `api/excel/mentor`, workflow `l0fBZzP9gGt15GVG` |
-| XL10 | XP once per exercise, streak, daily goal, league | Built; needs migration `practice_labs` on staging | `record_practice_attempt`, league union, home daily goal |
+| XL10 | XP once per exercise, streak, daily goal, league | Built (migration `practice_labs` applied on staging) | `record_practice_attempt`, league union, home daily goal |
+
+## DS. Design Studio (Batch 2: Canva practice)
+| ID | Requirement | Status | Evidence |
+|---|---|---|---|
+| DS1 | Original editor: text, drag, resize, rotate, shapes, graphics, photos (samples + upload), colours, fonts, layers, lock/hide, undo/redo, snapping guides, align, page sizes and resize, multi-page, autosave, PNG and PDF export | Built (B) | `components/design/Editor.tsx`, `useDesign.ts`, `exportDesign.ts`; ui8 |
+| DS2 | Curriculum in 3 levels (D1–D9) with labels, prerequisites, time, objectives, progress | Built (U) | `content/design-lab/lessons.ts`, `DesignHub.tsx` |
+| DS3 | What's Wrong With This Design (spot + fix, random flaws per brief) | Built (U, B) | `W1`, `layouts.ts` flaws |
+| DS4 | Daily rotating brief, same for everyone, changes at midnight PKT, reproducible, XP once a day; server only accepts today's (or yesterday's) | Built (U) | `dailyExercise`, `lib/design/server.ts` |
+| DS5 | Challenges A–E (fix, brand on a budget, speed brief with timer, accessibility, client revisions) | Built (U) | `challenges.ts` |
+| DS6 | Hybrid assessment: deterministic checks (contrast WCAG, size, margins, alignment, hierarchy, fonts, colours, overlap, clutter, content, brand) + AI critique | Built (U) | `lib/design/checks.ts`, route `api/design/submit` |
+| DS7 | Vision investigated honestly: model confirmed to read images by a test; page JPEG sent only when `DESIGN_MENTOR_VISION=1`; each reply says whether Sathi saw an image or a description | Built | workflow `xOX8PXydUyk0vOS6`, route `api/design/mentor` |
+| DS8 | Capstone branding package (logo, post, story, business card) with rubric, rationale, resubmit, PDF export | Built (U) | `CAP` in `challenges.ts` |
+| DS9 | XP, streak, daily goal, league through practice tables; course tab and home card | Built | `practice_xp` (lab canva), Dashboard, CourseTabs |
 
 ## Rollback (finalisation)
 

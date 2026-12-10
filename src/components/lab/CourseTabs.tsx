@@ -1,17 +1,19 @@
 "use client";
 // "Learn" and "Practice in ... Lab" tabs on courses that have a Lab (Marketing, Freelancing or Excel).
 import Link from "next/link";
-import { BookOpen, Briefcase, FlaskConical, Sheet } from "lucide-react";
+import { BookOpen, Briefcase, FlaskConical, Palette, Sheet } from "lucide-react";
 import { labPlatformsFor } from "@content/lab";
 import { FREELANCE_COURSE } from "@content/freelance";
 import { EXCEL_COURSE } from "@content/excel-lab";
+import { DESIGN_COURSE } from "@content/design-lab";
 import { useApp } from "../AppProvider";
 
 export function CourseTabs({ courseSlug, active }: { courseSlug: string; active: "learn" | "lab" }) {
   const { p } = useApp();
   const freelance = courseSlug === FREELANCE_COURSE;
   const excel = courseSlug === EXCEL_COURSE;
-  if (labPlatformsFor(courseSlug).length === 0 && !freelance && !excel) return null;
+  const design = courseSlug === DESIGN_COURSE;
+  if (labPlatformsFor(courseSlug).length === 0 && !freelance && !excel && !design) return null;
   const tab = (on: boolean) =>
     `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition sm:flex-none sm:px-5 ${
       on ? "bg-ink text-white" : "text-muted hover:bg-sand hover:text-ink"
@@ -21,7 +23,11 @@ export function CourseTabs({ courseSlug, active }: { courseSlug: string; active:
       <Link href={`/learn/${courseSlug}`} className={tab(active === "learn")} aria-current={active === "learn" ? "page" : undefined} data-testid="tab-learn">
         <BookOpen className="h-4 w-4" aria-hidden /> {p({ en: "Learn", ur: "Seekhein" })}
       </Link>
-      {excel ? (
+      {design ? (
+        <Link href="/design-lab" className={tab(false)} data-testid="tab-design-lab">
+          <Palette className="h-4 w-4" aria-hidden /> {p({ en: "Practice in Design Studio", ur: "Design Studio mein practice" })}
+        </Link>
+      ) : excel ? (
         <Link href="/excel-lab" className={tab(false)} data-testid="tab-excel-lab">
           <Sheet className="h-4 w-4" aria-hidden /> {p({ en: "Practice in Excel Lab", ur: "Excel Lab mein practice" })}
         </Link>
