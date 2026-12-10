@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, CircleDollarSign, MessageSquare, Send, Star, XCircle } from "lucide-react";
 import { ART, getJob } from "@content/freelance";
-import type { Note, RevisionChoice } from "@/lib/freelance/contract";
+import { CATEGORY_LABS, type Note, type RevisionChoice, type WorkRef } from "@/lib/freelance/contract";
+import { catItem, LAB_META } from "@/lib/portfolio/catalog";
+import { loadAllBest } from "@/services/portfolioService";
 import { chatWithClient, contractAction, listContracts, type Contract } from "@/services/contractService";
 import { newRequestId } from "@/services/freelanceService";
 import { useApp } from "../../AppProvider";
@@ -236,14 +238,29 @@ function DeliverStep({ c, busy, onDeliver }: { c: Contract; busy: boolean; onDel
   const { p } = useApp();
   const job = getJob(c.jobSlug)!;
   const t = c.state.terms!;
-  const final = c.state.deliveries.length > 0;
-  const [done, setDone] = useState<string[]>(final ? c.state.deliveries[0].done : []);
+  const again = c.state.deliveries.length > 0;
+  const [done, setDone] = useState<string[]>(again ? c.state.deliveries[c.state.deliveries.length - 1].done : []);
   const [note, setNote] = useState("");
-  const arts = useMemo(() => ART.filter((a) => a.category === job.category).slice(0, 4).concat(ART.filter((a) => a.category !== job.category).slice(0, 2)), [job.category]);
+  const arts = useMemo(() => ART.filter((a) => a.category === job.category).slice(0, 3), [job.category]);
   const [art, setArt] = useState<string | null>(null);
+  const [work, setWork] = useState<WorkRef | null>(null);
+  const [mine, setMine] = useState<WorkRef[] | null>(null);
+  useEffect(() => {
+    loadAllBest()
+      .then((best) => {
+        const fit = CATEGORY_LABS[job.category] ?? [];
+        const list = Object.values(best)
+          .filter((b) => ["excel", "canva", "marketing", "cross"].includes(b.lab) && catItem(b.id))
+          .map((b) => ({ lab: b.lab as WorkRef["lab"], id: b.id, percent: b.best }))
+          .sort((a, b) => Number(fit.includes(b.lab)) - Number(fit.includes(a.lab)) || b.percent - a.percent)
+          .slice(0, 8);
+        setMine(list);
+      })
+      .catch(() => setMine([]));
+  }, [job.category]);
   return (
     <div data-testid="deliver-step">
-      <CardHeader title={final ? p({ en: "Send the final delivery", ur: "Final delivery bhejein" }) : p({ en: "Work on the project and deliver", ur: "Project par kaam aur delivery" })} sub={p({ en: "Tick what you've completed, attach a sample and write a short delivery message.", ur: "Jo mukammal kiya woh tick karein, namoona lagayein aur mukhtasar delivery paigham likhein." })} />
+      <CardHeader title={again ? p({ en: "Send the updated delivery", ur: "Updated delivery bhejein" }) : p({ en: "Work on the project and deliver", ur: "Project par kaam aur delivery" })} sub={p({ en: `Tick what you've completed, attach your work and write a short delivery message. Revisions included: ${t.revisions}.`, ur: `Jo mukammal kiya tick karein, apna kaam lagayein aur mukhtasar delivery paigham likhein. Shamil revisions: ${t.revisions}.` })} />
       <p className="text-sm font-semibold">{p({ en: "Agreed scope", ur: "Tay shuda kaam" })}</p>
       <div className="mt-2 space-y-1.5">
         {t.scope.map((d) => (
@@ -253,16 +270,32 @@ function DeliverStep({ c, busy, onDeliver }: { c: Contract; busy: boolean; onDel
           </label>
         ))}
       </div>
-      <p className="mt-4 text-sm font-semibold">{p({ en: "Attach a sample", ur: "Namoona lagayein" })}</p>
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <p className="mt-4 text-sm font-semibold">{p({ en: "Attach your own lab work (best)", ur: "Apna lab kaam lagayein (behtareen)" })}</p>
+      {mine === null ? (
+        <p className="text-xs text-slate-500">…</p>
+      ) : mine.length === 0 ? (
+        <p className="mt-1 text-xs text-slate-500">{p({ en: "No lab work yet. Finish a Design Studio, Excel Lab or Marketing Studio task to attach real work, or use a sample below.", ur: "Abhi koi lab kaam nahi. Asal kaam lagane ke liye Design Studio, Excel Lab ya Marketing Studio ka kaam karein, ya neeche sample use karein." })}</p>
+      ) : (
+        <div className="mt-2 space-y-1.5" data-testid="attach-work">
+          {mine.map((w) => (
+            <label key={w.id} className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1.5 text-sm">
+              <input type="radio" name="work" checked={work?.id === w.id} onChange={() => { setWork(w); setArt(null); }} />
+              <span className="min-w-0 flex-1 truncate">{p(catItem(w.id)!.title)}</span>
+              <span className="text-xs text-slate-500">{p(LAB_META[w.lab].label)} · {w.percent}%</span>
+            </label>
+          ))}
+        </div>
+      )}
+      <p className="mt-3 text-xs font-semibold text-slate-500">{p({ en: "Or a sample image", ur: "Ya sample tasveer" })}</p>
+      <div className="mt-1 grid grid-cols-3 gap-2">
         {arts.map((a) => (
-          <button key={a.id} type="button" onClick={() => setArt(a.id)} className={cx("overflow-hidden rounded-lg ring-2", art === a.id ? "ring-slate-900" : "ring-transparent")} aria-pressed={art === a.id} aria-label={a.title}>
+          <button key={a.id} type="button" onClick={() => { setArt(a.id); setWork(null); }} className={cx("overflow-hidden rounded-lg ring-2", art === a.id ? "ring-slate-900" : "ring-transparent")} aria-pressed={art === a.id} aria-label={a.title}>
             <SampleArt id={a.id} />
           </button>
         ))}
       </div>
       <textarea className={cx(inputCls(), "mt-4 min-h-[110px]")} value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} placeholder={p({ en: "Hi! Attached is... How to use it... Let me know if you'd like any changes.", ur: "Salam! Attached hai... Isay kaise use karein... Koi tabdeeli chahiye to batayein." })} data-testid="delivery-note" />
-      <Button className="mt-3 w-full" busy={busy} onClick={() => onDeliver({ note, done, artId: art })} data-testid="send-delivery">
+      <Button className="mt-3 w-full" busy={busy} onClick={() => onDeliver({ note, done, artId: art, work })} data-testid="send-delivery">
         {p({ en: "Deliver work", ur: "Kaam deliver karein" })}
       </Button>
     </div>
@@ -282,7 +315,7 @@ function RevisionStep({ c, busy, onRespond }: { c: Contract; busy: boolean; onRe
   ];
   return (
     <div data-testid="revision-step">
-      <CardHeader title={p({ en: "The client asked for changes", ur: "Client ne tabdeeli maangi" })} sub={p({ en: "Decide if this is inside the agreed scope, then reply.", ur: "Faisla karein yeh tay shuda kaam ke andar hai ya nahi, phir jawab dein." })} />
+      <CardHeader title={p({ en: `The client asked for changes (round ${(c.state.pastRevisions?.length ?? 0) + 1} of ${c.state.terms?.revisions ?? 2})`, ur: `Client ne tabdeeli maangi (round ${(c.state.pastRevisions?.length ?? 0) + 1} / ${c.state.terms?.revisions ?? 2})` })} sub={p({ en: "Decide if this is inside the agreed scope, then reply.", ur: "Faisla karein yeh tay shuda kaam ke andar hai ya nahi, phir jawab dein." })} />
       <blockquote className="rounded-xl bg-slate-50 p-3 text-sm italic">"{rv.request}"</blockquote>
       <fieldset className="mt-3 space-y-1.5">
         <legend className="sr-only">{p({ en: "Your decision", ur: "Aap ka faisla" })}</legend>

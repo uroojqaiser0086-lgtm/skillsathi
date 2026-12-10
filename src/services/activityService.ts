@@ -10,6 +10,7 @@ import type { Bi } from "@content/types";
 import type { Answers } from "@/lib/activity/types";
 import type { AMentorRequest as MentorRequest, AMentorResponse as MentorResponse, ASubmitRequest as SubmitRequest, ASubmitResponse as SubmitResponse } from "@/lib/activity/api";
 import { getActivity as getExercise } from "@content/activities";
+import { missesFrom } from "@/lib/labs/misses";
 import { withDemoUser, type DemoPractice } from "./demo/store";
 
 export type ActProgress = Record<string, { best: number; passed: boolean; attempts: number; lastAt: string; codes: string[] }>;
@@ -69,7 +70,7 @@ export async function submitAttempt(req: SubmitRequest): Promise<SubmitResponse>
         xpAwarded = ex.xp;
         d.xp.push({ ref: req.activityId, xp: ex.xp, createdAt: new Date().toISOString() });
       }
-      d.attempts.push({ exerciseId: req.activityId, variant: req.variant, percent: g.percent, passed: g.passed, xpAwarded, createdAt: new Date().toISOString(), codes: [] });
+      d.attempts.push({ exerciseId: req.activityId, variant: req.variant, percent: g.percent, passed: g.passed, xpAwarded, createdAt: new Date().toISOString(), codes: [], misses: g.passed ? [] : missesFrom(g) });
       if (d.attempts.length > 300) d.attempts.splice(0, d.attempts.length - 300);
       return { ok: true as const, grade: g, xpAwarded, bestPercent: Math.max(g.percent, ...prev.map((a) => a.percent)), attempts: prev.length + 1, previousPercent };
     });

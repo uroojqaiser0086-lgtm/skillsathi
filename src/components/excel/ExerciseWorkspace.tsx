@@ -47,7 +47,7 @@ function Workspace({ ex }: { ex: Exercise }) {
   const [results, setResults] = useState<Record<string, TaskResult>>({});
   const [hints, setHints] = useState<Record<string, number>>({});
   const [taskId, setTaskId] = useState(inst.tasks[0]?.id ?? "");
-  const [server, setServer] = useState<null | { grade: Grade; xp: number; prev: number | null; best: number }>(null);
+  const [server, setServer] = useState<null | { grade: Grade; xp: number; prev: number | null; best: number; cert?: string | null }>(null);
   const [busy, setBusy] = useState(false);
   const [toastMsg, setToast] = useState<string | null>(null);
   const [briefOpen, setBriefOpen] = useState(true);
@@ -121,7 +121,7 @@ function Workspace({ ex }: { ex: Exercise }) {
     const next: Record<string, TaskResult> = {};
     res.grade.tasks.forEach((t) => (next[t.id] = { ok: t.ok, score: t.score, code: t.code as TaskResult["code"], msg: t.msg, got: t.got, want: t.want }));
     setResults(next);
-    setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent });
+    setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();
@@ -254,6 +254,7 @@ function Workspace({ ex }: { ex: Exercise }) {
                   {server.xp > 0 && <span className="ml-auto font-bold text-amber-700">+{server.xp} XP</span>}
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous attempt ${server.prev}% → now ${server.grade.percent}% (${server.grade.percent - server.prev >= 0 ? "+" : ""}${server.grade.percent - server.prev}). Best ${server.best}%.`, ur: `Pichhli koshish ${server.prev}% → ab ${server.grade.percent}% (${server.grade.percent - server.prev >= 0 ? "+" : ""}${server.grade.percent - server.prev}). Best ${server.best}%.` })}</p>}
+                {server.cert && <a href={`/certificate/lab/${server.cert}`} className="mt-1 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 font-semibold text-amber-900" data-testid="capstone-cert">{p({ en: "Capstone certificate earned: view and share it", ur: "Capstone certificate mil gaya: dekhein aur share karein" })}</a>}
                 {criteria.length > 1 && (
                   <div className="space-y-1">
                     {criteria.map((c) => (

@@ -30,7 +30,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
   const inst = useMemo<ActInstance>(() => instanceFor(act, userKey, variant), [act, userKey, variant]);
   const [answers, setAnswers] = useState<Answers>(() => loadDraft(userKey, act.id, variant)?.answers ?? {});
   const [checked, setChecked] = useState<Record<string, ItemOutcome>>({});
-  const [server, setServer] = useState<null | { grade: ActGrade; xp: number; prev: number | null; best: number }>(null);
+  const [server, setServer] = useState<null | { grade: ActGrade; xp: number; prev: number | null; best: number; cert?: string | null }>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [mentor, setMentor] = useState<string | null>(null);
@@ -58,7 +58,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
     setBusy(false);
     if (!res.ok) return setToast(p(res.message));
     setChecked(Object.fromEntries(res.grade.items.map((i) => [i.id, i])));
-    setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent });
+    setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();
@@ -119,6 +119,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
                   {server.xp > 0 && <span className="ml-auto font-bold text-amber-700">+{server.xp} XP</span>}
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous ${server.prev}% → now ${server.grade.percent}%. Best ${server.best}%.`, ur: `Pichhla ${server.prev}% → ab ${server.grade.percent}%. Best ${server.best}%.` })}</p>}
+                {server.cert && <a href={`/certificate/lab/${server.cert}`} className="mt-1 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 font-semibold text-amber-900" data-testid="capstone-cert">{p({ en: "Capstone certificate earned: view and share it", ur: "Capstone certificate mil gaya: dekhein aur share karein" })}</a>}
                 {crit.length > 1 && crit.map((c) => (
                   <div key={c.k} className="flex items-center gap-2">
                     <span className="w-28 shrink-0 text-[12px] text-slate-600">{p(c.label)}</span>

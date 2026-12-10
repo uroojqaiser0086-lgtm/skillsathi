@@ -184,6 +184,17 @@ Where tests ran: **U** = unit tests (`npm test`), **I** = integration tests on t
 | CX8 | Admin: genuine lab metrics (attempts, learners, pass rate, capstones, hardest exercises, contracts, safety, public portfolios) | Built, not yet seen with staging data | `src/components/admin/LabMetrics.tsx` |
 | CX9 | Paid services investigation with verified prices and sources | Done | `docs/paid-services.md` |
 
+## Gap fixes (12 Dec 2026, staging only)
+
+| ID | Requirement | Status | Where |
+|---|---|---|---|
+| GF1 | Lab work in History (all attempts, improvement) and Mistake Gym (not-yet-passed tasks, repeated mistakes, retry) | Built (L) | `src/components/labs/LabSections.tsx`, `src/services/labHistory.ts` |
+| GF2 | Daily challenges for Excel, Marketing and Freelancing (XP once per day, today/yesterday only) | Built (L) | `xl-daily-N`, `mk-daily-N`, `fl-daily-N`; `/excel-lab/daily`, `/daily/[lab]` |
+| GF3 | Freelance delivery can attach the learner's own lab work (verified on the server); revision rounds up to the contract's limit | Built (L) | `contract.ts`, `ContractWorkspace.tsx`; e2e `FL-contract` |
+| GF4 | Freelancing drills F5-F7 (proposal fix, unhappy client, milestones and off-platform payment) | Built (U) | `content/freelance/activities.ts` |
+| GF5 | Capstone certificates (verifiable public page, in portfolio) | Built; migration `20261212000001` applied to staging | `/certificate/lab/[id]`, `issueLabCertificate` |
+| GF6 | One marketing path: Ads simulator inside Marketing Studio, Studio progress on the course Lab tab, Sathi sees recent ad runs | Built (L) | `AdsSimulatorSection.tsx`, `StudioProgress.tsx`, activity mentor route |
+
 ## Rollback (finalisation)
 
 - Code: tag `prod-before-phase-1a` (= `a4bdee9`) on GitHub; Vercel production deployment `dpl_5VVZ6hwinzkFfCBec43VXEtPknNQ` is the instant-rollback target.

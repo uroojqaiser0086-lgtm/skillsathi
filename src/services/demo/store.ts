@@ -23,7 +23,7 @@ export type DemoUserData = {
 };
 
 export type DemoPractice = {
-  attempts: { exerciseId: string; variant: number; percent: number; passed: boolean; xpAwarded: number; createdAt: string; codes: string[] }[];
+  attempts: { exerciseId: string; variant: number; percent: number; passed: boolean; xpAwarded: number; createdAt: string; codes: string[]; misses?: { en: string; ur: string }[] }[];
   xp: { ref: string; xp: number; createdAt: string }[];
 };
 

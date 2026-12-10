@@ -6,7 +6,7 @@
 import { getArt, getJob, isScam } from "@content/freelance";
 import { isUuid } from "@/lib/server/aiGuard";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
-import { CONTRACT_XP, complete, deliver, negotiate, respondRevision, scoreDelivery, startState, submitInterview, type ContractState, type NegAction, type Note, type RevisionChoice } from "@/lib/freelance/contract";
+import { CONTRACT_XP, complete, deliver, negotiate, respondRevision, scoreDelivery, startState, submitInterview, type ContractState, type NegAction, type Note, type RevisionChoice, type WorkRef } from "@/lib/freelance/contract";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -95,7 +95,17 @@ export async function POST(req: Request) {
     if (st.stage !== "active" && !(st.stage === "revision" && st.revision?.response)) return wrongStage();
     const art = str(body.artId, 40);
     const done = Array.isArray(body.done) ? body.done.filter((x): x is string => typeof x === "string").map((x) => x.slice(0, 200)).slice(0, 20) : [];
-    const d = scoreDelivery(st, job, str(body.note, 2000), done, art && getArt(art) ? art : null);
+    // Real work from the learner's own labs: verified against their saved attempts (Supabase).
+    let work: WorkRef | null = null;
+    const w = body.work as { lab?: unknown; id?: unknown; percent?: unknown } | undefined;
+    if (w && typeof w.id === "string" && /^[a-z0-9-]{1,60}$/.test(w.id) && ["excel", "canva", "marketing", "cross"].includes(String(w.lab))) {
+      if (ctx.demo) work = { lab: w.lab as WorkRef["lab"], id: w.id, percent: Math.max(0, Math.min(100, Number(w.percent) || 0)) };
+      else {
+        const { data: best } = await ctx.admin.from("practice_attempts").select("percent").eq("user_id", ctx.userId).eq("lab", String(w.lab)).eq("exercise_id", w.id).order("percent", { ascending: false }).limit(1).maybeSingle();
+        if (best) work = { lab: w.lab as WorkRef["lab"], id: w.id, percent: best.percent };
+      }
+    }
+    const d = scoreDelivery(st, job, str(body.note, 2000), done, art && getArt(art) ? art : null, work);
     notes = d.notes;
     st = deliver(st, job, d, row.id);
     if (st.stage === "completed") st = complete(st);

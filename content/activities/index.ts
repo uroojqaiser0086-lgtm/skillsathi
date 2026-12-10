@@ -28,8 +28,13 @@ export function weeklyActivity(week: number): Activity {
   };
 }
 
-/** Only this week's and last week's challenge can be submitted. */
+/** Only this week's and last week's challenge, and today's or yesterday's daily drill, can be submitted. */
 export function weeklyOpen(id: string, now = Date.now()): boolean {
+  const d = /^(?:mk|fl)-daily-(\d{1,5})$/.exec(id);
+  if (d) {
+    const today = pkDayIndex(now);
+    return Number(d[1]) === today || Number(d[1]) === today - 1;
+  }
   const m = /^wk-(\d{1,4})$/.exec(id);
   if (!m) return true;
   const w = Number(m[1]);
@@ -37,8 +42,20 @@ export function weeklyOpen(id: string, now = Date.now()): boolean {
   return w === cur || w === cur - 1;
 }
 
+// Daily drills (Marketing and Freelancing): one lesson per day from the lab's lesson pool.
+export const DAILY_XP = 20;
+export function dailyActivity(lab: "mk" | "fl", day: number): Activity | undefined {
+  const pool = ACTIVITIES.filter((a) => a.lab === (lab === "mk" ? "marketing" : "freelance") && a.kind === "lesson");
+  if (!pool.length) return undefined;
+  const base = pool[((day % pool.length) + pool.length) % pool.length];
+  return { ...base, id: `${lab}-daily-${day}`, code: "Daily", prereq: [], xp: DAILY_XP, title: { en: `Daily drill: ${base.title.en}`, ur: `Aaj ki mashq: ${base.title.ur}` } };
+}
+export { pkDayIndex };
+
 export function getActivity(id: string): Activity | undefined {
   const m = /^wk-(\d{1,4})$/.exec(id);
   if (m) return weeklyActivity(Number(m[1]));
+  const d = /^(mk|fl)-daily-(\d{1,5})$/.exec(id);
+  if (d) return dailyActivity(d[1] as "mk" | "fl", Number(d[2]));
   return ACTIVITIES.find((a) => a.id === id);
 }

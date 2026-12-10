@@ -2,7 +2,7 @@
 // Excel Analytics Lab home: three levels (Learn, Practise, Apply), challenge mode, the capstone
 // and a free sandbox. Each card shows difficulty, prerequisites, time, objectives and progress.
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock, FileSpreadsheet, Flag, Lock, Trophy, Upload } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, FileSpreadsheet, Flag, Lock, Trophy, Upload, CalendarDays } from "lucide-react";
 import { EXCEL_EXERCISES, LEVELS, RUBRIC, getExercise } from "@content/excel-lab";
 import type { Exercise } from "@/lib/excel/exercise";
 import { useApp } from "../AppProvider";
@@ -66,6 +66,7 @@ export function ExcelLabHub() {
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={`/excel-lab/${lessons.find((e) => !progress[e.id]?.passed)?.id ?? cap.id}`} className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">{p({ en: "Continue", ur: "Jari rakhein" })} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link href="/excel-lab/daily" className="inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100" data-testid="xl-daily"><CalendarDays className="h-4 w-4" aria-hidden /> {p({ en: "Today's Excel task (+20 XP)", ur: "Aaj ka Excel kaam (+20 XP)" })}</Link>
           <Link href="/excel-lab/sandbox" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Upload className="h-4 w-4" aria-hidden /> {p({ en: "Free sandbox (upload your own file)", ur: "Free sandbox (apni file upload karein)" })}</Link>
         </div>
         {error && <p className="mt-3 text-sm text-rose-700">{p({ en: "We couldn't load your progress. You can still practise.", ur: "Aap ki progress load nahi hui. Practice phir bhi kar sakte hain." })}</p>}

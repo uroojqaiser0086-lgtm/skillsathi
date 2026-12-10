@@ -31,7 +31,7 @@ on:
         description: Preview URL (https://...vercel.app), never production
         required: true
       suite:
-        description: "all = every check; labs = only the practical-labs walkthrough (ui9, with real Sathi)"
+        description: "all = every check; labs = only the practical labs (ui9 + Freelancing ui6 incl. contract, with real AI)"
         required: false
         default: all
 
@@ -100,6 +100,7 @@ jobs:
           if [ "${{ inputs.suite }}" = "labs" ]; then
             cd regression
             run env EXPECT_MENTOR=1 node ui9-labs.mjs
+            run env EXPECT_MENTOR=1 node ui6-freelance.mjs
             exit $fail
           fi
           run node preview-phase1a.mjs setup

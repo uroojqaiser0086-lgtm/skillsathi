@@ -5,6 +5,7 @@ import { gradeDesign } from "@/lib/design/exercise";
 import { sanitizeProject } from "@/lib/design/model";
 import { resolve } from "@/lib/design/server";
 import type { DSubmitResponse } from "@/lib/design/api";
+import { issueLabCertificate } from "@/lib/server/labCertificate";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 
 export const runtime = "nodejs";
@@ -34,5 +35,6 @@ export async function POST(req: Request) {
     return json<DSubmitResponse>({ ok: false, code: "save_failed", message: MSG.save }, 500);
   }
   const row = (Array.isArray(data) ? data[0] : data) as { xp_awarded: number; best_percent: number; attempts: number } | null;
-  return json<DSubmitResponse>({ ok: true, grade: g, xpAwarded: row?.xp_awarded ?? 0, bestPercent: row?.best_percent ?? g.percent, attempts: row?.attempts ?? 1, previousPercent: prev?.percent ?? null });
+  const certificateId = g.passed && r.ex.kind === "capstone" ? await issueLabCertificate(ctx.admin, ctx.userId, "canva", r.ex.id, g.percent) : null;
+  return json<DSubmitResponse>({ ok: true, certificateId, grade: g, xpAwarded: row?.xp_awarded ?? 0, bestPercent: row?.best_percent ?? g.percent, attempts: row?.attempts ?? 1, previousPercent: prev?.percent ?? null });
 }

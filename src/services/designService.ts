@@ -11,6 +11,7 @@ import type { Project } from "@/lib/design/model";
 import type { DMentorRequest as MentorRequest, DMentorResponse as MentorResponse, DSubmitRequest as SubmitRequest, DSubmitResponse as SubmitResponse } from "@/lib/design/api";
 import { getDesignExercise as getExercise } from "@content/design-lab";
 import { sanitizeProject } from "@/lib/design/model";
+import { missesFrom } from "@/lib/labs/misses";
 import { withDemoUser, type DemoPractice } from "./demo/store";
 
 export type DsProgress = Record<string, { best: number; passed: boolean; attempts: number; lastAt: string; codes: string[] }>;
@@ -70,7 +71,7 @@ export async function submitAttempt(req: SubmitRequest): Promise<SubmitResponse>
         xpAwarded = ex.xp;
         d.xp.push({ ref: req.exerciseId, xp: ex.xp, createdAt: new Date().toISOString() });
       }
-      d.attempts.push({ exerciseId: req.exerciseId, variant: req.variant, percent: g.percent, passed: g.passed, xpAwarded, createdAt: new Date().toISOString(), codes: g.tasks.map((t) => t.code ?? "").filter(Boolean) });
+      d.attempts.push({ exerciseId: req.exerciseId, variant: req.variant, percent: g.percent, passed: g.passed, xpAwarded, createdAt: new Date().toISOString(), codes: g.tasks.map((t) => t.code ?? "").filter(Boolean), misses: g.passed ? [] : missesFrom(g) });
       if (d.attempts.length > 300) d.attempts.splice(0, d.attempts.length - 300);
       return { ok: true as const, grade: g, xpAwarded, bestPercent: Math.max(g.percent, ...prev.map((a) => a.percent)), attempts: prev.length + 1, previousPercent };
     });

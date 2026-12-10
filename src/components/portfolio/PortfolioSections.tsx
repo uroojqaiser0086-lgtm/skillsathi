@@ -10,7 +10,7 @@ export type PortfolioData = {
   best: Record<string, Best>;
   hidden: string[];
   contracts: { title: string; rating: number | null; earnings: number }[];
-  certificates: { id: string; course: Bi; score: number | null; issuedAt: string }[];
+  certificates: { id: string; course: Bi; score: number | null; issuedAt: string; href?: string }[];
   freelanceReady: boolean;
   weeklies: number;
 };
@@ -113,7 +113,7 @@ export function PortfolioSections({ d, p, publicView, onToggleHide }: { d: Portf
             {d.certificates.length === 0 ? <p className="mt-2 text-sm text-muted">-</p> : (
               <ul className="mt-2 space-y-1.5 text-sm">
                 {d.certificates.map((c) => (
-                  <li key={c.id}><Link href={`/certificate/${c.id}`} className="font-semibold hover:underline">{p(c.course)}</Link>{c.score != null ? ` · ${c.score}%` : ""}</li>
+                  <li key={c.id}><Link href={c.href ?? `/certificate/${c.id}`} className="font-semibold hover:underline">{p(c.course)}</Link>{c.score != null ? ` · ${c.score}%` : ""}</li>
                 ))}
               </ul>
             )}

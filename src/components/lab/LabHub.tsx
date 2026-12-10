@@ -7,6 +7,7 @@ import { CHALLENGES, challengeUnlocked, getBusiness, getChallenge, labPlatformsF
 import type { PublicCourse } from "@/lib/types";
 import { useApp } from "../AppProvider";
 import { CourseTabs } from "./CourseTabs";
+import { StudioProgress } from "./StudioProgress";
 import { useLabRuns } from "./useLabRuns";
 import { fmtNum, fmtPkr } from "./format";
 
@@ -28,15 +29,7 @@ export function LabHub({ course }: { course: PublicCourse }) {
     <div className="mx-auto max-w-4xl">
       <CourseTabs courseSlug={course.slug} active="lab" />
 
-      <Link href="/marketing-studio" className="card focus-ring mb-4 flex items-center gap-4 p-5 hover:border-iris-100" data-testid="lab-marketing-studio">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
-          <FlaskConical className="h-6 w-6" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-extrabold">{p({ en: "New: Marketing Studio", ur: "Naya: Marketing Studio" })}</span>
-          <span className="block text-sm text-muted">{p({ en: "Personas, SMART goals, content calendars, captions, community management, crisis handling, A/B tests, funnels and a campaign report.", ur: "Personas, SMART goals, content calendar, captions, community management, crisis, A/B tests, funnels aur campaign report." })}</span>
-        </span>
-      </Link>
+      <StudioProgress />
 
       <div className="card jaali-light p-6">
         <div className="flex items-start gap-4">

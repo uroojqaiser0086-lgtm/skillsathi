@@ -10,7 +10,18 @@ export type ChatMsg = { from: "client" | "you" | "system"; text: string; at: str
 export type Note = { ok: boolean; msg: Bi };
 export type InterviewQ = { id: string; q: string; terms: string[] };
 export type Terms = { price: number; days: number; revisions: number; milestones: { title: string; amount: number }[]; scope: string[] };
-export type Delivery = { at: string; note: string; artId: string | null; done: string[]; score: number; notes: Note[] };
+export type WorkRef = { lab: "excel" | "canva" | "marketing" | "cross"; id: string; percent: number };
+export type Delivery = { at: string; note: string; artId: string | null; work?: WorkRef | null; done: string[]; score: number; notes: Note[] };
+/** Which of the learner's own labs fits a job category (for attaching real work to a delivery). */
+export const CATEGORY_LABS: Record<string, WorkRef["lab"][]> = {
+  "graphics-design": ["canva"],
+  "digital-marketing": ["marketing", "canva"],
+  data: ["excel"],
+  "virtual-assistance": ["excel"],
+  "writing-translation": ["marketing"],
+  "video-animation": ["canva"],
+  "programming-tech": ["excel"],
+};
 export type Revision = { kind: "in_scope" | "out_of_scope"; request: string; extra?: { title: string; price: number }; response?: { choice: RevisionChoice; text: string; score: number; notes: Note[]; addOn: number } };
 export type RevisionChoice = "do_it" | "paid_addon" | "free_extra" | "refuse";
 export type Review = { rating: number; text: string; parts: { communication: number; quality: number; timeliness: number; professionalism: number } };
@@ -25,6 +36,8 @@ export type ContractState = {
   terms?: Terms;
   deliveries: Delivery[];
   revision?: Revision;
+  /** earlier revision rounds (the current one is in revision) */
+  pastRevisions?: Revision[];
   review?: Review;
   earnings?: Earnings;
   events: { at: string; text: string }[];
@@ -173,7 +186,7 @@ export function negotiate(st: ContractState, job: FlJob, a: NegAction): { st: Co
   return { st: { ...st, negotiation: { ...n, rounds }, chat: [...st.chat, { from: "you", text: `I'd suggest $${amount}. ${reason}`.slice(0, 1200), at: now() }, { from: "client", text, at: now() }] }, notes };
 }
 
-export function scoreDelivery(st: ContractState, job: FlJob, note: string, done: string[], artId: string | null): Delivery {
+export function scoreDelivery(st: ContractState, job: FlJob, note: string, done: string[], artId: string | null, work: WorkRef | null = null): Delivery {
   const t = st.terms!;
   const notes: Note[] = [];
   let s = 0;
@@ -181,8 +194,14 @@ export function scoreDelivery(st: ContractState, job: FlJob, note: string, done:
   s += 0.45 * (covered.length / Math.max(1, t.scope.length));
   if (covered.length === t.scope.length) notes.push({ ok: true, msg: { en: "Everything agreed is delivered.", ur: "Jo tay hua sab deliver hua." } });
   else notes.push({ ok: false, msg: { en: `Missing from the agreed scope: ${t.scope.filter((d) => !done.includes(d)).join(", ")}.`, ur: `Tay shuda kaam mein se missing: ${t.scope.filter((d) => !done.includes(d)).join(", ")}.` } });
-  if (artId) s += 0.1;
-  else notes.push({ ok: false, msg: { en: "Attach a sample of the work.", ur: "Kaam ka namoona lagayein." } });
+  const fits = work && (CATEGORY_LABS[job.category] ?? []).includes(work.lab) && work.percent >= 70;
+  if (fits) {
+    s += 0.1;
+    notes.push({ ok: true, msg: { en: "You attached your own lab work that fits this job: clients trust real samples.", ur: "Aap ne is job ke mutabiq apna lab kaam lagaya: client asal namoonon par bharosa karte hain." } });
+  } else if (work || artId) {
+    s += 0.05;
+    notes.push({ ok: false, msg: work ? { en: "The attached work doesn't fit this job well (or scored under 70%). Attach a passed piece from the matching lab.", ur: "Laga hua kaam is job se kam milta hai (ya 70% se kam). Mutaliq lab ka paas shuda kaam lagayein." } : { en: "Better: attach your own work from the Design Studio, Excel Lab or Marketing Studio instead of a sample image.", ur: "Behtar: sample ki jagah Design Studio, Excel Lab ya Marketing Studio ka apna kaam lagayein." } });
+  } else notes.push({ ok: false, msg: { en: "Attach a sample of the work.", ur: "Kaam ka namoona lagayein." } });
   if (hasAny(note, ["attached", "included", "here is", "please find", "delivered"])) s += 0.15;
   else notes.push({ ok: false, msg: { en: "Say clearly what you're delivering.", ur: "Saaf batayein kya deliver kar rahe hain." } });
   if (hasAny(note, ["feedback", "let me know", "changes", "revision", "questions"])) s += 0.15;
@@ -190,22 +209,29 @@ export function scoreDelivery(st: ContractState, job: FlJob, note: string, done:
   if (hasAny(note, ["how to", "use", "upload", "schedule", "file", "format", "open", "next step"])) s += 0.15;
   else notes.push({ ok: false, msg: { en: "Explain how to use the files or what happens next.", ur: "Batayein files kaise use karein ya aage kya." } });
   void job;
-  return { at: now(), note: note.slice(0, 2000), artId, done: done.filter((d) => t.scope.includes(d)), score: Math.round(Math.min(1, s) * 100), notes };
+  return { at: now(), note: note.slice(0, 2000), artId, work, done: done.filter((d) => t.scope.includes(d)), score: Math.round(Math.min(1, s) * 100), notes };
 }
 
 export function deliver(st: ContractState, job: FlJob, d: Delivery, seed: string): ContractState {
-  const first = st.deliveries.length === 0;
+  const round = st.deliveries.length; // 0 = first delivery
+  const allowed = st.terms!.revisions; // revision rounds included in the contract
   const missing = st.terms!.scope.filter((x) => !d.done.includes(x));
   let revision: Revision | undefined;
-  let stage: Stage = "revision";
-  if (first) {
+  if (round === 0) {
     if (missing.length) revision = { kind: "in_scope", request: `Thanks! A few things are missing that we agreed on: ${missing.join(", ")}. Could you add them?` };
     else if (r(`rev:${seed}`)() < 0.55) {
       const extra = { title: `${Math.max(3, Math.round(st.terms!.scope.length * 2))} extra pieces for another campaign`, price: Math.max(10, Math.round(st.terms!.price * 0.4)) };
       revision = { kind: "out_of_scope", request: `Looks good! While you're at it, could you also do ${extra.title}? Should be quick.`, extra };
     } else revision = { kind: "in_scope", request: "Nice work. Small change: can you make the main headline/colour a bit stronger so it stands out more?" };
-  } else stage = "completed";
-  return { ...st, stage, deliveries: [...st.deliveries, d], revision: revision ?? st.revision, chat: [...st.chat, { from: "you", text: d.note.slice(0, 1200), at: now() }, ...(revision ? [{ from: "client" as const, text: revision.request, at: now() }] : [])], events: [...st.events, { at: now(), text: first ? `Delivered (quality ${d.score}%). Client asked for a revision.` : `Final delivery (quality ${d.score}%).` }] };
+  } else if (round < allowed && (missing.length || d.score < 80)) {
+    // A second round only when something agreed is still missing or the delivery note was weak.
+    const gap = missing.length ? `still missing: ${missing.join(", ")}` : (d.notes.find((n) => !n.ok)?.msg.en ?? "the files need a clearer explanation").replace(/\.$/, "").toLowerCase();
+    revision = { kind: "in_scope", request: `Thanks for the update. One more round please: ${gap}.` };
+  }
+  const past = st.revision ? [...(st.pastRevisions ?? []), st.revision] : st.pastRevisions;
+  const stage: Stage = revision ? "revision" : "completed";
+  const label = round === 0 ? `Delivered (quality ${d.score}%). Client asked for a revision.` : revision ? `Delivered again (quality ${d.score}%). Client asked for revision ${round + 1} of ${allowed}.` : `Final delivery (quality ${d.score}%).`;
+  return { ...st, stage, deliveries: [...st.deliveries, d], revision: revision ?? st.revision, pastRevisions: revision ? past : st.pastRevisions, chat: [...st.chat, { from: "you", text: d.note.slice(0, 1200), at: now() }, ...(revision ? [{ from: "client" as const, text: revision.request, at: now() }] : [])], events: [...st.events, { at: now(), text: label }] };
 }
 
 export function respondRevision(st: ContractState, choice: RevisionChoice, text: string): { st: ContractState; notes: Note[] } {
@@ -234,8 +260,9 @@ export function complete(st: ContractState): ContractState {
   const iv = (st.interview?.score ?? 60) / 100;
   const negPro = st.negotiation?.rounds.length ? Math.max(...st.negotiation.rounds.map((x) => x.score)) : 0.8;
   const q = Math.max(...st.deliveries.map((d) => d.score)) / 100;
-  const rev = (st.revision?.response?.score ?? 70) / 100;
-  const late = st.revision?.response?.choice === "free_extra" ? 0.8 : 1;
+  const rounds = [...(st.pastRevisions ?? []), ...(st.revision ? [st.revision] : [])].filter((x) => x.response);
+  const rev = rounds.length ? rounds.reduce((a, x) => a + x.response!.score, 0) / rounds.length / 100 : 0.7;
+  const late = rounds.some((x) => x.response!.choice === "free_extra") ? 0.8 : rounds.length > 1 ? 0.9 : 1;
   const parts = { communication: Math.round(Math.min(1, (iv + rev) / 2) * 100), quality: Math.round(q * 100), timeliness: Math.round(late * 100), professionalism: Math.round(Math.min(1, (negPro + rev) / 2) * 100) };
   const avg = (parts.communication + parts.quality * 1.5 + parts.timeliness + parts.professionalism) / 450;
   const rating = Math.max(1, Math.min(5, Math.round((1 + 4 * avg) * 2) / 2));
@@ -244,7 +271,7 @@ export function complete(st: ContractState): ContractState {
   const praise: Record<string, string> = { communication: "Communication was clear and quick.", quality: "The work itself was excellent.", timeliness: "Delivered right on time.", professionalism: "Very professional about scope and pricing." };
   const gripe: Record<string, string> = { communication: "Some messages needed more detail.", quality: "A few parts needed more polish.", timeliness: "Took a bit longer than planned.", professionalism: "Scope and pricing could have been handled more clearly." };
   const text = rating >= 4.5 ? `${praise[best]} Would hire again!` : rating >= 3.5 ? `${praise[best]} ${gripe[worst]}` : `${gripe[worst]} ${praise[best]}`;
-  const gross = t.price + (st.revision?.response?.addOn ?? 0);
+  const gross = t.price + rounds.reduce((a, x) => a + (x.response?.addOn ?? 0), 0);
   const fee = Math.round(gross * FEE_PCT) / 100;
   const net = Math.round((gross - fee) * 100) / 100;
   const received = Math.max(0, Math.round((net - WITHDRAW_FEE) * 100) / 100);

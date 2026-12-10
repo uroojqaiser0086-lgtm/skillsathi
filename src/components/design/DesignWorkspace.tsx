@@ -49,7 +49,7 @@ function Workspace({ ex }: { ex: DExercise }) {
   const [results, setResults] = useState<Record<string, DResult>>({});
   const [hints, setHints] = useState<Record<string, number>>({});
   const [taskId, setTaskId] = useState(inst.tasks[0]?.id ?? "");
-  const [server, setServer] = useState<null | { grade: DGrade; xp: number; prev: number | null; best: number }>(null);
+  const [server, setServer] = useState<null | { grade: DGrade; xp: number; prev: number | null; best: number; cert?: string | null }>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [briefOpen, setBriefOpen] = useState(true);
@@ -114,7 +114,7 @@ function Workspace({ ex }: { ex: DExercise }) {
     const n: Record<string, DResult> = {};
     res.grade.tasks.forEach((t) => (n[t.id] = { ok: t.ok, score: t.score, code: t.code as DResult["code"], msg: t.msg }));
     setResults(n);
-    setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent });
+    setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();
@@ -270,6 +270,7 @@ function Workspace({ ex }: { ex: DExercise }) {
                   {server.xp > 0 && <span className="ml-auto font-bold text-amber-700">+{server.xp} XP</span>}
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous ${server.prev}% → now ${server.grade.percent}%. Best ${server.best}%.`, ur: `Pichhla ${server.prev}% → ab ${server.grade.percent}%. Best ${server.best}%.` })}</p>}
+                {server.cert && <a href={`/certificate/lab/${server.cert}`} className="mt-1 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 font-semibold text-amber-900" data-testid="capstone-cert">{p({ en: "Capstone certificate earned: view and share it", ur: "Capstone certificate mil gaya: dekhein aur share karein" })}</a>}
                 {crit.length > 1 && crit.map((c) => (
                   <div key={c.key} className="flex items-center gap-2">
                     <span className="w-32 shrink-0 text-[12px] text-slate-600">{p(c.label)}</span>

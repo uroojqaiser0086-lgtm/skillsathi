@@ -7,6 +7,7 @@ import { getJob } from "@content/freelance";
 import { Logo } from "@/components/Logo";
 import { PortfolioSections, type PortfolioData } from "@/components/portfolio/PortfolioSections";
 import type { Best } from "@/lib/portfolio/report";
+import { LAB_META, type Lab } from "@/lib/portfolio/catalog";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Portfolio · SkillSathi", robots: { index: false } };
@@ -19,11 +20,12 @@ export default async function PublicPortfolio({ params }: { params: Promise<{ sl
   const { data: pf } = await admin.from("portfolios").select("user_id, headline, bio, hidden, is_public").eq("slug", slug).maybeSingle();
   if (!pf || !pf.is_public) notFound();
   const uid = pf.user_id as string;
-  const [prof, att, con, certs] = await Promise.all([
+  const [prof, att, con, certs, labCerts] = await Promise.all([
     admin.from("profiles").select("full_name").eq("id", uid).single(),
     admin.from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").eq("user_id", uid).limit(3000),
     admin.from("freelance_contracts").select("job_slug, stage, rating").eq("user_id", uid).eq("stage", "completed").limit(50),
     admin.from("certificates").select("id, score, issued_at, course:courses(name)").eq("user_id", uid),
+    admin.from("lab_certificates").select("id, lab, score, issued_at").eq("user_id", uid),
   ]);
   const best: Record<string, Best> = {};
   for (const r of att.data ?? []) {
@@ -36,7 +38,10 @@ export default async function PublicPortfolio({ params }: { params: Promise<{ sl
     best,
     hidden: pf.hidden ?? [],
     contracts: (con.data ?? []).map((c) => ({ title: getJob(c.job_slug)?.title ?? c.job_slug, rating: c.rating == null ? null : Number(c.rating), earnings: 0 })),
-    certificates: (certs.data ?? []).map((c) => ({ id: c.id as string, course: (c.course as unknown as { name: { en: string; ur: string } } | null)?.name ?? { en: "Course", ur: "Course" }, score: c.score as number | null, issuedAt: c.issued_at as string })),
+    certificates: [
+      ...(certs.data ?? []).map((c) => ({ id: c.id as string, course: (c.course as unknown as { name: { en: string; ur: string } } | null)?.name ?? { en: "Course", ur: "Course" }, score: c.score as number | null, issuedAt: c.issued_at as string })),
+      ...(labCerts.data ?? []).map((c) => ({ id: c.id as string, course: { en: `${LAB_META[c.lab as Lab]?.label.en ?? c.lab} capstone`, ur: "" }, score: c.score as number, issuedAt: c.issued_at as string, href: `/certificate/lab/${c.id}` })),
+    ],
     freelanceReady: false,
     weeklies: 0,
   };

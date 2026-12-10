@@ -6,6 +6,7 @@ import { Copy, Eye, EyeOff } from "lucide-react";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import { getJob } from "@content/freelance";
+import { LAB_META, type Lab } from "@/lib/portfolio/catalog";
 import { listContracts, listSafety } from "@/services/contractService";
 import { loadAllBest, loadPortfolio, savePortfolio, type PortfolioSettings } from "@/services/portfolioService";
 import { useApp } from "../AppProvider";
@@ -28,6 +29,11 @@ export function PortfolioView() {
         if (isSupabaseMode) {
           const { data } = await browserSupabase().from("certificates").select("id, score, issued_at, course:courses(name)").order("issued_at", { ascending: false });
           certificates = (data ?? []).map((c) => ({ id: c.id as string, course: ((c.course as unknown as { name: { en: string; ur: string } } | null)?.name ?? { en: "Course", ur: "Course" }), score: c.score as number | null, issuedAt: c.issued_at as string }));
+          const { data: labCerts } = await browserSupabase().from("lab_certificates").select("id, lab, score, issued_at");
+          for (const c of labCerts ?? []) {
+            const l = LAB_META[c.lab as Lab]?.label ?? { en: c.lab, ur: c.lab };
+            certificates.push({ id: c.id, course: { en: `${l.en} capstone`, ur: `${l.ur} capstone` }, score: c.score, issuedAt: c.issued_at, href: `/certificate/lab/${c.id}` });
+          }
         }
         const done = contracts.filter((c) => c.stage === "completed");
         const ratings = done.map((c) => c.state.review?.rating ?? 0);

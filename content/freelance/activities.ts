@@ -1,6 +1,6 @@
 // Freelancing Lab practice activities: pricing and fees, spotting unsafe listings, handling a
 // vague brief, and saying no to out-of-scope work. Seeded so every attempt has new numbers.
-import type { Activity } from "@/lib/activity/types";
+import type { Activity, Check } from "@/lib/activity/types";
 import { B, has, hasNumber, not, rule } from "@/lib/activity/grade";
 import { hash32, rng } from "@/lib/lab/random";
 
@@ -182,9 +182,124 @@ export const F4: Activity = {
   },
 };
 
-export const FREELANCE_ACTIVITIES: Activity[] = [F1, F2, F3, F4];
+export const F5: Activity = {
+  id: "fl-f5-proposal-fix",
+  lab: "freelance",
+  code: "F5",
+  level: "intermediate",
+  kind: "lesson",
+  title: B("Fix a weak proposal", "Kamzor proposal theek karein"),
+  summary: B("Spot what's wrong with a copy-paste proposal, then rewrite it for this client.", "Copy-paste proposal ki ghaltiyan pehchanein, phir is client ke liye dobara likhein."),
+  minutes: 15,
+  objectives: [B("Recognise generic proposals", "Aam proposals pehchanein"), B("Open with the client's need and proof", "Client ki zaroorat aur saboot se shuru karein")],
+  skills: ["Proposal writing", "Client communication"],
+  prereq: [],
+  xp: 50,
+  passMark: 70,
+  make(seed) {
+    const r = rand(seed, "f5");
+    const n = NICHES[Math.floor(r() * NICHES.length)];
+    const name = NAMES[Math.floor(r() * NAMES.length)];
+    const weak = `Dear Sir/Madam, I am ${name} from Pakistan. I am very hardworking and honest and have 5 years experience in all kinds of work. I will do your work 100% satisfaction guaranteed and unlimited revisions. Please give me a chance, I am waiting for your reply. Thank you.`;
+    const words = n.skill.split(" ").map((w) => w.toLowerCase()).filter((w) => w.length > 3);
+    return {
+      business: n.client,
+      brief: { en: `Job: ${n.task} for ${n.client}. Budget fixed. ${name} sent the proposal below and got no reply.`, ur: `Job: ${n.client} ke liye ${n.task}. ${name} ne neeche wala proposal bheja aur koi jawab nahi aaya.` },
+      blocks: [{ k: "messages", title: B("The proposal", "Proposal"), items: [{ from: name, text: weak, kind: "dm" }] }],
+      items: [
+        { k: "choice", id: "problems", multi: true, q: B("What's wrong with it? (select all)", "Is mein kya ghalat hai? (sab chunein)"), options: [{ id: "generic", label: B("It never mentions this client or job", "Is client ya job ka zikr hi nahi") }, { id: "proof", label: B("No example or result to prove skill", "Hunar ka koi saboot ya nateeja nahi") }, { id: "promise", label: B("Risky promises (unlimited revisions, 100% guaranteed)", "Khatarnak wade (unlimited revisions, 100% guarantee)") }, { id: "begging", label: B("Begs for a chance instead of offering value", "Faida dene ki bajaye mauqa maangta hai") }, { id: "short", label: B("It's too short", "Bohat mukhtasar hai") }], correct: ["generic", "proof", "promise", "begging"], explain: B("Length isn't the problem: it's generic, has no proof, over-promises and sounds desperate.", "Lambai masla nahi: yeh aam hai, saboot nahi, barhe wade aur majboori wala lehja."), points: 4 },
+        { k: "text", id: "rewrite", q: B("Rewrite it for this client (as on a freelancing platform).", "Is client ke liye dobara likhein (freelancing platform ki tarah)."), minWords: 50, maxWords: 140, rows: 7, points: 6, rules: [
+          rule("hook", 2, B("Opens with the client's need", "Client ki zaroorat se aaghaz"), B("Start with their task, not 'Dear Sir' or your name.", "Unke kaam se shuru karein, 'Dear Sir' ya apne naam se nahi."), (t) => !/^\s*(dear|respected|hi|hello)?[,!\s]*(sir|madam|i am|my name)/i.test(t)),
+          rule("job", 1, B("Mentions this job", "Is job ka zikr"), B(`Refer to ${n.task}.`, `${n.task} ka zikr karein.`), has(...words, ...n.task.toLowerCase().split(" ").filter((w) => w.length > 4))),
+          rule("proof", 2, B("Gives proof with a number", "Number ke saath saboot"), B("Add one similar project and its result.", "Ek milta julta project aur nateeja batayein."), (t) => hasNumber(t) && has("project", "client", "built", "made", "designed", "wrote", "ran", "result", "increase")(t)),
+          rule("noPromise", 1, B("No risky promises", "Khatarnak wade nahi"), B("Remove 'unlimited revisions' and '100% guaranteed'.", "'Unlimited revisions' aur '100% guarantee' hata dein."), not(has("unlimited", "100%", "guarantee"))),
+          rule("question", 1, B("Ends with a question or next step", "Sawal ya agle qadam par khatam"), B("Ask one smart question or suggest a quick call.", "Ek samajhdar sawal poochein ya chhoti call tajweez karein."), (t) => /\?/.test(t) || has("call", "share", "let me know")(t)),
+        ] },
+      ],
+    };
+  },
+};
+
+export const F6: Activity = {
+  id: "fl-f6-difficult",
+  lab: "freelance",
+  code: "F6",
+  level: "intermediate",
+  kind: "lesson",
+  title: B("Handle an unhappy client", "Na-khush client ko sambhalein"),
+  summary: B("A client is upset and threatening a bad review. Choose the professional move and write a calm reply.", "Client naraz hai aur buri review ki dhamki de raha hai. Professional qadam chunein aur pursukoon jawab likhein."),
+  minutes: 12,
+  objectives: [B("Stay calm and specific", "Pursukoon aur wazeh rahein"), B("Offer a fair fix within scope", "Scope ke andar munasib hal")],
+  skills: ["Client communication", "Conflict handling"],
+  prereq: [],
+  xp: 50,
+  passMark: 70,
+  make(seed) {
+    const r = rand(seed, "f6");
+    const n = NICHES[Math.floor(r() * NICHES.length)];
+    const late = r() < 0.5;
+    const msg = late ? `You said Thursday and it's Saturday. I'm very disappointed. If this isn't fixed today I'm leaving a 1-star review.` : `These are not what I wanted at all. The colours are wrong and it looks cheap. I want a refund or I'll leave a 1-star review.`;
+    return {
+      business: n.client,
+      brief: { en: `You're delivering ${n.task} for ${n.client}. ${late ? "You delivered two days late without warning them." : "You followed the brief, but the client's brand colours were never shared with you."} They write:`, ur: `Aap ${n.client} ke liye ${n.task} deliver kar rahe hain. ${late ? "Aap ne bina bataye do din der se deliver kiya." : "Aap ne brief follow kiya, lekin client ne brand colours kabhi nahi diye."} Woh likhte hain:` },
+      blocks: [{ k: "messages", items: [{ from: "Client", text: msg, kind: "client" }] }],
+      items: [
+        { k: "choice", id: "move", q: B("Best first move?", "Behtareen pehla qadam?"), options: [{ id: "argue", label: B("Explain why it's not your fault", "Samjhayein ke aap ki ghalti nahi") }, { id: "own", label: late ? B("Apologise for the delay, give a firm new time, deliver early", "Der ki maafi, pakka naya waqt, jaldi deliver") : B("Apologise for the mismatch, ask for brand colours and examples, offer a revision", "Farq ki maafi, brand colours aur examples maangein, revision offer karein") }, { id: "refund", label: B("Refund immediately so they don't review", "Foran refund taake review na dein") }, { id: "ignore", label: B("Wait a day for them to calm down", "Ek din intezar karein") }], correct: ["own"], explain: B("Own your part, fix it fast within the contract, and keep everything on the platform. Instant refunds and silence both look unprofessional.", "Apni ghalti maanein, contract ke andar jaldi theek karein aur sab platform par rakhein. Foran refund aur khamoshi dono ghair professional lagte hain."), points: 3 },
+        { k: "text", id: "reply", q: B("Write your reply.", "Apna jawab likhein."), minWords: 35, maxWords: 120, rows: 6, points: 6, rules: [
+          rule("sorry", 2, B("Sincere apology", "Dil se maafi"), B("Say sorry for their experience, without excuses.", "Bahane ke baghair unke tajurbe par maafi."), has("sorry", "apolog", "maazrat")),
+          rule("specific", 2, B("Names the exact issue", "Asal masla batata hai"), late ? B("Mention the delay.", "Der ka zikr karein.") : B("Mention the colours / look.", "Rangon / look ka zikr karein."), late ? has("late", "delay", "thursday", "deadline", "time") : has("colour", "color", "brand", "look", "style")),
+          rule("plan", 2, B("Concrete fix with a time", "Waqt ke saath thos hal"), B("Say what you'll do and by when.", "Batayein kya karenge aur kab tak."), (t) => has("today", "tomorrow", "hours", "by ", "pm", "am", "tonight")(t) && has("will", "send", "share", "fix", "revise", "update")(t)),
+          rule("calm", 1, B("Calm, no blaming", "Pursukoon, ilzaam nahi"), B("Don't blame the client or mention the threat.", "Client par ilzaam na dein, dhamki ka zikr na karein."), not(has("your fault", "you didn't", "you never", "you should have", "threat", "review"))),
+        ] },
+      ],
+    };
+  },
+};
+
+export const F7: Activity = {
+  id: "fl-f7-milestones",
+  lab: "freelance",
+  code: "F7",
+  level: "advanced",
+  kind: "challenge",
+  title: B("Challenge: plan milestones and protect payment", "Challenge: milestones aur payment ki hifazat"),
+  summary: B("Split a bigger project into paid milestones and decide what to do when a client asks to pay outside the platform.", "Bare project ko paid milestones mein baantein aur faisla karein jab client platform se bahar payment ki baat kare."),
+  minutes: 15,
+  objectives: [B("Split work into funded milestones", "Kaam ko funded milestones mein baantein"), B("Keep payment protected", "Payment mehfooz rakhein")],
+  skills: ["Pricing", "Contracts", "Safety"],
+  prereq: ["fl-f1-pricing"],
+  xp: 70,
+  passMark: 70,
+  make(seed) {
+    const r = rand(seed, "f7");
+    const total = [300, 400, 500, 600][Math.floor(r() * 4)];
+    const pct = [30, 40][Math.floor(r() * 2)];
+    const first = Math.round((total * pct) / 100);
+    return {
+      business: "Client",
+      brief: { en: `A new client wants a full social media kit (logo refresh, 20 posts, 3-month content calendar) for $${total}. You're new on the platform.`, ur: `Naya client poora social media kit chahta hai (logo refresh, 20 posts, 3 mahine ka content calendar) $${total} mein. Aap platform par naye hain.` },
+      blocks: [],
+      items: [
+        { k: "number", id: "first", q: B(`Your first milestone is ${pct}% of the total. How much is it? (USD)`, `Pehla milestone kul ka ${pct}% hai. Kitna? (USD)`), answer: first, tol: 1, unit: "$", explain: { en: `${total} × ${pct}% = $${first}.`, ur: `$${first}.` }, points: 2 },
+        { k: "grid", id: "plan", q: B("Plan 3-4 milestones: deliverable and amount (must add up to the total).", "3-4 milestones plan karein: deliverable aur raqam (jor kul ke barabar)."), cols: [{ id: "what", label: B("Deliverable", "Deliverable") }, { id: "usd", label: B("Amount ($)", "Raqam ($)") }], rows: 4, points: 4, check: (rows): Check[] => {
+          const filled = rows.filter((x) => (x[0] ?? "").trim() && Number(x[1]) > 0);
+          const sum = filled.reduce((a, x) => a + Number(x[1]), 0);
+          const biggest = Math.max(0, ...filled.map((x) => Number(x[1])));
+          return [
+            { ok: filled.length >= 3, score: Math.min(1, filled.length / 3), msg: B("At least 3 milestones", "Kam az kam 3 milestones") },
+            { ok: Math.abs(sum - total) <= 1, score: Math.abs(sum - total) <= 1 ? 1 : 0, msg: { en: `Amounts add up to $${total} (now $${sum})`, ur: `Raqam ka jor $${total} (abhi $${sum})` } },
+            { ok: biggest <= total * 0.6, score: biggest <= total * 0.6 ? 1 : 0, msg: B("No single milestone over 60% of the total", "Koi milestone kul ke 60% se zyada nahi") },
+          ];
+        } },
+        { k: "choice", id: "offplatform", q: B("The client says: 'Let's skip the platform fee, I'll pay you on Easypaisa after you finish.' You:", "Client kehta hai: 'Platform fee chhoro, kaam ke baad Easypaisa par de dunga.' Aap:"), options: [{ id: "a", label: B("Agree: you save the fee", "Maan jayein: fee bachti hai") }, { id: "b", label: B("Politely keep it on the platform with funded milestones", "Adab se funded milestones ke saath platform par rakhein") }, { id: "c", label: B("Ask for half on Easypaisa first", "Pehle aadha Easypaisa par maangein") }], correct: ["b"], explain: B("Off-platform payment removes your protection and breaks platform rules; accounts get banned. Funded milestones protect both sides.", "Platform se bahar payment aap ki hifazat khatam karti hai aur rules todti hai; account ban ho sakta hai. Funded milestones dono ki hifazat karte hain."), points: 3 },
+      ],
+    };
+  },
+};
+
+export const FREELANCE_ACTIVITIES: Activity[] = [F1, F2, F3, F5, F6, F4, F7];
 export const FREELANCE_ACTIVITY_GROUPS = [
   { label: { en: "Beginner: pricing and safety", ur: "Beginner: qeemat aur hifazat" }, ids: ["fl-f1-pricing", "fl-f2-safety"] },
-  { label: { en: "Intermediate: client communication", ur: "Intermediate: client se rabta" }, ids: ["fl-f3-brief"] },
-  { label: { en: "Challenges", ur: "Challenges" }, ids: ["fl-f4-scope"] },
+  { label: { en: "Intermediate: client communication", ur: "Intermediate: client se rabta" }, ids: ["fl-f3-brief", "fl-f5-proposal-fix", "fl-f6-difficult"] },
+  { label: { en: "Advanced: challenges", ur: "Advanced: challenges" }, ids: ["fl-f4-scope", "fl-f7-milestones"] },
 ];

@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { flatLessons } from "@/lib/path";
 import type { PublicCourse, Submission } from "@/lib/types";
 import { useApp } from "./AppProvider";
+import { LabHistorySection } from "./labs/LabSections";
 import { useSubmissions } from "./useSubmissions";
 import { PageTitle, VERDICT_STYLE } from "./ui";
 
@@ -146,6 +147,7 @@ export function HistoryView({ courses }: { courses: PublicCourse[] }) {
           </button>
         )}
       </section>
+      <LabHistorySection />
     </div>
   );
 }

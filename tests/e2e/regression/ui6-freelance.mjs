@@ -80,6 +80,7 @@ try {
     if (process.env.DEBUG_CONSOLE) page.on("console", (m) => m.type() === "error" && console.log("console:", m.text().slice(0, 900)));
     await signup(page, "Sana Malik");
 
+    let propUrl = "";
     await step("FL-entry", async () => {
       await page.goto(SITE + "/learn/freelancing-basics", { waitUntil: "networkidle" });
       const tab = await page.$('[data-testid="tab-freelance-lab"]');
@@ -269,6 +270,7 @@ try {
       const why = await text(page, '[data-testid="why-outcome"]');
       const status = await text(page, "h1 + p + * , [data-testid='client-reply']");
       await page.screenshot({ path: `${SHOTS}/fl-12-proposal-reply.png`, fullPage: true });
+      propUrl = page.url();
       rec("FL-reply", msg.length > 40 && why.length > 40, `client reply: "${msg.slice(0, 140)}"; why: "${why.slice(0, 120)}"; ${status ? "" : ""}`);
     });
 
@@ -324,6 +326,56 @@ try {
         await page.screenshot({ path: `${SHOTS}/fl-15-sathi.png`, fullPage: false });
         rec("FL-sathi", /offline|Sathi/i.test(err), `demo mode: Sathi offline message shown: "${err.slice(0, 100)}"`);
       }
+    });
+
+    await step("FL-contract", async () => {
+      if (!propUrl) return rec("FL-contract", false, "no proposal page");
+      await page.goto(propUrl, { waitUntil: "networkidle" });
+      await page.waitForSelector('[data-testid="reply-message"]', { timeout: 30000 });
+      if (!(await page.$('[data-testid="start-contract"]'))) return rec("FL-contract", true, "client said no this time, so no contract to open (normal outcome)");
+      await page.click('[data-testid="start-contract"]');
+      await page.waitForSelector('[data-testid="contract-workspace"]', { timeout: 30000 });
+      const answer = "For example, last month I designed 12 Instagram posts for a Lahore bakery and engagement rose 30%. My plan: first I'll review your brief and brand colours, then share a draft on day 2 and revise based on your feedback. I'll message you early if anything changes so the deadline is safe.";
+      for (const el of await page.$$('[data-testid^="iv-"]')) await el.fill(answer);
+      await page.click('[data-testid="submit-interview"]');
+      await page.waitForSelector('[data-testid="offer-step"], [data-testid="contract-notes"]', { timeout: 30000 });
+      if (!(await page.$('[data-testid="offer-step"]'))) return rec("FL-contract", false, "interview not passed: " + (await text(page, '[data-testid="contract-notes"]')).slice(0, 200));
+      let chat = "skipped";
+      if (EXPECT_MENTOR) {
+        const before = (await page.$$('[data-testid="client-chat"] .bg-slate-100')).length;
+        await page.fill('[data-testid="client-chat"] input', "Hi! Which colours and fonts should the posts use?");
+        await page.press('[data-testid="client-chat"] input', "Enter");
+        await page.waitForFunction((n) => document.querySelectorAll('[data-testid="client-chat"] .bg-slate-100').length > n, before, { timeout: 90000 });
+        const bubbles = await page.$$('[data-testid="client-chat"] .bg-slate-100');
+        chat = ((await bubbles[bubbles.length - 1].textContent()) ?? "").slice(0, 200);
+      }
+      await page.click('[data-testid="accept-offer"]');
+      for (let round = 0; round < 4; round++) {
+        await page.waitForSelector('[data-testid="deliver-step"], [data-testid="revision-step"], [data-testid="completed-step"]', { timeout: 30000 });
+        if (await page.$('[data-testid="completed-step"]')) break;
+        if (await page.$('[data-testid="revision-step"]')) {
+          const req = await text(page, '[data-testid="revision-step"] blockquote');
+          const extra = /also do|while you're at it/i.test(req);
+          await page.click(extra ? '[data-testid="rev-paid_addon"]' : '[data-testid="rev-do_it"]');
+          await page.fill('[data-testid="rev-text"]', extra ? "Thank you! The extra pieces are outside the original scope, so I can send a custom offer for $40." : "Thank you, sure! I'll have it to you by tomorrow.");
+          await page.click('[data-testid="send-revision"]');
+          continue;
+        }
+        for (const box of await page.$$('[data-testid="deliver-step"] input[type="checkbox"]')) if (!(await box.isChecked())) await box.check();
+        const mine = await page.$('[data-testid="attach-work"] input[type="radio"]');
+        if (mine) await mine.check();
+        else await page.click('[data-testid="deliver-step"] button[aria-pressed]');
+        await page.fill('[data-testid="delivery-note"]', "Here is the delivered work, attached as PNG files. To use them, upload to your page in this order. Let me know any changes or feedback.");
+        await page.click('[data-testid="send-delivery"]');
+        await page.waitForTimeout(1500);
+      }
+      await page.waitForSelector('[data-testid="completed-step"]', { timeout: 30000 });
+      const rating = await text(page, '[data-testid="contract-rating"]');
+      const earn = await text(page, '[data-testid="earnings-breakdown"]');
+      await page.screenshot({ path: `${SHOTS}/fl-16-contract-done.png`, fullPage: true });
+      await page.goto(SITE + "/freelance/contracts", { waitUntil: "networkidle" });
+      const total = await text(page, '[data-testid="earned-total"]');
+      rec("FL-contract", Number(rating) >= 1 && /Rs/.test(earn) && /Rs/.test(total), `rating ${rating}; earnings "${earn.replace(/\s+/g, " ").slice(0, 120)}"; dashboard "${total.replace(/\s+/g, " ")}"; client chat: "${chat}"`);
     });
 
     rec("FL-js-desktop", errors.length === 0, errors.length ? errors.slice(0, 3).join(" | ") : "page errors: none");

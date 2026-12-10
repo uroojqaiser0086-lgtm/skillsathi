@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Dumbbell, Loader2, Medal, Sparkles, Target } from "lucide-react";
 import type { PublicCourse, PublicExercise, PublicLesson, Submission } from "@/lib/types";
 import { useApp } from "./AppProvider";
+import { LabGymSection } from "./labs/LabSections";
 import { Practice, type GymMode } from "./exercise/Practice";
 import { useSubmissions } from "./useSubmissions";
 import { PageTitle, ProgressBar } from "./ui";
@@ -137,6 +138,7 @@ export function MistakeGym({ courses }: { courses: PublicCourse[] }) {
           </ul>
         </section>
       )}
+      <LabGymSection />
     </div>
   );
 }

@@ -14,7 +14,7 @@ describe("freelance contract flow", () => {
     st = negotiate(st, job, { kind: "accept" }).st;
     expect(st.stage).toBe("active");
     const d = scoreDelivery(st, job, "Here is the delivered work, attached as PNG files. To use them, upload to your page. Let me know any changes or feedback.", st.terms!.scope, "ig-chai-grid");
-    expect(d.score).toBe(100);
+    expect(d.score).toBe(95);
     st = deliver(st, job, d, "seed1");
     expect(st.stage).toBe("revision");
     const right = st.revision!.kind === "in_scope" ? "do_it" : "paid_addon";

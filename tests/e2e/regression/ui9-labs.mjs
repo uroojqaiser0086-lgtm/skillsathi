@@ -62,6 +62,25 @@ await step("L9-mentor", async () => {
   rec("L9-mentor", !!reply, reply ? ((await reply.textContent()) ?? "").replace(/\s+/g, " ").slice(0, 200) : "error: " + (await page.textContent('[data-testid="act-mentor-error"]')));
 });
 await step("L9-weekly", () => submitActivity("/weekly", "L9-weekly"));
+await step("L9-daily", () => submitActivity("/daily/marketing", "L9-daily"));
+await step("L9-daily-excel", async () => {
+  await page.goto(SITE + "/excel-lab/daily", { waitUntil: "networkidle" });
+  await page.waitForSelector("text=/Daily task/", { timeout: 30000 });
+  rec("L9-daily-excel", true, "today's Excel task opens");
+});
+await step("L9-history-gym", async () => {
+  await page.goto(SITE + "/history", { waitUntil: "networkidle" });
+  await page.waitForSelector('[data-testid="history-labs"] li', { timeout: 30000 });
+  const n = (await page.$$('[data-testid="history-labs"] li')).length;
+  await page.goto(SITE + "/gym", { waitUntil: "networkidle" });
+  await page.waitForSelector('[data-testid="gym-labs"]', { timeout: 30000 });
+  rec("L9-history-gym", n >= 4, `lab attempts in History: ${n}; Mistake Gym shows lab work to fix`);
+});
+await step("L9-studio-ads", async () => {
+  await page.goto(SITE + "/marketing-studio", { waitUntil: "networkidle" });
+  await page.waitForSelector('[data-testid="studio-ads"]', { timeout: 30000 });
+  rec("L9-studio-ads", true, "Ads simulator inside the Marketing Studio");
+});
 await step("L9-scam", async () => {
   await page.goto(SITE + "/freelance/jobs/data-entry-easy-50-dollars-hour", { waitUntil: "networkidle" });
   await page.click('[data-testid="report-job"] button');

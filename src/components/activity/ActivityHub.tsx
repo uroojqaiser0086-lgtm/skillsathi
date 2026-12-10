@@ -32,7 +32,7 @@ export function ActivityCard({ a, base, progress }: { a: Activity; base: string;
   );
 }
 
-export function ActivityHub({ lab, base, title, intro, groups, extra }: { lab: string; base: string; title: Bi; intro: Bi; groups: { label: Bi; ids: string[] }[]; extra?: ReactNode }) {
+export function ActivityHub({ lab, base, title, intro, groups, extra, afterLessons }: { lab: string; base: string; title: Bi; intro: Bi; groups: { label: Bi; ids: string[] }[]; extra?: ReactNode; afterLessons?: ReactNode }) {
   const { p } = useApp();
   const { state } = useActivityState(lab);
   const progress = state?.progress ?? {};
@@ -53,6 +53,7 @@ export function ActivityHub({ lab, base, title, intro, groups, extra }: { lab: s
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.ids.map((id) => <ActivityCard key={id} a={getActivity(id)!} base={base} progress={progress} />)}</div>
         </section>
       ))}
+      {afterLessons}
       {challenges.length > 0 && (
         <section>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><Flag className="h-5 w-5 text-amber-600" aria-hidden /> {p({ en: "Challenge mode", ur: "Challenge mode" })}</h2>

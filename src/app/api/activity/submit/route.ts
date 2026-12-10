@@ -5,6 +5,7 @@ import { instanceFor } from "@/lib/activity/instance";
 import { getActivity, weeklyOpen } from "@content/activities";
 import { cleanAnswers, gradeActivity } from "@/lib/activity/grade";
 import type { ASubmitResponse } from "@/lib/activity/api";
+import { issueLabCertificate } from "@/lib/server/labCertificate";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 
 export const runtime = "nodejs";
@@ -33,5 +34,6 @@ export async function POST(req: Request) {
     return json<ASubmitResponse>({ ok: false, code: "save_failed", message: MSG.save }, 500);
   }
   const row = (Array.isArray(data) ? data[0] : data) as { xp_awarded: number; best_percent: number; attempts: number } | null;
-  return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: row?.xp_awarded ?? 0, bestPercent: row?.best_percent ?? g.percent, attempts: row?.attempts ?? 1, previousPercent: prev?.percent ?? null });
+  const certificateId = g.passed && act.kind === "capstone" ? await issueLabCertificate(ctx.admin, ctx.userId, act.lab, act.id, g.percent) : null;
+  return json<ASubmitResponse>({ ok: true, certificateId, grade: g, xpAwarded: row?.xp_awarded ?? 0, bestPercent: row?.best_percent ?? g.percent, attempts: row?.attempts ?? 1, previousPercent: prev?.percent ?? null });
 }

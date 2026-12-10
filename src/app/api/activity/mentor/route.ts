@@ -55,7 +55,15 @@ export async function POST(req: Request) {
   if (res.repeated) return json<DMentorResponse>({ ok: false, code: "duplicate", message: { en: "This question is already being answered.", ur: "Is sawal ka jawab pehle se aa raha hai." } }, 409);
 
   const inst = instanceFor(act, userId, variant);
-  const contextText = activityContext(act, inst, cleanAnswers(inst, body.answers), clip(body.itemId, 40) || undefined);
+  let contextText = activityContext(act, inst, cleanAnswers(inst, body.answers), clip(body.itemId, 40) || undefined);
+  if (act.lab === "marketing") {
+    // One marketing mentor: include the learner's latest Ads simulator results so Sathi can connect them.
+    const { data: runs } = await admin.from("lab_runs").select("challenge_slug, goal_met, quality, metrics").eq("user_id", userId).order("created_at", { ascending: false }).limit(3);
+    if (runs?.length) {
+      const m = (x: unknown, k: string) => (x && typeof x === "object" ? (x as Record<string, unknown>)[k] : undefined);
+      contextText += "\n\nLEARNER'S RECENT ADS SIMULATOR RUNS (for connecting ideas, not for marking):\n" + runs.map((r) => `- ${r.challenge_slug}: goal ${r.goal_met ? "met" : "not met"}, quality ${r.quality}, spend Rs ${m(r.metrics, "spend") ?? "?"}, conversions ${m(r.metrics, "conversions") ?? "?"}, ROAS ${m(r.metrics, "roas") ?? "?"}`).join("\n");
+    }
+  }
   const history = (Array.isArray(body.history) ? body.history : [])
     .filter((h): h is { role: string; text: string } => !!h && typeof h === "object" && typeof (h as Record<string, unknown>).text === "string")
     .filter((h) => h.role === "you" || h.role === "mentor")

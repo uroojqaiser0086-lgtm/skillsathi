@@ -2,10 +2,11 @@
 // Re-grades an Excel Lab attempt on the server: rebuilds the exercise from the learner's own
 // seed, cleans the submitted workbook, runs the deterministic checks, stores the attempt and
 // pays XP once per exercise (first pass). The browser's own result is never trusted.
-import { getExercise } from "@content/excel-lab";
+import { dailyOpen, getExercise } from "@content/excel-lab";
 import { grade, seedFor } from "@/lib/excel/exercise";
 import { sanitizeWorkbook } from "@/lib/excel/sanitize";
 import type { SubmitResponse } from "@/lib/excel/api";
+import { issueLabCertificate } from "@/lib/server/labCertificate";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 
 export const runtime = "nodejs";
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
   const ex = typeof body.exerciseId === "string" ? getExercise(body.exerciseId) : undefined;
   const variant = Number(body.variant);
   if (!ex || !Number.isInteger(variant) || variant < 0 || variant > 10000) return json<SubmitResponse>({ ok: false, code: "bad_request", message: MSG.bad }, 400);
+  if (!dailyOpen(ex.id)) return json<SubmitResponse>({ ok: false, code: "bad_request", message: { en: "This daily task has closed. Try today's task.", ur: "Yeh daily kaam band ho gaya. Aaj ka kaam try karein." } }, 400);
   const wb = sanitizeWorkbook(body.workbook);
   if (!wb) return json<SubmitResponse>({ ok: false, code: "bad_request", message: { en: "This workbook is too large or damaged. Try Reset.", ur: "Yeh workbook bohat bari ya kharab hai. Reset try karein." } }, 400);
   const insight = typeof body.insight === "string" ? body.insight.slice(0, 3000) : "";
@@ -55,5 +57,6 @@ export async function POST(req: Request) {
     return json<SubmitResponse>({ ok: false, code: "save_failed", message: MSG.save }, 500);
   }
   const row = (Array.isArray(data) ? data[0] : data) as { xp_awarded: number; best_percent: number; attempts: number } | null;
-  return json<SubmitResponse>({ ok: true, grade: g, xpAwarded: row?.xp_awarded ?? 0, bestPercent: row?.best_percent ?? g.percent, attempts: row?.attempts ?? 1, previousPercent: prev?.percent ?? null });
+  const certificateId = g.passed && ex.kind === "capstone" ? await issueLabCertificate(ctx.admin, ctx.userId, "excel", ex.id, g.percent) : null;
+  return json<SubmitResponse>({ ok: true, certificateId, grade: g, xpAwarded: row?.xp_awarded ?? 0, bestPercent: row?.best_percent ?? g.percent, attempts: row?.attempts ?? 1, previousPercent: prev?.percent ?? null });
 }
