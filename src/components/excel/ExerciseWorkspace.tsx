@@ -4,6 +4,7 @@
 // "Submit" sends the workbook to the server, which re-grades it, stores the attempt and pays XP
 // once. Work autosaves in this browser; "New dataset" gives a fresh, different dataset.
 import Link from "next/link";
+import { CapstoneCelebration } from "../cert/CapstoneCelebration";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, ChevronDown, Circle, Download, Lightbulb, Loader2, RefreshCw, RotateCcw, Send, Shuffle, Sparkles, X, XCircle } from "lucide-react";
 import { getExercise, RUBRIC } from "@content/excel-lab";
@@ -254,7 +255,7 @@ function Workspace({ ex }: { ex: Exercise }) {
                   {server.xp > 0 && <span className="ml-auto font-bold text-amber-700">+{server.xp} XP</span>}
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous attempt ${server.prev}% → now ${server.grade.percent}% (${server.grade.percent - server.prev >= 0 ? "+" : ""}${server.grade.percent - server.prev}). Best ${server.best}%.`, ur: `Pichhli koshish ${server.prev}% → ab ${server.grade.percent}% (${server.grade.percent - server.prev >= 0 ? "+" : ""}${server.grade.percent - server.prev}). Best ${server.best}%.` })}</p>}
-                {server.cert && <a href={`/certificate/lab/${server.cert}`} className="mt-1 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 font-semibold text-amber-900" data-testid="capstone-cert">{p({ en: "Capstone certificate earned: view and share it", ur: "Capstone certificate mil gaya: dekhein aur share karein" })}</a>}
+                {server.cert && <CapstoneCelebration certId={server.cert} />}
                 {criteria.length > 1 && (
                   <div className="space-y-1">
                     {criteria.map((c) => (

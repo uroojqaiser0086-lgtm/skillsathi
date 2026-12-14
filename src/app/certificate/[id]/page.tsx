@@ -72,6 +72,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             </p>
           </div>
         </article>
+        <div className="mt-6 flex justify-center print:hidden"><a href={`/certificate/${c.id}/pdf`} className="btn btn-gold" data-testid="cert-pdf">Download PDF</a></div>
         <CertificateShare name={c.full_name} course={c.course_name.en} share={c.share_text} />
       </div>
     </main>

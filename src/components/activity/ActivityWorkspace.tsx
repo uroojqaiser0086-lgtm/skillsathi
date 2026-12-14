@@ -2,6 +2,7 @@
 // Workspace for practice activities: the brief and data on the left, questions on the right.
 // "Check" runs the rules instantly; "Submit" re-grades on the server, saves and pays XP once.
 import { instanceFor } from "@/lib/activity/instance";
+import { CapstoneCelebration } from "../cert/CapstoneCelebration";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, Circle, Loader2, MessageCircle, RotateCcw, Send, Shuffle, Sparkles, X, XCircle } from "lucide-react";
@@ -119,7 +120,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
                   {server.xp > 0 && <span className="ml-auto font-bold text-amber-700">+{server.xp} XP</span>}
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous ${server.prev}% → now ${server.grade.percent}%. Best ${server.best}%.`, ur: `Pichhla ${server.prev}% → ab ${server.grade.percent}%. Best ${server.best}%.` })}</p>}
-                {server.cert && <a href={`/certificate/lab/${server.cert}`} className="mt-1 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 font-semibold text-amber-900" data-testid="capstone-cert">{p({ en: "Capstone certificate earned: view and share it", ur: "Capstone certificate mil gaya: dekhein aur share karein" })}</a>}
+                {server.cert && <CapstoneCelebration certId={server.cert} />}
                 {crit.length > 1 && crit.map((c) => (
                   <div key={c.k} className="flex items-center gap-2">
                     <span className="w-28 shrink-0 text-[12px] text-slate-600">{p(c.label)}</span>

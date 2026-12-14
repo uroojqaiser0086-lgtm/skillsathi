@@ -3,6 +3,7 @@
 // Sathi Design Mentor on demand. "Check" runs the rule-based checks instantly; "Submit" sends
 // the design to the server, which re-checks it, stores the attempt and pays XP once.
 import Link from "next/link";
+import { CapstoneCelebration } from "../cert/CapstoneCelebration";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, ChevronDown, Circle, Clock, Lightbulb, Loader2, MessageSquareQuote, RefreshCw, RotateCcw, Send, Shuffle, Sparkles, X, XCircle } from "lucide-react";
 import { DESIGN_RUBRIC, getDesignExercise } from "@content/design-lab";
@@ -270,7 +271,7 @@ function Workspace({ ex }: { ex: DExercise }) {
                   {server.xp > 0 && <span className="ml-auto font-bold text-amber-700">+{server.xp} XP</span>}
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous ${server.prev}% → now ${server.grade.percent}%. Best ${server.best}%.`, ur: `Pichhla ${server.prev}% → ab ${server.grade.percent}%. Best ${server.best}%.` })}</p>}
-                {server.cert && <a href={`/certificate/lab/${server.cert}`} className="mt-1 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 font-semibold text-amber-900" data-testid="capstone-cert">{p({ en: "Capstone certificate earned: view and share it", ur: "Capstone certificate mil gaya: dekhein aur share karein" })}</a>}
+                {server.cert && <CapstoneCelebration certId={server.cert} />}
                 {crit.length > 1 && crit.map((c) => (
                   <div key={c.key} className="flex items-center gap-2">
                     <span className="w-32 shrink-0 text-[12px] text-slate-600">{p(c.label)}</span>
