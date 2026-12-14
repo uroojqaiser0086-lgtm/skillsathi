@@ -3,6 +3,7 @@
 // to any real platform. Publishing needs a gig with no blocking errors and pays XP once per gig
 // (for up to 3 gigs).
 import { randomUUID } from "node:crypto";
+import { isAdminPreview } from "@/lib/server/preview";
 import { context, json, logError, MSG, readBody } from "@/lib/server/freelance";
 import { isUuid } from "@/lib/server/aiGuard";
 import { LIMITS, sanitizeGig, type FlGig, type FlGigRecord, type FlGigStatus } from "@/lib/freelance/model";
@@ -95,7 +96,7 @@ export async function POST(req: Request) {
     return json<GigResponse>({ ok: false, code: "save_failed", message: MSG.save }, 500);
   }
   let xp = 0;
-  if (action === "publish") {
+  if (action === "publish" && !(await isAdminPreview(req, admin, userId))) {
     const { data: x, error: xpErr } = await admin.rpc("award_freelance_xp", { p_user_id: userId, p_kind: "gig_published", p_ref: row.id, p_xp: FL_XP.gigPublished });
     if (xpErr) await logError(ctx, "gig xp failed: " + xpErr.message);
     else xp = Number(x ?? 0);

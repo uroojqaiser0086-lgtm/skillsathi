@@ -2,6 +2,7 @@
 // Saves the learner's freelancer profile (cleaned and size-limited on the server) and awards
 // the one-time "profile complete" XP when it reaches 80%.
 import { context, json, logError, MSG, readBody } from "@/lib/server/freelance";
+import { isAdminPreview } from "@/lib/server/preview";
 import { sanitizeProfile } from "@/lib/freelance/model";
 import { checkProfile } from "@/lib/freelance/profileCheck";
 import { FL_XP } from "@/lib/freelance/xp";
@@ -32,7 +33,7 @@ export async function PUT(req: Request) {
     return json<ProfileSaveResponse>({ ok: false, code: "save_failed", message: MSG.save }, 500);
   }
   let xp = 0;
-  if (earns) {
+  if (earns && !(await isAdminPreview(req, ctx.admin, ctx.userId))) {
     const { data, error: xpErr } = await ctx.admin.rpc("award_freelance_xp", { p_user_id: ctx.userId, p_kind: "profile_complete", p_ref: "profile", p_xp: FL_XP.profileComplete });
     if (xpErr) await logError(ctx, "profile xp failed: " + xpErr.message);
     else xp = Number(data ?? 0);

@@ -5,6 +5,7 @@ import { DEFAULT_DAILY_GOAL } from "@/config/scoring";
 import type { LessonProgress, Profile, Stats, Submission } from "@/lib/types";
 
 export type DemoUserData = {
+  courses?: { courseSlug: string; confidence: "beginner" | "intermediate" | "advanced"; active: boolean }[];
   profile: Profile;
   stats: Stats;
   progress: Record<string, LessonProgress>;
@@ -97,6 +98,7 @@ export function newDemoUser(email: string, fullName: string): DemoUserData {
       isAdmin: false,
       onboardedAt: null,
       createdAt: new Date().toISOString(),
+      preferences: {},
     },
     stats: { totalXp: 0, currentStreak: 0, longestStreak: 0, lessonsCompleted: 0, dailyGoal: DEFAULT_DAILY_GOAL, lastActiveDate: null },
     progress: {},
@@ -110,6 +112,7 @@ export function withDemoUser<T>(fn: (u: DemoUserData) => T): T {
   const db = readDemo();
   const id = db.sessionUserId;
   if (!id || !db.data[id]) throw new Error("Not signed in");
+  db.data[id].profile.preferences ??= {}; // demo accounts made before preferences existed
   const result = fn(db.data[id]);
   writeDemo(db);
   return result;

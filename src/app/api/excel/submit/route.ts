@@ -3,6 +3,7 @@
 // seed, cleans the submitted workbook, runs the deterministic checks, stores the attempt and
 // pays XP once per exercise (first pass). The browser's own result is never trusted.
 import { dailyOpen, getExercise } from "@content/excel-lab";
+import { isAdminPreview } from "@/lib/server/preview";
 import { grade, seedFor } from "@/lib/excel/exercise";
 import { sanitizeWorkbook } from "@/lib/excel/sanitize";
 import type { SubmitResponse } from "@/lib/excel/api";
@@ -38,6 +39,7 @@ export async function POST(req: Request) {
   }
   if (ctx.demo) return json<SubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
 
+  if (await isAdminPreview(req, ctx.admin, ctx.userId)) return json<SubmitResponse>({ ok: true, preview: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
   const { data: prev } = await ctx.admin.from("practice_attempts").select("percent").eq("user_id", ctx.userId).eq("lab", "excel").eq("exercise_id", ex.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data, error } = await ctx.admin.rpc("record_practice_attempt", {
     p_user_id: ctx.userId,

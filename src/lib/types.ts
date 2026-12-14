@@ -70,7 +70,21 @@ export type Profile = {
   isAdmin: boolean;
   onboardedAt: string | null;
   createdAt: string;
+  preferences: Preferences;
 };
+
+/** Appearance and personalisation, saved on the profile (and mirrored in this browser to avoid a flash). */
+export type Preferences = {
+  theme?: string;
+  mode?: "light" | "dark" | "system";
+  avatar?: Record<string, string>;
+  /** set when the learner finishes or skips the personalisation step */
+  personalised?: boolean;
+  /** avatar items earned through achievements (never removed) */
+  avatarUnlocked?: string[];
+};
+export type Confidence = "beginner" | "intermediate" | "advanced";
+export type CourseChoice = { courseSlug: string; confidence: Confidence; active: boolean };
 
 export type Stats = {
   totalXp: number;
@@ -109,6 +123,8 @@ export type Usage = { month: string; used: number; limit: number; plan: PlanId }
 
 export type GradeSuccess = {
   ok: true;
+  /** admin preview: graded but not recorded */
+  preview?: boolean;
   verdict: Verdict;
   score: number | null;
   confidence: number;

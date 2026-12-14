@@ -7,6 +7,7 @@
 // called, released on any failure, and committed by record_submission on success.
 // requestId (a UUID chosen by the browser) makes a double submit safe.
 import { NextResponse } from "next/server";
+import { isAdminPreview } from "@/lib/server/preview";
 import { isAiMarked } from "@/config/marking";
 import { planLimit, type PlanId } from "@/config/plans";
 import { SCORE_BY_VERDICT, XP_BY_VERDICT } from "@/config/scoring";
@@ -165,6 +166,12 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
     };
   } else {
     r = evaluateDemo({ type: ex.type, checkType: ex.check_type, options: ex.options, correctAnswer: ex.correct_answer, criteria: ex.evaluation_criteria }, answer);
+  }
+
+  // Admin Preview Mode: show the feedback but record nothing (no XP, streak or completion).
+  if (await isAdminPreview(req, admin, user.id)) {
+    if (ai) await releaseAi(admin, requestId, "admin_preview");
+    return json({ ok: true, ...view(r), explanation: r.verdict === "unsure" ? null : ex.explanation, source, xpAwarded: 0, usage, preview: true });
   }
 
   // 6. Save submission, XP, streak, usage, logs and review queue in one transaction.

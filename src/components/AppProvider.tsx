@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import { translate, pick, type DictKey } from "@/lib/i18n";
-import type { AuthUser, Bi, Lang, LessonProgress, Profile, Stats, Usage } from "@/lib/types";
+import type { AuthUser, Bi, Lang, LessonProgress, Preferences, Profile, Stats, Usage } from "@/lib/types";
+import { applyAppearance, readLocalAppearance, type Appearance } from "@/lib/themes";
 import * as authService from "@/services/authService";
 import * as progressService from "@/services/progressService";
 import * as usageService from "@/services/usageService";
@@ -23,6 +24,13 @@ type AppState = {
   p: (b: Bi | null | undefined) => string;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
+  appearance: Appearance;
+  setAppearance: (a: Partial<Appearance>) => void;
+  /** merge-save profile preferences (avatar, personalised flag, ...) */
+  savePreferences: (patch: Partial<Preferences>) => Promise<void>;
+  /** admin unlocks everything (only when the admin turned preview on) */
+  adminPreview: boolean;
+  setAdminPreview: (on: boolean) => void;
 };
 
 const Ctx = createContext<AppState | null>(null);
@@ -37,6 +45,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lang, setLangState] = useState<Lang>("en");
+  const [appearance, setAppearanceState] = useState<Appearance>({ theme: "original", mode: "system" });
+  const [previewCookie, setPreviewCookie] = useState(false);
   const loading = useRef<Promise<void> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -63,6 +73,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setProgress(pg);
         setUsage(us);
         setLoadError(null);
+        // The profile's saved appearance wins over this browser's copy (cross-device consistency).
+        if (pr?.preferences?.theme || pr?.preferences?.mode) {
+          const a = { ...readLocalAppearance(), ...(pr.preferences.theme ? { theme: pr.preferences.theme as Appearance["theme"] } : {}), ...(pr.preferences.mode ? { mode: pr.preferences.mode } : {}) };
+          setAppearanceState(a);
+          applyAppearance(a);
+        }
         if (pr?.preferredLanguage) {
           setLangState(pr.preferredLanguage);
           try {
@@ -84,13 +100,53 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const saved = localStorage.getItem(LANG_KEY);
       if (saved === "en" || saved === "ur") setLangState(saved);
     } catch {}
+    const a = readLocalAppearance();
+    setAppearanceState(a);
+    applyAppearance(a);
+    setPreviewCookie(/(?:^|; )ss_admin_preview=1/.test(document.cookie));
+    // follow the system setting live when the learner chose "System"
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const onSys = () => applyAppearance(readLocalAppearance());
+    mq?.addEventListener?.("change", onSys);
     refresh();
     if (!isSupabaseMode) return;
     const { data } = browserSupabase().auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") refresh();
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      data.subscription.unsubscribe();
+      mq?.removeEventListener?.("change", onSys);
+    };
   }, [refresh]);
+
+  const savePreferences = useCallback(
+    async (patch: Partial<Preferences>) => {
+      if (!user) return;
+      const cur = (await authService.getProfile())?.preferences ?? {};
+      const next = await authService.updateProfile({ preferences: { ...cur, ...patch } });
+      setProfile(next);
+    },
+    [user],
+  );
+
+  const setAppearance = useCallback(
+    (patch: Partial<Appearance>) => {
+      setAppearanceState((prev) => {
+        const a = { ...prev, ...patch };
+        applyAppearance(a);
+        return a;
+      });
+      void savePreferences(patch).catch(() => {});
+    },
+    [savePreferences],
+  );
+
+  const setAdminPreview = useCallback((on: boolean) => {
+    // The cookie is only a request: every server route re-checks profiles.is_admin before honouring it.
+    document.cookie = `ss_admin_preview=${on ? 1 : 0}; path=/; max-age=${on ? 60 * 60 * 24 * 30 : 0}; samesite=lax`;
+    setPreviewCookie(on);
+  }, []);
+  const adminPreview = Boolean(profile?.isAdmin && previewCookie);
 
   const setLang = useCallback(
     (l: Lang) => {
@@ -136,8 +192,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       p: (b) => pick(b, lang),
       refresh,
       signOut,
+      appearance,
+      setAppearance,
+      savePreferences,
+      adminPreview,
+      setAdminPreview,
     }),
-    [ready, user, profile, stats, progress, usage, loadError, lang, setLang, refresh, signOut],
+    [ready, user, profile, stats, progress, usage, loadError, lang, setLang, refresh, signOut, appearance, setAppearance, savePreferences, adminPreview, setAdminPreview],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

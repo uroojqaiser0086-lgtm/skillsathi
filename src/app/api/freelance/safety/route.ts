@@ -2,6 +2,7 @@
 // Report a job as suspicious. Reporting a scam listing is correct (XP once per listing);
 // reporting a genuine job is recorded with an explanation, so learners calibrate.
 import { getJob, isScam } from "@content/freelance";
+import { isAdminPreview } from "@/lib/server/preview";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 import { CONTRACT_XP } from "@/lib/freelance/contract";
 
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   if (!c.ctx.demo) {
     const { error } = await c.ctx.admin.from("freelance_safety").upsert({ user_id: c.ctx.userId, job_slug: job.slug, action: "reported", correct }, { onConflict: "user_id,job_slug", ignoreDuplicates: true });
     if (error) return json({ ok: false, code: "save_failed", message: MSG.save }, 500);
-    if (correct) {
+    if (correct && !(await isAdminPreview(req, c.ctx.admin, c.ctx.userId))) {
       const { data } = await c.ctx.admin.rpc("award_freelance_xp", { p_user_id: c.ctx.userId, p_kind: "safety_spot", p_ref: job.slug, p_xp: CONTRACT_XP.safety });
       xpAwarded = Number(data) || 0;
     }

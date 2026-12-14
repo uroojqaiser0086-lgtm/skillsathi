@@ -4,7 +4,7 @@ import type { DGrade } from "./exercise";
 import type { Project } from "./model";
 
 export type DSubmitRequest = { exerciseId: string; variant: number; project: Project; spot?: string[]; rationale?: string };
-export type DSubmitResponse = { ok: true; certificateId?: string | null; grade: DGrade; xpAwarded: number; bestPercent: number; attempts: number; previousPercent: number | null } | { ok: false; code: string; message: Bi };
+export type DSubmitResponse = { ok: true; certificateId?: string | null; preview?: boolean; grade: DGrade; xpAwarded: number; bestPercent: number; attempts: number; previousPercent: number | null } | { ok: false; code: string; message: Bi };
 export type DMentorMode = "chat" | "hint" | "review";
 export type DMentorRequest = {
   exerciseId: string;

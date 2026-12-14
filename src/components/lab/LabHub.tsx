@@ -18,7 +18,7 @@ const LEVELS: { id: ChallengeLevel; name: { en: string; ur: string }; tone: stri
 ];
 
 export function LabHub({ course }: { course: PublicCourse }) {
-  const { p } = useApp();
+  const { p, adminPreview } = useApp();
   const { runs } = useLabRuns();
   const platforms = labPlatformsFor(course.slug);
   const completed = new Set((runs ?? []).filter((r) => r.goalMet).map((r) => r.challengeSlug));
@@ -77,7 +77,7 @@ export function LabHub({ course }: { course: PublicCourse }) {
                 <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">{p(lvl.name)}</h3>
                 <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                   {list.map((c) => {
-                    const open = challengeUnlocked(c, completed);
+                    const open = adminPreview || challengeUnlocked(c, completed);
                     const done = completed.has(c.slug);
                     const b = c.businessSlug ? getBusiness(c.businessSlug) : null;
                     const body = (

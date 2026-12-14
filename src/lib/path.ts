@@ -4,13 +4,13 @@ import type { LessonProgress, PublicCourse, PublicLesson, PublicModule, Submissi
 export type LessonState = "locked" | "available" | "completed";
 
 /** A lesson is available when it is the first in its course or the one before it is completed. */
-export function lessonStates(course: PublicCourse, progress: Record<string, LessonProgress>): Map<string, LessonState> {
+export function lessonStates(course: PublicCourse, progress: Record<string, LessonProgress>, unlockAll = false): Map<string, LessonState> {
   const out = new Map<string, LessonState>();
   let prevDone = true;
   for (const m of course.modules)
     for (const l of m.lessons) {
       const done = progress[l.id]?.status === "completed";
-      out.set(l.id, done ? "completed" : prevDone ? "available" : "locked");
+      out.set(l.id, done ? "completed" : prevDone || unlockAll ? "available" : "locked");
       prevDone = done;
     }
   return out;

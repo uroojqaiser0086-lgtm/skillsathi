@@ -10,7 +10,7 @@ import { useApp } from "../AppProvider";
 const COURSE = "social-media-management";
 
 export function AdsSimulatorSection() {
-  const { p } = useApp();
+  const { p, adminPreview } = useApp();
   const { runs } = useLabRuns();
   const completed = new Set((runs ?? []).filter((r) => r.goalMet).map((r) => r.challengeSlug));
   const list = CHALLENGES.filter((c) => c.goals.length > 0);
@@ -21,7 +21,7 @@ export function AdsSimulatorSection() {
       <p className="mb-3 text-sm text-slate-600">{p({ en: `Run simulated Facebook/Instagram campaigns and hit real goals. ${done} of ${list.length} goals met. Nothing is published and no money is spent.`, ur: `Simulated Facebook/Instagram campaigns chalayein aur goals poore karein. ${list.length} mein se ${done} poore. Kuch publish nahi hota, koi paisa nahi lagta.` })}</p>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {list.map((c) => {
-          const open = challengeUnlocked(c, completed);
+          const open = adminPreview || challengeUnlocked(c, completed);
           const met = completed.has(c.slug);
           const b = c.businessSlug ? getBusiness(c.businessSlug) : null;
           const body = (

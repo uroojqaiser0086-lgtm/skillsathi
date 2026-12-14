@@ -4,6 +4,7 @@
 // Supabase mode: state lives in freelance_contracts (the browser can't change it directly).
 // Demo mode: the browser sends its stored state, the server computes the next step.
 import { getArt, getJob, isScam } from "@content/freelance";
+import { isAdminPreview } from "@/lib/server/preview";
 import { isUuid } from "@/lib/server/aiGuard";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 import { CONTRACT_XP, complete, deliver, negotiate, respondRevision, scoreDelivery, startState, submitInterview, type ContractState, type NegAction, type Note, type RevisionChoice, type WorkRef } from "@/lib/freelance/contract";
@@ -126,7 +127,8 @@ export async function POST(req: Request) {
   const { data: saved, error } = await ctx.admin.from("freelance_contracts").update({ stage: st.stage, state: st, rating: st.review?.rating ?? null, earnings_usd: st.earnings?.gross ?? 0, updated_at: new Date().toISOString() }).eq("id", row.id).eq("user_id", ctx.userId).select("*").single();
   if (error || !saved) return json({ ok: false, code: "save_failed", message: MSG.save }, 500);
   let awarded = 0;
-  for (const x of xp) {
+  const preview = await isAdminPreview(req, ctx.admin, ctx.userId);
+  for (const x of preview ? [] : xp) {
     const { data: got } = await ctx.admin.rpc("award_freelance_xp", { p_user_id: ctx.userId, p_kind: x.kind, p_ref: x.ref, p_xp: x.xp });
     awarded += Number(got) || 0;
   }

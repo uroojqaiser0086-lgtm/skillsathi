@@ -5,7 +5,7 @@ import type { Workbook } from "./engine";
 
 export type SubmitRequest = { exerciseId: string; variant: number; workbook: Workbook; insight?: string };
 export type SubmitResponse =
-  | { ok: true; certificateId?: string | null; grade: Grade; xpAwarded: number; bestPercent: number; attempts: number; previousPercent: number | null }
+  | { ok: true; certificateId?: string | null; preview?: boolean; grade: Grade; xpAwarded: number; bestPercent: number; attempts: number; previousPercent: number | null }
   | { ok: false; code: string; message: Bi };
 
 export type MentorMode = "chat" | "hint" | "review";

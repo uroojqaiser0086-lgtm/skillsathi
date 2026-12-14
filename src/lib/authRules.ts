@@ -39,6 +39,6 @@ export function newPasswordProblem(password: string, confirm: string): Bi | null
 
 /** The same message whether or not an account exists, so the screen can't be used to find accounts. */
 export const RESET_SENT: Bi = {
-  en: "If an account exists for this email, we have sent it a reset code. Check your inbox and spam folder.",
-  ur: "Agar is email ka account hai to hum ne reset code bhej diya hai. Inbox aur spam folder dekhein.",
+  en: "If an account exists for this email, we have sent it a reset link and code. Check your inbox and spam folder.",
+  ur: "Agar is email ka account hai to hum ne reset link aur code bhej diya hai. Inbox aur spam folder dekhein.",
 };

@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
 import { DemoBanner } from "@/components/DemoBanner";
+import { APPEARANCE_BOOT } from "@/lib/themes";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", weight: ["600", "700", "800"] });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
@@ -13,11 +14,15 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#0a8458", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#176B68" }, { media: "(prefers-color-scheme: dark)", color: "#0f1a1b" }], width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${figtree.variable}`}>
+    <html lang="en" data-theme="original" className={`${bricolage.variable} ${figtree.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Paint the saved theme and light/dark mode before first render: no bright flash. */}
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT }} />
+      </head>
       <body className="min-h-screen antialiased">
         <AppProvider>
           <DemoBanner />

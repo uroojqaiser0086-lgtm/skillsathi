@@ -6,11 +6,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Briefcase, Handshake, ChevronDown, FileText, LayoutDashboard, LogOut, Search, Sparkles, Store, User, Zap } from "lucide-react";
 import { FREELANCE_COURSE } from "@content/freelance";
-import { Logo } from "../Logo";
+import { GlobalNav } from "../nav/GlobalNav";
 import { LangToggle } from "../LangToggle";
 import { useApp } from "../AppProvider";
 import { useFreelance } from "./FreelanceProvider";
 import { SathiPanel } from "./SathiPanel";
+import { SathiPanel as GlobalSathiPanel } from "../sathi/SathiPanel";
 import { Avatar, ErrorBox, Toaster, cx } from "./ui";
 
 const NAV = [
@@ -56,12 +57,11 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#f7f8f6] text-slate-900">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
+      <GlobalNav />
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
           <div className="flex shrink-0 items-center gap-3">
-            <Logo href="/freelance" />
-            <span className="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden />
-            <span className="hidden text-sm font-bold text-slate-700 sm:block">{p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}</span>
+            <Link href="/freelance" className="text-sm font-bold text-slate-800">{p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}</Link>
           </div>
           <nav className="ml-2 hidden items-center gap-1 lg:flex" aria-label={p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}>
             {NAV.slice(1).map((n) => (
@@ -88,7 +88,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
           <div className="ml-auto flex items-center gap-2 md:ml-0">
             <button type="button" onClick={() => openSathi()} className="inline-flex h-10 items-center gap-2 rounded-full bg-iris-50 px-3.5 text-sm font-semibold text-iris-700 ring-1 ring-iris-100 transition hover:bg-iris-100" data-testid="sathi-open">
               <Sparkles className="h-4 w-4" aria-hidden />
-              <span className="hidden sm:inline">{p({ en: "Ask Sathi", ur: "Sathi se poochein" })}</span>
+              <span className="hidden sm:inline">{p({ en: "Freelance mentor", ur: "Freelance mentor" })}</span>
             </button>
             <span className="hidden items-center gap-1 rounded-full bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800 ring-1 ring-amber-200 sm:inline-flex" title="XP" data-testid="fl-xp">
               <Zap className="h-4 w-4" aria-hidden /> {stats?.totalXp ?? 0}
@@ -158,6 +158,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
       </div>
       <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
       <SathiPanel />
+      <GlobalSathiPanel />
       <Toaster />
     </div>
   );

@@ -2,6 +2,7 @@
 // Re-grades a practice activity (Marketing Lab expansion, Freelancing practice, cross-course)
 // from the learner's seed, stores the attempt and pays XP once per activity.
 import { instanceFor } from "@/lib/activity/instance";
+import { isAdminPreview } from "@/lib/server/preview";
 import { getActivity, weeklyOpen } from "@content/activities";
 import { cleanAnswers, gradeActivity } from "@/lib/activity/grade";
 import type { ASubmitResponse } from "@/lib/activity/api";
@@ -26,6 +27,7 @@ export async function POST(req: Request) {
   const answers = cleanAnswers(inst, body.answers);
   const g = gradeActivity(act, inst, answers);
   if (ctx.demo) return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
+  if (await isAdminPreview(req, ctx.admin, ctx.userId)) return json<ASubmitResponse>({ ok: true, preview: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
   const { data: prev } = await ctx.admin.from("practice_attempts").select("percent").eq("user_id", ctx.userId).eq("lab", act.lab).eq("exercise_id", act.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data, error } = await ctx.admin.rpc("record_practice_attempt", { p_user_id: ctx.userId, p_lab: act.lab, p_exercise_id: act.id, p_variant: variant, p_percent: g.percent, p_passed: g.passed, p_result: g, p_work: answers, p_insight: null, p_xp: act.xp });
   if (error) {

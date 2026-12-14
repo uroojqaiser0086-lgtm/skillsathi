@@ -9,7 +9,7 @@ import { newDemoUser, readDemo, withDemoUser, writeDemo } from "./demo/store";
 
 export type AuthResult = { ok: true; needsConfirmation?: boolean } | { ok: false; error: Bi; unconfirmed?: boolean };
 
-export type ProfilePatch = Partial<Pick<Profile, "fullName" | "preferredLanguage" | "skillLevel" | "learningGoals">> & {
+export type ProfilePatch = Partial<Pick<Profile, "fullName" | "preferredLanguage" | "skillLevel" | "learningGoals" | "preferences">> & {
   markOnboarded?: boolean;
 };
 
@@ -133,7 +133,11 @@ export async function requestPasswordReset(rawEmail: string): Promise<ResetResul
   const bad = emailProblem(email);
   if (bad) return { ok: false, error: bad };
   if (isSupabaseMode) {
-    const { error } = await browserSupabase().auth.resetPasswordForEmail(email);
+    // The email carries both a 6-digit code (typed on this page) and a link. The link comes back
+    // through /auth/callback (same browser) or /auth/confirm (token_hash, works on any device) and
+    // lands on /reset-password?mode=link with a recovery session.
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password?mode=link")}`;
+    const { error } = await browserSupabase().auth.resetPasswordForEmail(email, { redirectTo });
     if (error) {
       const m = error.message.toLowerCase();
       // Only problems the learner can act on are shown; "user not found" never is.
@@ -161,6 +165,13 @@ export async function verifyResetCode(rawEmail: string, rawCode: string): Promis
     return { ok: false, error: { en: "That code is wrong or has expired. Check the latest email or send a new code.", ur: "Yeh code ghalat hai ya expire ho gaya. Nayi email dekhein ya naya code mangwayein." } };
   const f = friendlyAuthError(error.message);
   return f.ok ? { ok: true } : { ok: false, error: f.error };
+}
+
+/** Opened from the emailed link: is there a recovery session we can use to set a new password? */
+export async function recoverySessionEmail(): Promise<string | null> {
+  if (!isSupabaseMode) return null;
+  const { data } = await browserSupabase().auth.getUser();
+  return data.user?.email ?? null;
 }
 
 /** Step 3: save the new password, then sign out every other device. */
@@ -208,6 +219,7 @@ export async function signOut(): Promise<void> {
 
 type ProfileRow = {
   id: string;
+  preferences?: unknown;
   full_name: string | null;
   email: string | null;
   preferred_language: Lang;
@@ -231,6 +243,7 @@ function rowToProfile(r: ProfileRow): Profile {
     isAdmin: Boolean(r.is_admin),
     onboardedAt: r.onboarded_at,
     createdAt: r.created_at,
+    preferences: (r.preferences && typeof r.preferences === "object" ? r.preferences : {}) as Profile["preferences"],
   };
 }
 
@@ -260,6 +273,7 @@ export async function updateProfile(patch: ProfilePatch): Promise<Profile> {
     if (patch.preferredLanguage !== undefined) row.preferred_language = patch.preferredLanguage;
     if (patch.skillLevel !== undefined) row.skill_level = patch.skillLevel;
     if (patch.learningGoals !== undefined) row.learning_goals = patch.learningGoals;
+    if (patch.preferences !== undefined) row.preferences = patch.preferences;
     if (patch.markOnboarded) row.onboarded_at = new Date().toISOString();
     const { data, error } = await sb.from("profiles").update(row).eq("id", u.user.id).select("*").single();
     if (error) throw new Error(error.message);

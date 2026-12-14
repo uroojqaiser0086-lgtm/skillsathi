@@ -1,7 +1,7 @@
 "use client";
 // Forgot password: email -> code from the email -> new password. Bilingual, same look as AuthForm.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, Loader2, MailCheck } from "lucide-react";
 import * as authService from "@/services/authService";
@@ -24,6 +24,24 @@ export function ResetPasswordForm() {
   const [error, setError] = useState<Bi | null>(null);
   const [info, setInfo] = useState<Bi | null>(null);
   const [cooldown, setCooldown] = useState(0);
+
+  // Arriving from the emailed link: /auth/callback or /auth/confirm has already set a recovery
+  // session, so go straight to "choose a new password". A bad link comes back with ?error=link.
+  const params = useSearchParams();
+  useEffect(() => {
+    if (params.get("error") === "link") {
+      setError({ en: "That reset link has expired, was already used, or was opened in a different browser. Enter your email to get a new one, or use the 6-digit code from the email.", ur: "Yeh reset link expire ho gaya, pehle use ho chuka, ya kisi aur browser mein khola gaya. Naya link lene ke liye email likhein, ya email wala 6 digit code use karein." });
+      return;
+    }
+    if (params.get("mode") !== "link") return;
+    void authService.recoverySessionEmail().then((e) => {
+      if (e) {
+        setEmail(e);
+        setStep("password");
+        setInfo({ en: "Link confirmed. Choose your new password.", ur: "Link confirm ho gaya. Naya password chunein." });
+      } else setError({ en: "We couldn't confirm the reset link. Ask for a new email below.", ur: "Reset link confirm nahi hua. Neeche se nayi email mangwayein." });
+    });
+  }, [params]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -115,7 +133,7 @@ export function ResetPasswordForm() {
             </span>
             <h1 className="text-3xl font-extrabold">{p({ en: "Reset your password", ur: "Password reset karein" })}</h1>
             <p className="text-sm text-muted">
-              {p({ en: "Enter the email you signed up with. We will send you a code.", ur: "Woh email likhein jis se account banaya tha. Hum aap ko code bhejenge." })}
+              {p({ en: "Enter the email you signed up with. We will email you a reset link and a 6-digit code: use whichever is easier.", ur: "Woh email likhein jis se account banaya tha. Hum reset link aur 6 digit code bhejenge: jo aasaan ho woh use karein." })}
             </p>
             <label className="block">
               <span className="mb-1 block text-sm font-bold">{t("email")}</span>
@@ -136,7 +154,7 @@ export function ResetPasswordForm() {
             </span>
             <h1 className="text-3xl font-extrabold">{p({ en: "Check your email", ur: "Apni email dekhein" })}</h1>
             <p className="text-sm text-muted">
-              {p({ en: "Type the reset code we sent to", ur: "Woh reset code likhein jo hum ne bheja" })} <strong className="text-ink">{email}</strong>.
+              {p({ en: "Click the link in the email, or type the reset code we sent to", ur: "Email wala link kholein, ya woh reset code likhein jo hum ne bheja" })} <strong className="text-ink">{email}</strong>. {p({ en: "Check spam too. If nothing arrives in 2 minutes, resend.", ur: "Spam bhi dekhein. 2 minute mein na aaye to dobara bhejein." })}
             </p>
             <label className="block">
               <span className="mb-1 block text-sm font-bold">{p({ en: "Reset code", ur: "Reset code" })}</span>

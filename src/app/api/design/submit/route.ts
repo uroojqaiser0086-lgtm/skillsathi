@@ -2,6 +2,7 @@
 // Re-grades a Design Studio attempt on the server from the learner's seed (daily briefs: the
 // shared brief of today), stores it and pays XP once per exercise (daily: once per day).
 import { gradeDesign } from "@/lib/design/exercise";
+import { isAdminPreview } from "@/lib/server/preview";
 import { sanitizeProject } from "@/lib/design/model";
 import { resolve } from "@/lib/design/server";
 import type { DSubmitResponse } from "@/lib/design/api";
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
   const inst = r.ex.make(r.seed);
   const g = gradeDesign(r.ex, inst, project, { spot, rationale });
   if (ctx.demo) return json<DSubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
+  if (await isAdminPreview(req, ctx.admin, ctx.userId)) return json<DSubmitResponse>({ ok: true, preview: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
   const { data: prev } = await ctx.admin.from("practice_attempts").select("percent").eq("user_id", ctx.userId).eq("lab", "canva").eq("exercise_id", r.ex.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data, error } = await ctx.admin.rpc("record_practice_attempt", { p_user_id: ctx.userId, p_lab: "canva", p_exercise_id: r.ex.id, p_variant: r.variant, p_percent: g.percent, p_passed: g.passed, p_result: { ...g, spot: g.spot ? { ...g.spot, picked: spot } : undefined }, p_work: project, p_insight: rationale || null, p_xp: r.ex.xp });
   if (error) {

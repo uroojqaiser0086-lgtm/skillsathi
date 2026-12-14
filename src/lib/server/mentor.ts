@@ -24,6 +24,10 @@ export const designMentorSeesImages = () => process.env.DESIGN_MENTOR_VISION ===
 /** Sathi for practice activities (Marketing Lab expansion, Freelancing practice, cross-course). */
 export const activityMentorConfigured = () => Boolean(process.env.N8N_ACTIVITY_MENTOR_URL && process.env.N8N_API_KEY);
 /** The simulated client in the Freelancing Lab (a persona, not the mentor). */
+export const askSathiConfigured = () => Boolean(process.env.N8N_ASK_SATHI_URL && process.env.N8N_API_KEY);
+export async function callAskSathi(payload: { question: string; lang: "en" | "ur"; mode: "chat"; context: string; history: string }): Promise<MentorCall> {
+  return callMentorAt(process.env.N8N_ASK_SATHI_URL, payload);
+}
 export const clientPersonaConfigured = () => Boolean(process.env.N8N_FREELANCE_CLIENT_URL && process.env.N8N_API_KEY);
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);

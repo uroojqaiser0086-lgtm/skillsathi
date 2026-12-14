@@ -11,8 +11,8 @@ import { CourseLevels } from "./CourseLevels";
 
 /** The course path, drawn as a route with stations (lessons). */
 export function LearningPath({ course }: { course: PublicCourse }) {
-  const { t, p, progress } = useApp();
-  const states = lessonStates(course, progress);
+  const { t, p, progress, adminPreview } = useApp();
+  const states = lessonStates(course, progress, adminPreview);
   const cc = courseCompletion(course, progress);
 
   return (

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Crown, Loader2, LogOut, ShieldCheck } from "lucide-react";
+import { Crown, Loader2, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { DAILY_GOAL_OPTIONS } from "@/config/scoring";
 import { formatDate } from "@/lib/dates";
 import { GOALS, LEVELS } from "@/lib/goals";
@@ -147,6 +147,9 @@ export function ProfileView() {
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/pricing" className="btn btn-gold btn-sm">
             <Crown className="h-4 w-4" aria-hidden /> {t("pricing")}
+          </Link>
+          <Link href="/settings" className="btn btn-ghost btn-sm" data-testid="profile-settings">
+            <Settings className="h-4 w-4" aria-hidden /> {p({ en: "Settings, courses and avatar", ur: "Settings, courses aur avatar" })}
           </Link>
           {profile.isAdmin && (
             <Link href="/admin" className="btn btn-ghost btn-sm">
