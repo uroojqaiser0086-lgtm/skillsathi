@@ -1,6 +1,9 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Briefcase, Megaphone, Palette, Sheet } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { learnFor } from "@content/learn";
+import { courseMeta } from "@/lib/courseMeta";
+import { Sathi, sathiFor } from "./brand/Sathi";
 import { courseCompletion } from "@/lib/path";
 import type { PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
@@ -14,18 +17,21 @@ export function CourseList({ courses }: { courses: PublicCourse[] }) {
       <div className="grid gap-5 md:grid-cols-2">
         {courses.map((c) => {
           const cc = courseCompletion(c, progress);
-          const Icon = c.icon === "sheet" ? Sheet : c.icon === "briefcase" ? Briefcase : c.icon === "palette" ? Palette : Megaphone;
+          const meta = courseMeta(c.slug);
+          const lc = learnFor(c.slug);
           return (
             <Link key={c.id} href={`/learn/${c.slug}`} className="card focus-ring group flex flex-col p-6 transition hover:-translate-y-0.5 hover:border-jade-300" data-testid={`course-${c.slug}`}>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-jade-100 text-jade-700">
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
-              <h2 className="mt-4 text-2xl font-extrabold">{p(c.name)}</h2>
+              <div className="flex items-start justify-between gap-3">
+                <Sathi pose="wave" course={sathiFor(c.slug)} size={72} title="" aria-hidden />
+                {lc && <span className="rounded-full bg-sand px-2.5 py-1 text-xs font-bold">{lc.modules.length} {p({ en: "modules", ur: "modules" })} · {lc.modules.reduce((a, m) => a + m.lessons.length, 0)} {p({ en: "lessons", ur: "lessons" })}</span>}
+              </div>
+              <h2 className="mt-3 text-2xl font-extrabold">{p(c.name)}</h2>
               <p className="mt-1 flex-1 text-muted">{p(c.description)}</p>
+              {meta.skills.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{meta.skills.map((s) => <span key={s.en} className="rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-line">{p(s)}</span>)}</div>}
               <div className="mt-5">
                 <div className="mb-1.5 flex justify-between text-sm font-semibold">
                   <span>
-                    {cc.done}/{cc.total} {t("completed").toLowerCase()}
+                    {p({ en: "Graded practice", ur: "Graded practice" })}: {cc.done}/{cc.total}
                   </span>
                   <span>{cc.pct}%</span>
                 </div>

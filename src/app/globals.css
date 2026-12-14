@@ -1,47 +1,58 @@
 @import "tailwindcss";
+@import "./themes.css";
 
 @theme {
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
-  --color-cream: #fbf7ee;
-  --color-sand: #f3ecdc;
-  --color-line: #e8dfca;
-  --color-ink: #11241d;
-  --color-muted: #5d6b64;
+  /* SkillSathi palette: teal #176B68, deep teal #104F4D, cream #FAF8F3, sage #CFE5D5,
+     lavender #DED7F5, gold #E7B75D, ink #243638, slate #64748B. Themes and dark mode
+     override these variables in themes.css. */
+  --color-cream: #faf8f3;
+  --color-sand: #f1ede3;
+  --color-line: #e4ded0;
+  --color-ink: #243638;
+  --color-muted: #64748b;
+  --color-sage: #cfe5d5;
+  --color-lavender: #ded7f5;
+  --color-surface: #ffffff;
 
-  --color-jade-50: #ecfdf5;
-  --color-jade-100: #d3f5e5;
-  --color-jade-200: #a8e9cc;
-  --color-jade-300: #6fd5ab;
-  --color-jade-400: #34b884;
-  --color-jade-500: #12a06c;
-  --color-jade-600: #0a8458;
-  --color-jade-700: #086a48;
-  --color-jade-800: #07543a;
-  --color-jade-900: #063f2d;
-  --color-jade-950: #032419;
+  --color-jade-50: #eef7f5;
+  --color-jade-100: #d5ece7;
+  --color-jade-200: #abd8cf;
+  --color-jade-300: #78bdb2;
+  --color-jade-400: #449c93;
+  --color-jade-500: #22827c;
+  --color-jade-600: #176b68;
+  --color-jade-700: #104f4d;
+  --color-jade-800: #0c3f3d;
+  --color-jade-900: #0a3331;
+  --color-jade-950: #062221;
 
-  --color-gold-50: #fff8e6;
-  --color-gold-100: #fdeec2;
-  --color-gold-200: #fadf8c;
-  --color-gold-300: #f6cb52;
-  --color-gold-400: #f2b632;
-  --color-gold-500: #df9a12;
-  --color-gold-600: #bd780b;
-  --color-gold-700: #93570d;
+  --color-gold-50: #fdf7ea;
+  --color-gold-100: #faeccb;
+  --color-gold-200: #f4db9f;
+  --color-gold-300: #edc97c;
+  --color-gold-400: #e7b75d;
+  --color-gold-500: #d69e3c;
+  --color-gold-600: #b07e2a;
+  --color-gold-700: #8a6122;
+  --color-gold-800: #6b4a1c;
 
   --color-coral-50: #fff1ee;
   --color-coral-100: #ffdcd5;
+  --color-coral-200: #ffbcae;
   --color-coral-500: #e0573f;
   --color-coral-600: #c3432d;
   --color-coral-700: #9c3322;
 
-  --color-iris-50: #eff1ff;
-  --color-iris-100: #dfe3ff;
-  --color-iris-500: #5866d6;
-  --color-iris-600: #4451bd;
-  --color-iris-700: #36409a;
+  --color-iris-50: #f4f1fd;
+  --color-iris-100: #e8e2fa;
+  --color-iris-200: #ded7f5;
+  --color-iris-500: #7a68cf;
+  --color-iris-600: #6352bd;
+  --color-iris-700: #4e3f9c;
+  --color-iris-800: #3b2f78;
 }
 
 html {
@@ -110,7 +121,7 @@ h3,
 }
 .btn-ghost {
   --btn-shadow: var(--color-line);
-  background: white;
+  background: var(--color-white);
   color: var(--color-ink);
   border: 2px solid var(--color-line);
   box-shadow: 0 3px 0 0 var(--btn-shadow);
@@ -125,7 +136,7 @@ h3,
 }
 
 .card {
-  background: white;
+  background: var(--color-white);
   border: 2px solid var(--color-line);
   border-radius: 1.25rem;
 }
@@ -133,7 +144,7 @@ h3,
 .input {
   width: 100%;
   border: 2px solid var(--color-line);
-  background: white;
+  background: var(--color-white);
   border-radius: 0.85rem;
   padding: 0.7rem 0.9rem;
   font-size: 1rem;

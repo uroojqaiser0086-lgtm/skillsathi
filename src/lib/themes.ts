@@ -8,11 +8,11 @@ export type Mode = "light" | "dark" | "system";
 
 export const THEMES: { id: ThemeId; name: Bi; blurb: Bi; swatch: string[] }[] = [
   { id: "original", name: { en: "Original SkillSathi", ur: "Original SkillSathi" }, blurb: { en: "Deep teal, warm cream, sage and lavender.", ur: "Gehra teal, garam cream, sage aur lavender." }, swatch: ["#176B68", "#FAF8F3", "#CFE5D5", "#DED7F5", "#E7B75D"] },
-  { id: "pastel", name: { en: "Pastel", ur: "Pastel" }, blurb: { en: "Soft lavender, pink, mint and cream.", ur: "Halka lavender, gulabi, mint aur cream." }, swatch: ["#7E6BC4", "#FFF9F6", "#F9D5E5", "#CDEFE3", "#F3C98B"] },
-  { id: "minimal", name: { en: "Minimalist", ur: "Minimalist" }, blurb: { en: "Clean neutrals and fewer decorations.", ur: "Saaf neutral rang aur kam sajawat." }, swatch: ["#2B2F33", "#FBFBFA", "#E9ECEF", "#D7DBE0", "#C9A45C"] },
-  { id: "vibrant", name: { en: "Vibrant", ur: "Vibrant" }, blurb: { en: "Energetic colours with clear hierarchy.", ur: "Josh bhare rang, wazeh tarteeb." }, swatch: ["#0E7AE6", "#F7F9FF", "#FFD23F", "#FF5D8F", "#2EC4B6"] },
-  { id: "bollywood", name: { en: "Bollywood-inspired", ur: "Bollywood andaaz" }, blurb: { en: "Rich maroon and magenta with golden cinema accents.", ur: "Gehra maroon aur magenta, sunehri cinema jhalak." }, swatch: ["#9B1B4B", "#FFF7EE", "#F5C451", "#E85D9E", "#5B1A3A"] },
-  { id: "academy", name: { en: "Magical Academy", ur: "Jadui Academy" }, blurb: { en: "Jewel tones on parchment, with a scholarly feel.", ur: "Parchment par jewel rang, ilmi mahol." }, swatch: ["#2E4A7D", "#F6EFDF", "#7A1F3D", "#C9A227", "#2F6B4F"] },
+  { id: "pastel", name: { en: "Pastel", ur: "Pastel" }, blurb: { en: "Soft lavender, pink, mint and cream.", ur: "Halka lavender, gulabi, mint aur cream." }, swatch: ["#6D5FC0", "#FBF8FF", "#E3DCF2", "#F9D5E5", "#F0A7B8"] },
+  { id: "minimal", name: { en: "Minimalist", ur: "Minimalist" }, blurb: { en: "Clean neutrals and fewer decorations.", ur: "Saaf neutral rang aur kam sajawat." }, swatch: ["#2F3B3D", "#FFFFFF", "#F3F4F4", "#E3E6E6", "#B9A26A"] },
+  { id: "vibrant", name: { en: "Vibrant", ur: "Vibrant" }, blurb: { en: "Bold magenta and sunshine yellow, rounded buttons.", ur: "Tez magenta aur dhoop jaisa peela, gol buttons." }, swatch: ["#C2255C", "#FFFAF3", "#FDEEDD", "#F9C6D8", "#FFB703"] },
+  { id: "bollywood", name: { en: "Bollywood-inspired", ur: "Bollywood andaaz" }, blurb: { en: "Rich maroon and magenta with golden cinema accents.", ur: "Gehra maroon aur magenta, sunehri cinema jhalak." }, swatch: ["#A4133C", "#FFF7EC", "#FBE8CF", "#F4C1CF", "#F2A20C"] },
+  { id: "academy", name: { en: "Magical Academy", ur: "Jadui Academy" }, blurb: { en: "Deep indigo and gold on parchment, serif headings.", ur: "Gehra indigo aur sona parchment par, serif headings." }, swatch: ["#3B2F7A", "#F7F4EC", "#ECE5D2", "#DCD6F0", "#C9A227"] },
 ];
 
 export const MODES: { id: Mode; name: Bi }[] = [
