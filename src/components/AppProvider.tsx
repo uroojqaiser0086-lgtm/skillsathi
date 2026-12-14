@@ -31,7 +31,12 @@ type AppState = {
   /** admin unlocks everything (only when the admin turned preview on) */
   adminPreview: boolean;
   setAdminPreview: (on: boolean) => void;
+  /** public app settings from the admin console */
+  appSettings: AppSettings;
 };
+
+export type AppSettings = { sequentialLessons: Record<string, boolean>; defaultTheme: string; askSathi: boolean };
+const DEFAULT_SETTINGS: AppSettings = { sequentialLessons: {}, defaultTheme: "original", askSathi: true };
 
 const Ctx = createContext<AppState | null>(null);
 const LANG_KEY = "skillsathi-lang";
@@ -47,6 +52,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   const [appearance, setAppearanceState] = useState<Appearance>({ theme: "original", mode: "system" });
   const [previewCookie, setPreviewCookie] = useState(false);
+  const [appSettings, setAppSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const loading = useRef<Promise<void> | null>(null);
 
   const refresh = useCallback(async () => {
@@ -73,7 +79,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setProgress(pg);
         setUsage(us);
         setLoadError(null);
-        // The profile's saved appearance wins over this browser's copy (cross-device consistency).
+        // Admin-console settings (read-only for learners).
+        let defaultTheme = "original";
+        if (isSupabaseMode) {
+          const { data: rows } = await browserSupabase().from("app_settings").select("key, value");
+          const m = new Map((rows ?? []).map((r) => [r.key as string, r.value as unknown]));
+          defaultTheme = typeof m.get("default_theme") === "string" ? (m.get("default_theme") as string) : "original";
+          setAppSettings({
+            sequentialLessons: (m.get("sequential_lessons") as Record<string, boolean>) ?? {},
+            defaultTheme,
+            askSathi: m.get("ask_sathi_enabled") !== false,
+          });
+        }
+        let hasLocal = false;
+        try {
+          hasLocal = Boolean(localStorage.getItem("ss-appearance"));
+        } catch {}
+        // The profile's saved appearance wins over this browser's copy (cross-device consistency);
+        // with neither, the admin's default theme applies.
+        if (!pr?.preferences?.theme && !hasLocal && defaultTheme !== "original") {
+          const a = { ...readLocalAppearance(), theme: defaultTheme as Appearance["theme"] };
+          setAppearanceState(a);
+          applyAppearance(a, false);
+        }
         if (pr?.preferences?.theme || pr?.preferences?.mode) {
           const a = { ...readLocalAppearance(), ...(pr.preferences.theme ? { theme: pr.preferences.theme as Appearance["theme"] } : {}), ...(pr.preferences.mode ? { mode: pr.preferences.mode } : {}) };
           setAppearanceState(a);
@@ -102,11 +130,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {}
     const a = readLocalAppearance();
     setAppearanceState(a);
-    applyAppearance(a);
+    applyAppearance(a, false);
     setPreviewCookie(/(?:^|; )ss_admin_preview=1/.test(document.cookie));
     // follow the system setting live when the learner chose "System"
     const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const onSys = () => applyAppearance(readLocalAppearance());
+    const onSys = () => applyAppearance(readLocalAppearance(), false);
     mq?.addEventListener?.("change", onSys);
     refresh();
     if (!isSupabaseMode) return;
@@ -197,8 +225,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       savePreferences,
       adminPreview,
       setAdminPreview,
+      appSettings,
     }),
-    [ready, user, profile, stats, progress, usage, loadError, lang, setLang, refresh, signOut, appearance, setAppearance, savePreferences, adminPreview, setAdminPreview],
+    [ready, user, profile, stats, progress, usage, loadError, lang, setLang, refresh, signOut, appearance, setAppearance, savePreferences, adminPreview, setAdminPreview, appSettings],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

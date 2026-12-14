@@ -13,5 +13,8 @@ export async function getRequestUser(req: Request): Promise<{ id: string; email:
   const token = auth?.toLowerCase().startsWith("bearer ") ? auth.slice(7).trim() : undefined;
   const { data, error } = await client.auth.getUser(token);
   if (error || !data.user) return null;
+  // Suspended accounts (set in the admin console) can't use any API.
+  const { data: prof } = await client.from("profiles").select("suspended").eq("id", data.user.id).maybeSingle();
+  if (prof?.suspended) return null;
   return { id: data.user.id, email: data.user.email ?? "", client };
 }

@@ -3,6 +3,7 @@
 // courses, confidence and progress (their own data only) and the real lesson catalogue, so it can
 // recommend actual lessons and practice pages. Uses the existing n8n + AI usage safeguards.
 import { randomUUID } from "node:crypto";
+import { getSetting } from "@/lib/server/settings";
 import { tutorLimit, type PlanId } from "@/config/plans";
 import { AI_MODEL_NAME } from "@/config/ai";
 import { costOf } from "@/lib/server/aiCost";
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
   const ctx = c.ctx;
   if (ctx.demo || !askSathiConfigured()) return json({ ok: false, code: "offline", message: OFFLINE }, 503);
   const { admin, userId } = ctx;
+  if (!(await getSetting(admin, "ask_sathi_enabled", true))) return json({ ok: false, code: "offline", message: OFFLINE }, 503);
 
   const [{ data: prof }, { data: courses }, { data: attempts }] = await Promise.all([
     admin.from("profiles").select("plan, full_name, preferred_language, learning_goals").eq("id", userId).single(),

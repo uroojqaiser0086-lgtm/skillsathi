@@ -1,4 +1,5 @@
 import "server-only";
+import { getSetting } from "./settings";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AI_BURST_PER_MINUTE, AI_GLOBAL_DAILY_CAP, AI_RESERVATION_TTL_S, type AiFeature } from "@/config/ai";
 import type { Bi } from "@/lib/types";
@@ -31,6 +32,9 @@ export async function reserveAi(
   admin: SupabaseClient,
   opts: { requestId: string; userId: string | null; feature: AiFeature; monthlyLimit: number | null },
 ): Promise<ReserveOutcome> {
+  // Admin switch: AI features can be paused from the admin console without a deploy.
+  if (!(await getSetting(admin, "ai_enabled", true)))
+    return { ok: false, code: "ai_unavailable", status: 503, message: { en: "AI features are paused by the SkillSathi team right now. Please try again later.", ur: "SkillSathi team ne AI features abhi rok diye hain. Baad mein koshish karein." } };
   const { data, error } = await admin.rpc("reserve_ai_call", {
     p_request_id: opts.requestId,
     p_user_id: opts.userId,

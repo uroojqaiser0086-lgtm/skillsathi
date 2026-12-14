@@ -4,6 +4,7 @@
 // destinations inline; smaller screens get a menu. Right side: Ask Sathi, light/dark, XP and
 // streak, and the profile menu.
 import Link from "next/link";
+import { AnnouncementBar, SuspendedNotice } from "./AnnouncementBar";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BarChart3, BookOpen, Briefcase, CalendarClock, ChevronDown, Dumbbell, FolderKanban, History, Home, LogOut, Megaphone, Menu, Moon, Palette, Settings, ShieldCheck, Sheet, Sparkles, Sun, Trophy, User, X, Award } from "lucide-react";
@@ -143,6 +144,8 @@ export function GlobalNav() {
           })}
         </nav>
       </header>
+      <AnnouncementBar />
+      <SuspendedNotice />
 
       {drawer && (
         <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" aria-label={p({ en: "Menu", ur: "Menu" })}>

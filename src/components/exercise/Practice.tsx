@@ -31,7 +31,7 @@ export type GymMode = {
 };
 
 export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: GymMode }) {
-  const { t, p, progress, refresh, adminPreview } = useApp();
+  const { t, p, progress, refresh, adminPreview, appSettings } = useApp();
   const { course, lesson, next } = bundle;
   const exercises = useMemo(() => lesson.exercises ?? [], [lesson.exercises]);
   const { subs } = useSubmissions({ lessonId: lesson.id });
@@ -41,7 +41,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
 
-  const state = gym ? "available" : lessonStates(course, progress, adminPreview).get(lesson.id) ?? "locked";
+  const state = gym ? "available" : lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false).get(lesson.id) ?? "locked";
   const ex = exercises[i];
   const slot: Slot = (ex && slots[ex.id]) || { draft: "", result: null, busy: false, followUp: "" };
   const result = slot.result;

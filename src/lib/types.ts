@@ -68,6 +68,8 @@ export type Profile = {
   learningGoals: string[];
   plan: PlanId;
   isAdmin: boolean;
+  /** set by an admin; suspended accounts can't use the app */
+  suspended?: boolean;
   onboardedAt: string | null;
   createdAt: string;
   preferences: Preferences;

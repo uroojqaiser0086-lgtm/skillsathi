@@ -35,13 +35,14 @@ export function readLocalAppearance(): Appearance {
 }
 
 /** Applies a theme and mode to <html> right away and remembers it in this browser. */
-export function applyAppearance(a: Appearance) {
+export function applyAppearance(a: Appearance, persist = true) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   root.dataset.theme = a.theme;
   const dark = a.mode === "dark" || (a.mode === "system" && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   root.classList.toggle("dark", Boolean(dark));
   root.style.colorScheme = dark ? "dark" : "light";
+  if (!persist) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(a));
   } catch {}

@@ -13,8 +13,8 @@ import { learnFor } from "@content/learn";
 
 /** The course path, drawn as a route with stations (lessons). */
 export function LearningPath({ course }: { course: PublicCourse }) {
-  const { t, p, progress, adminPreview } = useApp();
-  const states = lessonStates(course, progress, adminPreview);
+  const { t, p, progress, adminPreview, appSettings } = useApp();
+  const states = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false);
   const cc = courseCompletion(course, progress);
 
   const hasLearn = Boolean(learnFor(course.slug));

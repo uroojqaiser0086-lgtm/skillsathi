@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { audit, requireAdmin } from "@/lib/server/adminGuard";
 
 const VERDICTS = ["correct", "partly", "incorrect", "unsure"];
 
@@ -21,5 +22,7 @@ export async function resolveReview(formData: FormData) {
     .from("review_queue")
     .update({ status: "resolved", resolved_at: new Date().toISOString(), resolved_by: u.user.id, admin_verdict: verdict, admin_note: note || null })
     .eq("id", id);
+  const ctx = await requireAdmin();
+  if (ctx) await audit(ctx, "review.resolve", "review", id, { verdict });
   revalidatePath("/admin");
 }

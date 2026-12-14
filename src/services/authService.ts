@@ -227,6 +227,7 @@ type ProfileRow = {
   learning_goals: string[] | null;
   plan: Profile["plan"];
   is_admin: boolean;
+  suspended?: boolean | null;
   onboarded_at: string | null;
   created_at: string;
 };
@@ -241,6 +242,7 @@ function rowToProfile(r: ProfileRow): Profile {
     learningGoals: r.learning_goals ?? [],
     plan: r.plan ?? "free",
     isAdmin: Boolean(r.is_admin),
+    suspended: Boolean(r.suspended),
     onboardedAt: r.onboarded_at,
     createdAt: r.created_at,
     preferences: (r.preferences && typeof r.preferences === "object" ? r.preferences : {}) as Profile["preferences"],
