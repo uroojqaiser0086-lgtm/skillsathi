@@ -44,7 +44,10 @@ export function SathiPanel() {
     window.addEventListener(SATHI_EVENT, on);
     return () => window.removeEventListener(SATHI_EVENT, on);
   });
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs, busy]);
+  useEffect(() => {
+    // Braces matter: newer browsers return a Promise from scrollIntoView, and React must not get it back as a cleanup.
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs, busy]);
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
