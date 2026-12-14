@@ -1,6 +1,7 @@
 "use client";
 // Weekly league: learners ranked by XP earned since Monday (Pakistan time).
 import Link from "next/link";
+import { Avatar } from "./brand/Avatar";
 import { useEffect, useState } from "react";
 import { Crown, Loader2, Timer, Trophy, Zap } from "lucide-react";
 import { weeklyLeaderboard, type LeaderRow } from "@/services/leagueService";
@@ -28,7 +29,7 @@ function untilReset(now = new Date()) {
 }
 
 export function useLeaderboard() {
-  const { stats } = useApp();
+  const { stats, profile } = useApp();
   const [rows, setRows] = useState<LeaderRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -46,7 +47,7 @@ export function useLeaderboard() {
 const MEDAL = ["🥇", "🥈", "🥉"];
 
 export function Leaderboard() {
-  const { p } = useApp();
+  const { p, profile } = useApp();
   const { rows, error } = useLeaderboard();
   const me = rows?.find((r) => r.isMe);
   const myXp = me?.xp ?? 0;
@@ -107,7 +108,7 @@ export function Leaderboard() {
                   data-me={r.isMe || undefined}
                 >
                   <span className="w-9 shrink-0 text-center font-display text-lg font-extrabold text-muted">{MEDAL[r.rank - 1] ?? `#${r.rank}`}</span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-jade-100 font-extrabold text-jade-700">{r.name.charAt(0)}</span>
+                  {r.isMe ? <Avatar config={profile?.preferences?.avatar} size={36} label={p({ en: "Your avatar", ur: "Aap ka avatar" })} /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-jade-100 font-extrabold text-jade-700">{r.name.charAt(0)}</span>}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
                       {r.name} {r.isMe && <span className="text-xs font-bold text-gold-700">({p({ en: "you", ur: "aap" })})</span>}

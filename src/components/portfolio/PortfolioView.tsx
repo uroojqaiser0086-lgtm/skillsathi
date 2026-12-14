@@ -2,6 +2,8 @@
 // My Portfolio: achievements, competency report, best work, freelance results and certificates,
 // with a private/public switch and a shareable link.
 import { useEffect, useState } from "react";
+import { Avatar } from "../brand/Avatar";
+import { CvPanel } from "./CvPanel";
 import { Copy, Eye, EyeOff } from "lucide-react";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
@@ -65,8 +67,13 @@ export function PortfolioView() {
   return (
     <div className="mx-auto max-w-5xl space-y-6" data-testid="portfolio-page">
       <div className="card p-6">
-        <h1 className="text-3xl font-extrabold">{p({ en: "My Portfolio", ur: "Mera Portfolio" })}</h1>
-        <p className="mt-1 text-muted">{profile?.fullName}</p>
+        <div className="flex items-center gap-4">
+          <Avatar config={profile?.preferences?.avatar} size={64} label={p({ en: "Your avatar", ur: "Aap ka avatar" })} />
+          <div>
+            <h1 className="text-3xl font-extrabold">{p({ en: "My Portfolio", ur: "Mera Portfolio" })}</h1>
+            <p className="mt-1 text-muted">{profile?.fullName}</p>
+          </div>
+        </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block text-sm font-semibold">
             {p({ en: "Headline", ur: "Headline" })}
@@ -98,6 +105,7 @@ export function PortfolioView() {
         )}
         <p className="mt-2 text-xs text-muted">{p({ en: "The public page shows your name, headline, bio, results, achievements and certificates. It never shows your answers, chats or email.", ur: "Public page par naam, headline, taaruf, nataij, kamyabiyan aur certificates. Aap ke jawab, chats ya email kabhi nahi." })}</p>
       </div>
+      <CvPanel />
       <PortfolioSections d={d} p={p} onToggleHide={(id) => save({ hidden: d.hidden.includes(id) ? d.hidden.filter((x) => x !== id) : [...d.hidden, id] })} />
     </div>
   );

@@ -5,6 +5,7 @@ import { createAdminSupabase } from "@/lib/supabase/server";
 import { isSupabaseMode } from "@/lib/mode";
 import { getJob } from "@content/freelance";
 import { Logo } from "@/components/Logo";
+import { Avatar, sanitizeAvatar } from "@/components/brand/Avatar";
 import { PortfolioSections, type PortfolioData } from "@/components/portfolio/PortfolioSections";
 import type { Best } from "@/lib/portfolio/report";
 import { LAB_META, type Lab } from "@/lib/portfolio/catalog";
@@ -21,12 +22,15 @@ export default async function PublicPortfolio({ params }: { params: Promise<{ sl
   if (!pf || !pf.is_public) notFound();
   const uid = pf.user_id as string;
   const [prof, att, con, certs, labCerts] = await Promise.all([
-    admin.from("profiles").select("full_name").eq("id", uid).single(),
+    admin.from("profiles").select("full_name, preferences").eq("id", uid).single(),
     admin.from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").eq("user_id", uid).neq("lab", "learn").limit(3000),
     admin.from("freelance_contracts").select("job_slug, stage, rating").eq("user_id", uid).eq("stage", "completed").limit(50),
     admin.from("certificates").select("id, score, issued_at, course:courses(name)").eq("user_id", uid),
     admin.from("lab_certificates").select("id, lab, score, issued_at").eq("user_id", uid),
   ]);
+  // A CV appears only if the learner chose to show it; the link is signed and expires in an hour.
+  const { data: cvRow } = await admin.from("cv_files").select("path, file_name, shared").eq("user_id", uid).maybeSingle();
+  const cvUrl = cvRow?.shared ? (await admin.storage.from("cvs").createSignedUrl(cvRow.path, 3600, { download: cvRow.file_name })).data?.signedUrl ?? null : null;
   const best: Record<string, Best> = {};
   for (const r of att.data ?? []) {
     const b = (best[r.exercise_id] ??= { id: r.exercise_id, lab: r.lab, best: 0, passed: false, attempts: 0, lastAt: r.created_at });
@@ -51,9 +55,15 @@ export default async function PublicPortfolio({ params }: { params: Promise<{ sl
       <div className="mx-auto max-w-5xl space-y-6">
         <Logo href="/" />
         <header className="card p-6">
-          <h1 className="text-3xl font-extrabold">{prof.data?.full_name ?? "SkillSathi learner"}</h1>
+          <div className="flex items-center gap-4">
+            <Avatar config={sanitizeAvatar((prof.data?.preferences as { avatar?: unknown } | null)?.avatar)} size={72} label="Avatar" />
+            <h1 className="text-3xl font-extrabold">{prof.data?.full_name ?? "SkillSathi learner"}</h1>
+          </div>
           {pf.headline && <p className="mt-1 text-lg font-semibold">{pf.headline}</p>}
           {pf.bio && <p className="mt-2 whitespace-pre-line text-muted">{pf.bio}</p>}
+          {cvUrl && (
+            <a href={cvUrl} className="btn btn-ghost btn-sm mt-4" rel="nofollow noopener">Download CV</a>
+          )}
           <p className="mt-3 text-xs text-muted">Results from SkillSathi practical labs. Businesses and freelance clients are simulated for practice.</p>
         </header>
         <PortfolioSections d={d} p={p} publicView />
