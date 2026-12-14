@@ -33,7 +33,7 @@ export async function loadAllBest(): Promise<Record<string, Best>> {
       return fold(rows);
     });
   }
-  const { data, error } = await browserSupabase().from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").order("created_at", { ascending: false }).limit(3000);
+  const { data, error } = await browserSupabase().from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").neq("lab", "learn").order("created_at", { ascending: false }).limit(3000);
   if (error) throw new Error(error.message);
   return fold((data ?? []) as Row[]);
 }

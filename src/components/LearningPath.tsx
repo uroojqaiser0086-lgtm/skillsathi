@@ -8,6 +8,8 @@ import { CertificateCard } from "./CertificateCard";
 import { ProgressBar } from "./ui";
 import { CourseTabs } from "./lab/CourseTabs";
 import { CourseLevels } from "./CourseLevels";
+import { LearnOverview } from "./learn/LearnOverview";
+import { learnFor } from "@content/learn";
 
 /** The course path, drawn as a route with stations (lessons). */
 export function LearningPath({ course }: { course: PublicCourse }) {
@@ -15,12 +17,18 @@ export function LearningPath({ course }: { course: PublicCourse }) {
   const states = lessonStates(course, progress, adminPreview);
   const cc = courseCompletion(course, progress);
 
+  const hasLearn = Boolean(learnFor(course.slug));
   return (
     <div className="mx-auto max-w-3xl">
-      <CourseTabs courseSlug={course.slug} active="learn" />
-      <div className="card jaali-light p-6">
+      <header className="mb-4">
         <h1 className="text-3xl font-extrabold">{p(course.name)}</h1>
         <p className="mt-1 text-muted">{p(course.description)}</p>
+      </header>
+      <CourseTabs courseSlug={course.slug} active="learn" />
+      {hasLearn && <LearnOverview courseSlug={course.slug} />}
+      <div className={`card p-6 ${hasLearn ? "mt-10" : ""}`} id="graded">
+        <h2 className="text-2xl font-extrabold">{hasLearn ? p({ en: "Graded practice and certificate", ur: "Graded practice aur certificate" }) : p({ en: "Course path", ur: "Course ka raasta" })}</h2>
+        <p className="mt-1 text-sm text-muted">{p({ en: "Short exercises marked by SkillSathi. These count towards mastery and the course certificate; reading lessons alone does not.", ur: "SkillSathi ki check ki hui mashqen. Yeh mastery aur certificate mein ginti hain; sirf lessons parhna nahi." })}</p>
         <div className="mt-4 flex items-center gap-3">
           <ProgressBar value={cc.pct} label={t("courseCompletion")} />
           <span className="shrink-0 text-sm font-bold">{cc.pct}%</span>

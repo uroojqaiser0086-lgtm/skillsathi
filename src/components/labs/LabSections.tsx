@@ -2,6 +2,8 @@
 // Practical-lab work inside History and the Mistake Gym, so all four labs and the projects show up
 // alongside lesson questions.
 import Link from "next/link";
+import { lessonsForExercise } from "../learn/ConceptDrawer";
+import { lessonHref } from "@content/learn";
 import { useEffect, useState } from "react";
 import { CheckCircle2, FlaskConical, RotateCcw, XCircle } from "lucide-react";
 import { formatDate } from "@/lib/dates";
@@ -94,6 +96,9 @@ export function LabGymSection() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 flex-1 font-semibold">{p(info.title)}</span>
                 <span className="text-xs text-muted">{p(info.labLabel)} · {p({ en: "best", ur: "behtareen" })} {o.best}% · {o.attempts} {p({ en: "tries", ur: "koshishen" })}</span>
+                {lessonsForExercise(o.id).slice(0, 1).map((x) => (
+                  <Link key={x.lesson.id} href={lessonHref(x.course, x.lesson.id)} className="btn btn-ghost btn-sm" data-testid={`gym-learn-${o.id}`}>{p({ en: "Learn this concept", ur: "Concept seekhein" })}</Link>
+                ))}
                 <Link href={info.href} className="btn btn-ghost btn-sm inline-flex items-center gap-1"><RotateCcw className="h-3.5 w-3.5" aria-hidden /> {p({ en: "Retry", ur: "Dobara" })}</Link>
               </div>
               {o.misses.length > 0 && (

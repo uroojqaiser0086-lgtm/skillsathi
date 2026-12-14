@@ -22,7 +22,7 @@ export default async function PublicPortfolio({ params }: { params: Promise<{ sl
   const uid = pf.user_id as string;
   const [prof, att, con, certs, labCerts] = await Promise.all([
     admin.from("profiles").select("full_name").eq("id", uid).single(),
-    admin.from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").eq("user_id", uid).limit(3000),
+    admin.from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").eq("user_id", uid).neq("lab", "learn").limit(3000),
     admin.from("freelance_contracts").select("job_slug, stage, rating").eq("user_id", uid).eq("stage", "completed").limit(50),
     admin.from("certificates").select("id, score, issued_at, course:courses(name)").eq("user_id", uid),
     admin.from("lab_certificates").select("id, lab, score, issued_at").eq("user_id", uid),
