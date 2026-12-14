@@ -6,7 +6,7 @@ import { Check, Eye, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
 import { courseMeta } from "@/lib/courseMeta";
 import { DEFAULT_APPEARANCE, MODES, THEMES } from "@/lib/themes";
 import type { Confidence, CourseChoice, PublicCourse } from "@/lib/types";
-import * as courseService from "@/services/courseService";
+import { fetchCourses } from "@/services/courseClient";
 import { CONFIDENCE, listCourseChoices, saveCourseChoices } from "@/services/courseChoiceService";
 import { useApp } from "../AppProvider";
 import { Sathi, sathiFor } from "../brand/Sathi";
@@ -29,7 +29,7 @@ export function SettingsView() {
   const [saved, setSaved] = useState<string | null>(null);
 
   useEffect(() => {
-    courseService.listCourses().then(setCourses).catch(() => setCourses([]));
+    fetchCourses().then(setCourses).catch(() => setCourses([]));
     listCourseChoices().then(setChoices).catch(() => {});
   }, []);
 

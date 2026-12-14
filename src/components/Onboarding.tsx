@@ -11,7 +11,7 @@ import { courseMeta, DIFFICULTY } from "@/lib/courseMeta";
 import { MODES, THEMES } from "@/lib/themes";
 import type { Confidence, Lang, Profile, PublicCourse } from "@/lib/types";
 import * as authService from "@/services/authService";
-import * as courseService from "@/services/courseService";
+import { fetchCourses } from "@/services/courseClient";
 import { CONFIDENCE, listCourseChoices, saveCourseChoices } from "@/services/courseChoiceService";
 import * as progressService from "@/services/progressService";
 import { useApp } from "./AppProvider";
@@ -36,7 +36,7 @@ export function Onboarding() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    courseService.listCourses().then(setCourses).catch(() => setCourses([]));
+    fetchCourses().then(setCourses).catch(() => setCourses([]));
     listCourseChoices()
       .then((cs) => setPicked(Object.fromEntries(cs.filter((c) => c.active).map((c) => [c.courseSlug, c.confidence]))))
       .catch(() => {});
