@@ -35,7 +35,8 @@ export function GigsList() {
     <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold">{p({ en: "My gigs", ur: "Meri gigs" })}</h1>
+          <div className="mb-2 flex items-center gap-2"><span className="logo-orb" style={{ ["--z" as string]: "40px" }}><img src="/brand/fiverr.png" alt="Fiverr logo" /></span><span className="eyebrow">{p({ en: "Fiverr-style gigs", ur: "Fiverr jaisi gigs" })}</span></div>
+          <h1 className="text-3xl font-bold">{p({ en: "My gigs", ur: "Meri gigs" })}</h1>
           <p className="mt-1 text-slate-600">{p({ en: "Services you sell at a fixed price, the way sellers do on Fiverr.", ur: "Fixed price par bechi jane wali services, jaise Fiverr par sellers karte hain." })}</p>
         </div>
         <LinkButton href="/freelance/gigs/new" data-testid="new-gig">

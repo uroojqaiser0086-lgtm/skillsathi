@@ -113,6 +113,14 @@ export function JobBoard() {
   );
 
   return (
+    <>
+    <div className="mb-5 flex items-center gap-3">
+      <span className="logo-orb" style={{ ["--z" as string]: "44px" }}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/upwork.png" alt="Upwork logo" /></span>
+      <div>
+        <p className="eyebrow">{p({ en: "Upwork-style job board", ur: "Upwork jaisa job board" })}</p>
+        <p className="font-display text-2xl font-bold">{p({ en: "Find work", ur: "Kaam dhoondein" })}</p>
+      </div>
+    </div>
     <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_300px]">
       <aside className="hidden lg:block">
         <h2 className="mb-4 text-lg font-bold">{p({ en: "Filter by", ur: "Filter" })}</h2>
@@ -220,6 +228,7 @@ export function JobBoard() {
         </div>
       )}
     </div>
+    </>
   );
 }
 

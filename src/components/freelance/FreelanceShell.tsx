@@ -13,6 +13,8 @@ import { useFreelance } from "./FreelanceProvider";
 import { SathiPanel } from "./SathiPanel";
 import { SathiPanel as GlobalSathiPanel } from "../sathi/SathiPanel";
 import { Avatar, ErrorBox, Toaster, cx } from "./ui";
+import { CourseTile, MiniLogos, SimBadge } from "../ds/bits";
+import { AmbientSkills } from "../ds/ambient";
 
 const NAV = [
   { href: "/freelance", label: { en: "Dashboard", ur: "Dashboard" }, icon: LayoutDashboard, exact: true },
@@ -56,12 +58,16 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7f8f6] text-slate-900">
+    <div className="min-h-screen text-slate-900" data-course="free">
       <GlobalNav />
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-[rgb(122_85_8/.12)] bg-white/85 backdrop-blur dark:bg-[#132223]/90">
         <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
           <div className="flex shrink-0 items-center gap-3">
-            <Link href="/freelance" className="text-sm font-bold text-slate-800">{p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}</Link>
+            <Link href="/freelance" className="flex min-h-[44px] items-center gap-2.5 font-display text-[1.05rem] font-bold text-slate-800">
+              <CourseTile id="free" size={34} />
+              <span className="hidden sm:inline">{p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}</span>
+              <span className="hidden items-center gap-1 xl:inline-flex"><MiniLogos keys={["fiverr", "upwork"]} size={20} /></span>
+            </Link>
           </div>
           <nav className="ml-2 hidden items-center gap-1 lg:flex" aria-label={p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}>
             {NAV.slice(1).map((n) => (
@@ -69,12 +75,14 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active(n.href, n.exact) ? "page" : undefined}
-                className={cx("relative rounded-lg px-3 py-2 text-[15px] font-medium transition", active(n.href, n.exact) ? "text-jade-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")}
+                className={cx("relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-2 text-[15px] font-semibold transition", active(n.href, n.exact) ? "text-[var(--ci)]" : "text-slate-600 hover:bg-white hover:text-slate-900")}
                 data-testid={`flnav-${n.href.split("/").pop()}`}
               >
                 {p(n.label)}
-                {n.href === "/freelance/proposals" && replies > 0 && <span className="ml-1.5 rounded-full bg-jade-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{replies}</span>}
-                {active(n.href, n.exact) && <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-jade-600" aria-hidden />}
+                {n.href === "/freelance/jobs" && <MiniLogos keys={["upwork"]} size={16} />}
+                {n.href === "/freelance/gigs" && <MiniLogos keys={["fiverr"]} size={16} />}
+                {n.href === "/freelance/proposals" && replies > 0 && <span className="ml-1.5 rounded-full bg-[var(--cc)] px-1.5 py-0.5 text-[10px] font-bold text-white">{replies}</span>}
+                {active(n.href, n.exact) && <span className="absolute inset-x-3 -bottom-[9px] h-0.5 rounded-full bg-[var(--cc)]" aria-hidden />}
               </Link>
             ))}
           </nav>
@@ -82,24 +90,24 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
             <label className="relative block">
               <span className="sr-only">{p({ en: "Search jobs", ur: "Jobs search karein" })}</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={p({ en: "Search jobs", ur: "Jobs search karein" })} className="h-10 w-full rounded-full border border-slate-300 bg-slate-50 pl-9 pr-4 text-sm outline-none focus:border-jade-500 focus:bg-white focus:ring-2 focus:ring-jade-500/20" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={p({ en: "Search jobs", ur: "Jobs search karein" })} className="h-11 w-full rounded-full border border-[rgb(122_85_8/.24)] bg-white pl-9 pr-4 text-base outline-none focus:border-[var(--cc)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--cc)_20%,transparent)] sm:text-sm" />
             </label>
           </form>
           <div className="ml-auto flex items-center gap-2 md:ml-0">
-            <button type="button" onClick={() => openSathi()} className="inline-flex h-10 items-center gap-2 rounded-full bg-iris-50 px-3.5 text-sm font-semibold text-iris-700 ring-1 ring-iris-100 transition hover:bg-iris-100" data-testid="sathi-open">
+            <button type="button" onClick={() => openSathi()} className="btn btn-sm !min-h-[40px] !bg-[var(--cc)] !text-white" data-testid="sathi-open">
               <Sparkles className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">{p({ en: "Freelance mentor", ur: "Freelance mentor" })}</span>
             </button>
-            <span className="hidden items-center gap-1 rounded-full bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800 ring-1 ring-amber-200 sm:inline-flex" title="XP" data-testid="fl-xp">
+            <span className="ss-xp !hidden sm:!inline-flex" title="XP" data-testid="fl-xp">
               <Zap className="h-4 w-4" aria-hidden /> {stats?.totalXp ?? 0}
             </span>
             <div className="relative" ref={menuRef}>
-              <button type="button" onClick={() => setMenu((m) => !m)} aria-label={p({ en: "Account menu", ur: "Account menu" })} className="flex items-center gap-1 rounded-full p-0.5 hover:bg-slate-100" aria-haspopup="menu" aria-expanded={menu} data-testid="fl-account">
+              <button type="button" onClick={() => setMenu((m) => !m)} aria-label={p({ en: "Account menu", ur: "Account menu" })} className="flex min-h-[44px] items-center gap-1 rounded-full p-0.5 hover:bg-white" aria-haspopup="menu" aria-expanded={menu} data-testid="fl-account">
                 <Avatar choice={state?.profile?.avatar} name={name} size={36} online />
                 <ChevronDown className="hidden h-4 w-4 text-slate-500 sm:block" aria-hidden />
               </button>
               {menu && (
-                <div role="menu" className="absolute right-0 top-12 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                <div role="menu" className="ss-dropdown right-0 !top-12 w-64 !min-w-0 !p-0 py-2">
                   <div className="flex items-center gap-3 px-4 py-2">
                     <Avatar choice={state?.profile?.avatar} name={name} size={40} />
                     <div className="min-w-0">
@@ -132,31 +140,32 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         {/* Phones and tablets: scrollable tab row */}
-        <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-1.5 lg:hidden" aria-label={p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}>
+        <nav className="ss-tabs border-t border-[rgb(122_85_8/.1)] px-1.5 lg:hidden" aria-label={p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}>
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               aria-current={active(n.href, n.exact) ? "page" : undefined}
-              className={cx("flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold", active(n.href, n.exact) ? "bg-jade-50 text-jade-700" : "text-slate-600")}
+              className="focus-ring"
             >
               <n.icon className="h-4 w-4" aria-hidden />
               {p(n.label)}
-              {n.href === "/freelance/proposals" && replies > 0 && <span className="rounded-full bg-jade-600 px-1.5 text-[10px] font-bold text-white">{replies}</span>}
+              {n.href === "/freelance/proposals" && replies > 0 && <span className="rounded-full bg-[var(--cc)] px-1.5 text-[10px] font-bold text-white">{replies}</span>}
             </Link>
           ))}
         </nav>
       </header>
-      <div className="border-b border-amber-200 bg-amber-50">
-        <p className="mx-auto max-w-[1320px] px-4 py-1.5 text-center text-xs text-amber-900 sm:px-6">
-          <strong>{p({ en: "Practice simulation.", ur: "Practice simulation." })}</strong>{" "}
+      <div className="border-b border-[rgb(122_85_8/.12)] bg-[var(--ct)]">
+        <p className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-center gap-2 px-4 py-1.5 text-center text-xs text-[var(--ci)] sm:px-6">
+          <SimBadge>{p({ en: "Practice simulation", ur: "Practice simulation" })}</SimBadge>
           {p({
             en: "Clients, jobs, ratings and payments here are fictional. Nothing is posted to Fiverr or Upwork.",
             ur: "Yahan clients, jobs, ratings aur payments farzi hain. Fiverr ya Upwork par kuch post nahi hota.",
           })}
         </p>
       </div>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
+      <AmbientSkills course="free" max={2} opacity={0.28} />
+      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
       <SathiPanel />
       <GlobalSathiPanel />
       <Toaster />
