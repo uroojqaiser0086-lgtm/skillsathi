@@ -13,7 +13,8 @@ import { LEARN } from "@content/learn";
 import { LabMetrics } from "@/components/admin/LabMetrics";
 import { ConfirmSubmit, PreviewSwitch } from "@/components/admin/AdminClient";
 import { resolveReview } from "./actions";
-import { createAnnouncement, deleteAnnouncement, setAnnouncementActive, setCourseDifficulty, setCourseStatus, setDefaultTheme, setSequential, setSwitch, setUserAdmin, setUserPlan, setUserSuspended } from "./console-actions";
+import { AdminAccess, CourseMonitor, CoursesAdmin, StudentDetail } from "./course-admin";
+import { createAnnouncement, deleteAnnouncement, setAnnouncementActive, setCourseDifficulty, setDefaultTheme, setSequential, setSwitch, setUserAdmin, setUserPlan, setUserSuspended } from "./console-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin · SkillSathi" };
@@ -26,6 +27,7 @@ const money = (usd: number) => `$${usd.toFixed(4)} (Rs ${(usd * PKR_PER_USD).toF
 const SECTIONS = [
   ["overview", "Overview"],
   ["users", "Users"],
+  ["admins", "Admin Access"],
   ["courses", "Courses"],
   ["access", "Access & Difficulty"],
   ["analytics", "Learning Analytics"],
@@ -64,7 +66,7 @@ const Stat = ({ k, v }: { k: string; v: string | number }) => (
 );
 const Sel = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className="rounded-lg border-2 border-line bg-white p-1.5 text-sm text-ink" />;
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; u?: string; c?: string }> }) {
   if (!isSupabaseMode) return <Denied text="The admin console needs Supabase. It is not available in demo mode." />;
   const ctx = await requireAdmin();
   if (!ctx) return <Denied text="Your account does not have admin access." />;
@@ -87,8 +89,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <main className="min-w-0 flex-1 space-y-6">
         <h1 className="text-3xl font-extrabold">{SECTIONS.find(([k]) => k === s)![1]}</h1>
         {s === "overview" && <Overview ctx={ctx} />}
-        {s === "users" && <Users ctx={ctx} q={sp.q ?? ""} />}
-        {s === "courses" && <Courses ctx={ctx} />}
+        {s === "users" && (sp.u ? <StudentDetail ctx={ctx} id={sp.u} /> : <Users ctx={ctx} q={sp.q ?? ""} />)}
+        {s === "admins" && <AdminAccess ctx={ctx} />}
+        {s === "courses" && (sp.c ? <CourseMonitor ctx={ctx} slug={sp.c} /> : <CoursesAdmin ctx={ctx} />)}
         {s === "access" && <Access ctx={ctx} />}
         {s === "analytics" && <Analytics ctx={ctx} />}
         {s === "grading" && <Grading ctx={ctx} />}
@@ -193,7 +196,7 @@ async function Users({ ctx, q }: { ctx: AdminCtx; q: string }) {
               return (
                 <tr key={u.id} className={`border-b border-line align-top last:border-0 ${u.suspended ? "bg-coral-50" : ""}`}>
                   <td className="py-2 pr-2">
-                    <div className="font-semibold">{u.full_name || "(no name)"} {u.is_admin && <span className="rounded bg-iris-100 px-1 text-[10px] font-bold text-iris-700">ADMIN</span>} {u.suspended && <span className="rounded bg-coral-100 px-1 text-[10px] font-bold text-coral-700">SUSPENDED</span>}</div>
+                    <div className="font-semibold"><Link href={`/admin?s=users&u=${u.id}`} className="text-jade-700 hover:underline">{u.full_name || "(no name)"}</Link> {u.is_admin && <span className="rounded bg-iris-100 px-1 text-[10px] font-bold text-iris-700">ADMIN</span>} {u.suspended && <span className="rounded bg-coral-100 px-1 text-[10px] font-bold text-coral-700">SUSPENDED</span>}</div>
                     <div className="text-xs text-muted">{u.email} · joined {new Date(u.created_at).toLocaleDateString("en-GB")}</div>
                     {u.suspended && u.suspended_reason && <div className="text-xs text-coral-700">Reason: {u.suspended_reason}</div>}
                   </td>
@@ -243,41 +246,6 @@ async function courseRows(db: AdminCtx["db"]) {
     db.from("user_courses").select("course_slug, confidence, active").limit(20000),
   ]);
   return { courses: courses.data ?? [], picks: picks.data ?? [] };
-}
-
-async function Courses({ ctx }: { ctx: AdminCtx }) {
-  const { courses, picks } = await courseRows(ctx.db);
-  const { data: lessons } = await ctx.db.from("lessons").select("id, module:modules(course_id)").limit(5000);
-  const lessonCount = (courseId: string) => (lessons ?? []).filter((l) => (l.module as unknown as { course_id: string } | null)?.course_id === courseId).length;
-  return (
-    <Card title="Courses" sub="Status controls whether learners see a course (draft and archived are hidden). Learn lessons live in code; graded lessons and exercises live in the database." id="admin-courses">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead><tr className="border-b-2 border-line text-left text-muted"><th className="py-2">Course</th><th className="text-right">Learn lessons</th><th className="text-right">Graded lessons</th><th className="text-right">Learners picked</th><th>Status</th></tr></thead>
-          <tbody>
-            {courses.map((c) => {
-              const learn = LEARN.find((l) => l.slug === c.slug);
-              return (
-                <tr key={c.id} className="border-b border-line last:border-0">
-                  <td className="py-2"><div className="font-semibold">{(c.name as Bi).en}</div><div className="text-xs text-muted">{c.slug}</div></td>
-                  <td className="py-2 text-right">{learn ? `${learn.modules.reduce((a, m) => a + m.lessons.length, 0)} in ${learn.modules.length} modules` : "-"}</td>
-                  <td className="py-2 text-right">{lessonCount(c.id)}</td>
-                  <td className="py-2 text-right">{picks.filter((p) => p.course_slug === c.slug && p.active).length}</td>
-                  <td className="py-2">
-                    <form action={setCourseStatus} className="flex items-center gap-1">
-                      <input type="hidden" name="slug" value={c.slug} />
-                      <Sel name="status" defaultValue={c.status} aria-label="Status"><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></Sel>
-                      <ConfirmSubmit confirm={`Change the status of ${c.slug}? Draft or archived hides it from learners (their work is kept).`}>Save</ConfirmSubmit>
-                    </form>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </Card>
-  );
 }
 
 async function Access({ ctx }: { ctx: AdminCtx }) {

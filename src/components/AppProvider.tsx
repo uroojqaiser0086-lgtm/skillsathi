@@ -51,7 +51,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lang, setLangState] = useState<Lang>("en");
   const [appearance, setAppearanceState] = useState<Appearance>({ theme: "original", mode: "system" });
-  const [previewCookie, setPreviewCookie] = useState(false);
+  // Admins preview by default; ss_admin_preview=0 means they chose the learner experience.
+  const [previewCookie, setPreviewCookie] = useState(true);
   const [appSettings, setAppSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const loading = useRef<Promise<void> | null>(null);
 
@@ -131,7 +132,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const a = readLocalAppearance();
     setAppearanceState(a);
     applyAppearance(a, false);
-    setPreviewCookie(/(?:^|; )ss_admin_preview=1/.test(document.cookie));
+    setPreviewCookie(!/(?:^|; )ss_admin_preview=0/.test(document.cookie));
     // follow the system setting live when the learner chose "System"
     const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
     const onSys = () => applyAppearance(readLocalAppearance(), false);
@@ -171,7 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setAdminPreview = useCallback((on: boolean) => {
     // The cookie is only a request: every server route re-checks profiles.is_admin before honouring it.
-    document.cookie = `ss_admin_preview=${on ? 1 : 0}; path=/; max-age=${on ? 60 * 60 * 24 * 30 : 0}; samesite=lax`;
+    document.cookie = `ss_admin_preview=${on ? 1 : 0}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
     setPreviewCookie(on);
   }, []);
   const adminPreview = Boolean(profile?.isAdmin && previewCookie);
