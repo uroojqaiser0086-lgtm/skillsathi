@@ -2,6 +2,7 @@
 // "Ask Sathi — Your AI Learning Companion": a side panel (desktop) / bottom sheet (mobile) that any
 // page can open. Answers in English or Roman Urdu and links only to real lessons and pages.
 // Lessons and labs stay usable without AI; this uses the learner's monthly Sathi allowance.
+import { AiText } from "../AiText";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BookOpen, Loader2, Send, X } from "lucide-react";
@@ -105,7 +106,7 @@ export function SathiPanel() {
             <div key={i} className={m.role === "you" ? "flex justify-end" : "flex gap-2"}>
               {m.role === "sathi" && <Sathi pose={m.error ? "support" : "explain"} size={30} title="" aria-hidden className="mt-1 shrink-0" />}
               <div className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${m.role === "you" ? "bg-jade-600 text-white" : m.error ? "bg-coral-50 text-coral-700" : "bg-iris-50 text-ink"}`} data-testid={m.role === "sathi" && !m.error ? "sathi-reply" : undefined}>
-                {m.text}
+                {m.role === "you" ? m.text : <AiText text={m.text} />}
                 {m.links && m.links.length > 0 && (
                   <div className="mt-2 flex flex-col gap-1.5">
                     {m.links.map((l) => (

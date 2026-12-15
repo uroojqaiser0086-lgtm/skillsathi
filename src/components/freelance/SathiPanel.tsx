@@ -2,6 +2,7 @@
 // Sathi, the Freelancing Lab mentor: a side panel on every page. It knows which page the
 // learner is on and sends their own profile, gig, job and proposal with each question, so
 // answers are about their work. Suggested questions change with the page.
+import { AiText } from "../AiText";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, Send, Sparkles, X } from "lucide-react";
 import { getJob, type Bi } from "@content/freelance";
@@ -155,15 +156,15 @@ export function SathiPanel() {
           )}
           {msgs.map((m, i) => (
             <div key={i} className={m.role === "you" ? "flex justify-end" : "flex justify-start"}>
-              <p
+              <div
                 className={cx(
                   "max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
                   m.role === "you" ? "rounded-br-md bg-jade-600 text-white" : m.role === "error" ? "bg-red-50 text-red-800" : "rounded-bl-md bg-slate-100 text-slate-900",
                 )}
                 data-testid={m.role === "mentor" ? "sathi-reply" : m.role === "error" ? "sathi-error" : undefined}
               >
-                {m.text}
-              </p>
+                {m.role === "you" ? m.text : <AiText text={m.text} />}
+              </div>
             </div>
           ))}
           {busy && (

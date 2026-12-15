@@ -80,8 +80,8 @@ export function ConceptDrawer({ exerciseId, tags = [] }: { exerciseId: string; t
   const l = cur.lesson;
   return (
     <>
-      <button type="button" onClick={() => { setSel(0); setOpen(true); }} className={`fixed bottom-4 left-4 z-40 inline-flex max-w-[80vw] items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold shadow-lg ${focus.length ? "animate-pulse bg-gold-400 text-ink hover:bg-gold-300" : "bg-jade-700 text-white hover:bg-jade-800"}`} data-testid="concept-open">
-        <BookOpen className="h-4 w-4 shrink-0" aria-hidden /> <span className="truncate">{focus.length ? p({ en: `Review: ${focus[0].lesson.title.en}`, ur: `Dobara parhein: ${focus[0].lesson.title.ur}` }) : p({ en: "Learn this concept", ur: "Yeh concept seekhein" })}</span>
+      <button type="button" onClick={() => { setSel(0); setOpen(true); }} title={focus.length ? p({ en: `Review: ${focus[0].lesson.title.en}`, ur: `Dobara parhein: ${focus[0].lesson.title.ur}` }) : p({ en: "Learn this concept", ur: "Yeh concept seekhein" })} className={`fixed left-0 top-1/2 z-40 inline-flex max-w-[60vw] -translate-y-1/2 items-center gap-2 rounded-r-xl py-2.5 pl-2 pr-3 text-sm font-bold shadow-lg sm:max-w-[16rem] ${focus.length ? "animate-pulse bg-gold-400 text-ink hover:bg-gold-300" : "bg-jade-700 text-white hover:bg-jade-800"}`} data-testid="concept-open">
+        <BookOpen className="h-4 w-4 shrink-0" aria-hidden /> <span className="sr-only truncate sm:not-sr-only">{focus.length ? p({ en: `Review: ${focus[0].lesson.title.en}`, ur: `Dobara parhein: ${focus[0].lesson.title.ur}` }) : p({ en: "Learn this concept", ur: "Yeh concept seekhein" })}</span>
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex justify-start" role="dialog" aria-modal="true" aria-label={p({ en: "Concept reference", ur: "Concept reference" })}>

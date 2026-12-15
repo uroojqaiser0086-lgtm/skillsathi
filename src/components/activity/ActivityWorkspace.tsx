@@ -1,6 +1,7 @@
 "use client";
 // Workspace for practice activities: the brief and data on the left, questions on the right.
 // "Check" runs the rules instantly; "Submit" re-grades on the server, saves and pays XP once.
+import { AiText } from "../AiText";
 import { fingerprint } from "@/lib/lab/random";
 import { instanceFor } from "@/lib/activity/instance";
 import { reportMistakes } from "../learn/ConceptDrawer";
@@ -312,7 +313,7 @@ function Mentor({ act, variant, itemId, answers, lang, onClose }: { act: Activit
       </div>
       <div className="flex-1 space-y-3 overflow-auto p-4 text-[14px]">
         {!msgs.length && <p className="rounded-lg bg-slate-50 p-3 text-[13px] text-slate-600">{p({ en: "Sathi sees the brief, the data and your answers with the automatic checks. It explains and gives hints; it won't hand you the answer.", ur: "Sathi brief, data aur aap ke jawab automatic checks ke saath dekhta hai. Woh samjhata aur hint deta hai; jawab nahi deta." })}</p>}
-        {msgs.map((m, i) => <div key={i} className={m.role === "you" ? "ml-8 rounded-lg bg-indigo-50 p-2.5" : "mr-4 whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5"} data-testid={m.role === "mentor" ? "act-mentor-reply" : undefined}>{m.text}</div>)}
+        {msgs.map((m, i) => <div key={i} className={m.role === "you" ? "ml-8 rounded-lg bg-indigo-50 p-2.5" : "mr-4 whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5"} data-testid={m.role === "mentor" ? "act-mentor-reply" : undefined}>{m.role === "you" ? m.text : <AiText text={m.text} />}</div>)}
         {busy && <p className="flex items-center gap-2 text-slate-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {p({ en: "Thinking…", ur: "Soch raha hai…" })}</p>}
         {err && <p className="rounded-lg bg-rose-50 p-2.5 text-[13px] text-rose-800" data-testid="act-mentor-error">{p(err)}</p>}
       </div>

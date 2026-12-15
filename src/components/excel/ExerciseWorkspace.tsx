@@ -3,6 +3,7 @@
 // Sathi Excel Mentor on demand. "Check" runs the deterministic checks instantly in the browser;
 // "Submit" sends the workbook to the server, which re-grades it, stores the attempt and pays XP
 // once. Work autosaves in this browser; "New dataset" gives a fresh, different dataset.
+import { AiText } from "../AiText";
 import { fingerprint } from "@/lib/lab/random";
 import Link from "next/link";
 import { reportMistakes } from "../learn/ConceptDrawer";
@@ -364,7 +365,7 @@ function MentorDrawer(props: { ex: Exercise; inst: Instance; variant: number; ta
       <div className="flex-1 space-y-3 overflow-auto p-4 text-[14px]">
         {!msgs.length && <p className="rounded-lg bg-slate-50 p-3 text-[13px] text-slate-600">{p({ en: "Sathi can see this task, your formulas in its cells and your last check. Ask why something is wrong, what a function does, or for feedback on your insights. The automatic checks decide your score; Sathi explains.", ur: "Sathi yeh task, is ke cells mein aap ke formulas aur aakhri check dekh sakta hai. Poochein kuch ghalat kyun hai, function kya karta hai, ya insights par feedback. Score automatic checks dete hain; Sathi samjhata hai." })}</p>}
         {msgs.map((m, i) => (
-          <div key={i} className={m.role === "you" ? "ml-8 rounded-lg bg-emerald-50 p-2.5" : "mr-4 whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5"}>{m.text}</div>
+          <div key={i} className={m.role === "you" ? "ml-8 rounded-lg bg-emerald-50 p-2.5" : "mr-4 whitespace-pre-wrap rounded-lg bg-slate-50 p-2.5"}>{m.role === "you" ? m.text : <AiText text={m.text} />}</div>
         ))}
         {busy && <p className="flex items-center gap-2 text-slate-500"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {p({ en: "Sathi is thinking…", ur: "Sathi soch raha hai…" })}</p>}
         {err && <p className="rounded-lg bg-rose-50 p-2.5 text-[13px] text-rose-800" data-testid="xl-mentor-error">{p(err)}</p>}

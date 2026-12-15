@@ -2,7 +2,7 @@
 import type { DExercise, DTask } from "@/lib/design/exercise";
 import { bounds, no, ok, texts } from "@/lib/design/checks";
 import { FONTS, type Page, type Project } from "@/lib/design/model";
-import { CTA_WORDS, H, T3, brandFor, brandTask, contentTask, page, proj, qtask, rand, shapeEl, sizeTask, textEl, QUALITY } from "./kit";
+import { CTA_WORDS, H, T3, brandFor, brandTask, contentTask, page, proj, qtask, rand, shapeEl, sizeTask, textEl, QUALITY, aN } from "./kit";
 import { FLAWS, flawed, offerKey, someFlaws, tones } from "./layouts";
 
 const offerItem = (o: string) => ({ label: `the offer ("${offerKey(o)}")`, any: [offerKey(o).toLowerCase(), o.toLowerCase()] });
@@ -130,7 +130,7 @@ export const D5: DExercise = {
     return {
       project: proj(page("ig-post", "#ffffff", [])),
       business: b.name,
-      brief: { en: `Client: ${b.name}, a ${b.kind} in ${b.city}. Brand voice: ${b.voice.en}. They want an Instagram post for: "${offer}". It must show the business name, the offer, a call to action and their WhatsApp number (${b.phone}). Brand colours: ${b.colours.join(", ")}.`, ur: `Client: ${b.name}, ${b.city} ka ${b.kind}. Brand ka andaaz: ${b.voice.ur}. Unhein "${offer}" ke liye Instagram post chahiye. Business ka naam, offer, call to action aur WhatsApp number (${b.phone}) lazmi. Brand rang: ${b.colours.join(", ")}.` },
+      brief: { en: `Client: ${b.name}, ${aN(b.kind)} in ${b.city}. Brand voice: ${b.voice.en}. They want an Instagram post for: "${offer}". It must show the business name, the offer, a call to action and their WhatsApp number (${b.phone}). Brand colours: ${b.colours.join(", ")}.`, ur: `Client: ${b.name}, ${b.city} k${aN(b.kind)}. Brand ka andaaz: ${b.voice.ur}. Unhein "${offer}" ke liye Instagram post chahiye. Business ka naam, offer, call to action aur WhatsApp number (${b.phone}) lazmi. Brand rang: ${b.colours.join(", ")}.` },
       tasks: [contentTask([{ label: "business name", any: [b.name.toLowerCase()] }, offerItem(offer), ctaItem, { label: "WhatsApp number", any: [b.phone] }]), ...QUALITY.map((k) => qtask(k, 0, k === "contrast" || k === "hierarchy" ? 2 : 1))],
     };
   },
@@ -152,18 +152,33 @@ export const D6: DExercise = {
   make(seed) {
     const b = brandFor(seed, ["filmclub", "codecamp"]);
     const r = rand(seed, "d6");
-    const event = b.offers[Math.floor(r() * b.offers.length)];
-    const day = ["Friday 16 January", "Saturday 24 January", "Thursday 5 February"][Math.floor(r() * 3)];
+    // A real event (not a discount), with its offer separate, on a future date whose weekday is right.
+    const ev = EVENTS[b.id] ?? EVENTS.filmclub;
+    const event = ev.names[Math.floor(r() * ev.names.length)];
+    const day = futureDay(14 + Math.floor(r() * 35));
     const time = ["5:00 PM", "6:30 PM", "4:00 PM"][Math.floor(r() * 3)];
     const venue = b.id === "filmclub" ? "Main Auditorium" : "Lab 3, Block B";
     return {
       project: proj(page("ig-post", "#ffffff", [], "Poster")),
       business: b.name,
-      brief: { en: `${b.name} is running "${event}" on ${day} at ${time}, ${venue}, ${b.city}. Registration via ${b.handle}. Make an A4 poster (start by resizing the page). Include the event name, date, time, venue and how to register.`, ur: `${b.name} "${event}" ${day} ko ${time} baje, ${venue}, ${b.city} mein kar raha hai. Registration ${b.handle} se. A4 poster banayein (pehle page resize karein). Event ka naam, tareekh, waqt, jagah aur registration ka tareeqa shamil karein.` },
-      tasks: [sizeTask("poster-a4"), contentTask([{ label: "event name", any: [event.toLowerCase()] }, { label: "date", any: [day.split(" ")[1] + " " + day.split(" ")[2], day.toLowerCase()] }, { label: "time", any: [time.toLowerCase(), time.replace(":00", "").toLowerCase()] }, { label: "venue", any: [venue.toLowerCase()] }, { label: "how to register", any: ["register", b.handle.toLowerCase()] }]), ...QUALITY.map((k) => qtask(k, 0, k === "hierarchy" || k === "clutter" ? 2 : 1))],
+      brief: { en: `${b.name} is running "${event}" on ${day} at ${time}, ${venue}, ${b.city}. Offer: ${ev.offer}. Registration via ${b.handle}. Make an A4 poster (start by resizing the page). Include the event name, date, time, venue and how to register.`, ur: `${b.name} "${event}" ${day} ko ${time} baje, ${venue}, ${b.city} mein kar raha hai. Offer: ${ev.offer}. Registration ${b.handle} se. A4 poster banayein (pehle page resize karein). Event ka naam, tareekh, waqt, jagah aur registration ka tareeqa shamil karein.` },
+      tasks: [sizeTask("poster-a4"), contentTask([{ label: "event name", any: [event.toLowerCase()] }, { label: "date", any: [day.split(" ")[1] + " " + day.split(" ")[2], `${day.split(" ")[2]} ${day.split(" ")[1]}`, day.toLowerCase()] }, { label: "time", any: [time.toLowerCase(), time.replace(":00", "").toLowerCase()] }, { label: "venue", any: [venue.toLowerCase()] }, { label: "how to register", any: ["register", b.handle.toLowerCase()] }]), ...QUALITY.map((k) => qtask(k, 0, k === "hierarchy" || k === "clutter" ? 2 : 1))],
     };
   },
 };
+
+const EVENTS: Record<string, { names: string[]; offer: string }> = {
+  filmclub: { names: ["Short Film Festival", "Open Screening Night", "Filmmaking Workshop"], offer: "Free entry for students with ID" },
+  codecamp: { names: ["Web Development Open Day", "Intro to Python Class", "Weekend Hackathon"], offer: "Early bird: Rs 5,000 off the full course" },
+};
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** "Saturday 16 January": `days` after today (Pakistan time), with the correct weekday. */
+export function futureDay(days: number, now = new Date()): string {
+  const pk = new Date(now.getTime() + 5 * 3600_000);
+  const d = new Date(Date.UTC(pk.getUTCFullYear(), pk.getUTCMonth(), pk.getUTCDate() + days));
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
 
 export const D7: DExercise = {
   id: "ds-d7-brand",

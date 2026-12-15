@@ -1,6 +1,7 @@
 "use client";
 // Sathi Marketing Mentor: available on every step. Suggested questions change with the step;
 // the server sends the learner's own campaign (and results) to the AI with each question.
+import { AiText } from "../AiText";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, Send, Sparkles, X } from "lucide-react";
 import type { Bi } from "@content/lab";
@@ -117,14 +118,14 @@ export function MentorPanel({
           )}
           {messages.map((m, i) => (
             <div key={i} className={m.role === "you" ? "flex justify-end" : "flex justify-start"}>
-              <p
+              <div
                 className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${
                   m.role === "you" ? "bg-[#1b74e4] text-white" : m.role === "error" ? "bg-red-50 text-red-800" : "bg-slate-100 text-slate-900"
                 }`}
                 data-testid={m.role === "mentor" ? "mentor-reply" : m.role === "error" ? "mentor-error" : undefined}
               >
-                {m.text}
-              </p>
+                {m.role === "you" ? m.text : <AiText text={m.text} />}
+              </div>
             </div>
           ))}
           {busy && (

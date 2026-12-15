@@ -5,7 +5,7 @@ import type { Bi } from "@content/types";
 import { FONTS, textHeight, wrapText, type El, type Page } from "./model";
 
 export type DCode = "contrast" | "small_text" | "off_canvas" | "margin" | "alignment" | "hierarchy" | "fonts" | "colours" | "overlap" | "clutter" | "missing_content" | "too_much_text" | "size" | "empty" | "brand";
-export type DResult = { ok: boolean; score: number; code?: DCode; msg: Bi; detail?: string };
+export type DResult = { ok: boolean; score: number; code?: DCode; msg: Bi; detail?: string; neutral?: boolean };
 
 const bi = (en: string, ur: string): Bi => ({ en, ur });
 export const ok = (msg: Bi): DResult => ({ ok: true, score: 1, msg });
@@ -202,9 +202,41 @@ export function palette(p: Page): string[] {
   return cs;
 }
 
-export function checkColours(p: Page, max = 5): DResult {
-  const cs = palette(p);
-  return cs.length <= max ? ok(bi(`A tidy palette of ${cs.length} colours.`, `${cs.length} rangon ka saaf palette.`)) : no("colours", bi(`${cs.length} different colours make the design look busy. Use ${max} or fewer: a background, a main colour, an accent and text colours.`, `${cs.length} mukhtalif rang design ko bhara hua dikhate hain. ${max} ya kam use karein: background, main rang, accent aur text ke rang.`), Math.max(0, 1 - (cs.length - max) * 0.25));
+/** Black, white, greys and near-white tints (cream backgrounds) don't count as main colours. */
+export function isNeutral(c: string): boolean {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c);
+  if (!m) return false;
+  const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x, 16) / 255);
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const l = (mx + mn) / 2;
+  const sat = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
+  return sat < 0.15 || l > 0.93 || l < 0.1;
+}
+/** One colour rule everywhere (lessons, live checks, marking, Sathi): 2-3 main colours; black, white and grey don't count. */
+export const MAX_MAIN_COLOURS = 3;
+
+export function checkColours(p: Page, max = MAX_MAIN_COLOURS): DResult {
+  const cs = palette(p).filter((c) => !isNeutral(c));
+  return cs.length <= max ? ok(cs.length === 1 ? bi("A tidy palette: 1 main colour plus neutrals.", "Saaf palette: 1 main rang aur neutral rang.") : bi(`A tidy palette of ${cs.length} main colours (black, white and grey don't count).`, `${cs.length} main rangon ka saaf palette (kala, safaid aur grey shamil nahi).`)) : no("colours", bi(`${cs.length} main colours make the design look busy. Use 2-3 (black, white and grey don't count): a background, a main colour, an accent and text colours.`, `${cs.length} mukhtalif rang design ko bhara hua dikhate hain. ${max} ya kam use karein: background, main rang, accent aur text ke rang.`), Math.max(0, 1 - (cs.length - max) * 0.25));
+}
+
+/** Where to put a new w×h element so it doesn't land on existing text: the free row nearest the middle, else offset. */
+export function freeSpot(p: Page, w: number, h: number): { x: number; y: number } {
+  const x = Math.round((p.w - w) / 2);
+  const boxes = texts(p).map(bounds);
+  const margin = Math.round(Math.min(p.w, p.h) * 0.06);
+  const step = Math.max(8, Math.round(h * 0.5));
+  const mid = Math.round((p.h - h) / 2);
+  const ys: number[] = [];
+  for (let d = 0; d <= p.h; d += step) ys.push(mid - d, mid + d);
+  for (const y of ys) {
+    if (y < margin || y + h > p.h - margin) continue;
+    const b = { x1: x, y1: y, x2: x + w, y2: y + h };
+    if (!boxes.some((o) => area(inter(b, o)) > 0)) return { x, y };
+  }
+  const n = boxes.length;
+  return { x: Math.min(p.w - w - margin, x + n * 12), y: Math.min(p.h - h - margin, mid + n * Math.round(h * 0.8)) };
 }
 
 export function checkOverlap(p: Page): DResult {
@@ -228,9 +260,29 @@ export function checkClutter(p: Page, maxEls = 14, maxWords = 45): DResult {
 }
 
 /** Required content: each item is a list of acceptable words/phrases (any one must appear). */
+/** Lower case, punctuation ignored, "Rs." = "Rs", and digit groups joined: "Rs 1,45,000" = "Rs 145,000" = "rs 145000". */
+export function normContent(t: string): string {
+  return t
+    .toLowerCase()
+    .replace(/\brs\.?\s*/g, "rs ")
+    .replace(/(\d)[,\s](?=\d{2,3}\b)/g, "$1")
+    .replace(/(\d)[,](?=\d)/g, "$1")
+    .replace(/[:;!?"“”'‘’()\u2013\u2014-]+/g, " ")
+    .replace(/(?<!\d)[.,](?!\d)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** True when `phrase` appears in `text`; a number must match in full ("Rs 1" doesn't match "Rs 145000"). */
+export function hasPhrase(text: string, phrase: string): boolean {
+  const p = normContent(phrase);
+  if (!p) return true;
+  return new RegExp(`(?<!\\d)${esc(p)}(?!\\d)`).test(normContent(text));
+}
+
 export function checkContent(p: Page | Page[], items: { label: string; any: string[] }[]): DResult {
-  const all = (Array.isArray(p) ? p : [p]).flatMap((pg) => texts(pg)).map((e) => (e.text ?? "").toLowerCase()).join(" \n ");
-  const missing = items.filter((it) => !it.any.some((w) => all.includes(w.toLowerCase())));
+  const all = (Array.isArray(p) ? p : [p]).flatMap((pg) => texts(pg)).map((e) => e.text ?? "").join(" \n ");
+  const missing = items.filter((it) => !it.any.some((w) => hasPhrase(all, w)));
   return missing.length ? no("missing_content", bi(`Missing from the brief: ${missing.map((m) => m.label).join(", ")}.`, `Brief ki yeh cheezein missing hain: ${missing.map((m) => m.label).join(", ")}.`), 1 - missing.length / items.length) : ok(bi("Everything the brief asked for is on the design.", "Brief ki har cheez design par hai."));
 }
 
@@ -268,6 +320,13 @@ export function describe(p: Page): string {
 }
 
 /** The standard design-quality checks, used by every brief. */
+/** Shown for an empty page instead of green ticks: nothing to judge yet. */
+export const NOT_STARTED: DResult = { ok: false, score: 0, code: "empty", neutral: true, msg: { en: "Not started: add some text to check this.", ur: "Abhi shuru nahi hua: check ke liye kuch text lagayein." } };
+
 export function qualityChecks(p: Page) {
+  if (texts(p).length === 0) {
+    const n = NOT_STARTED;
+    return { contrast: n, readable: n, inside: n, alignment: n, hierarchy: n, fonts: n, colours: n, overlap: n, clutter: n };
+  }
   return { contrast: checkContrast(p), readable: checkReadable(p), inside: checkInside(p), alignment: checkAlignment(p), hierarchy: checkHierarchy(p), fonts: checkFonts(p), colours: checkColours(p), overlap: checkOverlap(p), clutter: checkClutter(p) };
 }

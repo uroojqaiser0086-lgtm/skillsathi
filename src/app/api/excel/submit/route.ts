@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const ctx = c.ctx;
   const userKey = ctx.demo ? "demo" : ctx.userId;
   const inst = ex.make(seedFor(userKey, ex.id, variant));
-  if (typeof body.fp === "string" && body.fp !== fingerprint(inst)) return json<SubmitResponse>({ ok: false, code: "version_mismatch", message: { en: "This exercise changed since the page loaded, so it wasn't graded. Refresh the page and submit again (your answers are saved).", ur: "Page khulne ke baad yeh exercise badal gayi, is liye grade nahi hui. Page refresh karke dobara submit karein (aap ke jawab mehfooz hain)." } }, 409);
+  if (body.fp !== fingerprint(inst)) return json<SubmitResponse>({ ok: false, code: "version_mismatch", message: { en: "This exercise changed since the page loaded, so it wasn't graded. Refresh the page and submit again (your answers are saved).", ur: "Page khulne ke baad yeh exercise badal gayi, is liye grade nahi hui. Page refresh karke dobara submit karein (aap ke jawab mehfooz hain)." } }, 409);
   let g;
   try {
     g = grade(ex, inst, wb, insight);

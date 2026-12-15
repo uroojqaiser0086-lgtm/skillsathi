@@ -2,6 +2,8 @@
 // One Design Studio exercise: brief, tasks and checks on the left, the editor on the right,
 // Sathi Design Mentor on demand. "Check" runs the rule-based checks instantly; "Submit" sends
 // the design to the server, which re-checks it, stores the attempt and pays XP once.
+import { readStart, secondsLeft, timerKey } from "@/lib/design/timer";
+import { AiText } from "../AiText";
 import Link from "next/link";
 import { reportMistakes } from "../learn/ConceptDrawer";
 import { CapstoneCelebration } from "../cert/CapstoneCelebration";
@@ -11,7 +13,7 @@ import { DESIGN_RUBRIC, getDesignExercise } from "@content/design-lab";
 import type { Bi } from "@content/types";
 import { isSupabaseMode } from "@/lib/mode";
 import { seedFor } from "@/lib/excel/exercise";
-import { gradeDesign, rationaleScore, type DExercise, type DGrade, type DInstance } from "@/lib/design/exercise";
+import { designFingerprint, designWords, gradeDesign, rationaleScore, type DExercise, type DGrade, type DInstance } from "@/lib/design/exercise";
 import type { DResult } from "@/lib/design/checks";
 import { askDesignMentor, clearDraft, getVariant, loadDraft, saveDraft, setVariant, submitAttempt } from "@/services/designService";
 import { useApp } from "../AppProvider";
@@ -56,7 +58,10 @@ function Workspace({ ex }: { ex: DExercise }) {
   const [toast, setToast] = useState<string | null>(null);
   const [briefOpen, setBriefOpen] = useState(true);
   const [mentor, setMentor] = useState(false);
-  const [started] = useState(() => Date.now());
+  // Timed briefs: the start time is saved per attempt, so a refresh doesn't restart the clock.
+  // Only a new attempt (New version or Reset) starts it again.
+  const tKey = timerKey(userKey, ex.id, variant);
+  const [started, setStarted] = useState(() => (inst.timerMin ? readStart(tKey) : Date.now()));
   const [now, setNow] = useState(Date.now());
   const { state, reload } = useDesignState();
   const first = useRef(true);
@@ -73,6 +78,7 @@ function Workspace({ ex }: { ex: DExercise }) {
     setResults({});
     setServer(null);
     setHints({});
+    setStarted(inst.timerMin ? readStart(tKey) : Date.now());
   }, [variant]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const t = setTimeout(() => saveDraft(userKey, ex.id, variant, { project: api.project, rationale, spot, savedAt: new Date().toISOString() }), 800);
@@ -110,7 +116,7 @@ function Workspace({ ex }: { ex: DExercise }) {
   };
   const submit = async () => {
     setBusy(true);
-    const res = await submitAttempt({ exerciseId: ex.id, variant, project: api.project, spot, rationale });
+    const res = await submitAttempt({ exerciseId: ex.id, variant, project: api.project, spot, rationale, fp: designFingerprint(inst) });
     setBusy(false);
     if (!res.ok) return setToast(p(res.message));
     const n: Record<string, DResult> = {};
@@ -132,6 +138,10 @@ function Workspace({ ex }: { ex: DExercise }) {
   const reset = () => {
     if (!window.confirm(p({ en: "Reset to the starting design? Your changes will be lost.", ur: "Shuru wale design par reset karein? Tabdeeliyan khatam ho jayengi." }))) return;
     clearDraft(userKey, ex.id, variant);
+    try {
+      localStorage.removeItem(tKey);
+    } catch {}
+    setStarted(inst.timerMin ? readStart(tKey) : Date.now());
     api.load(inst.project);
     setRationale("");
     setSpot([]);
@@ -156,8 +166,8 @@ function Workspace({ ex }: { ex: DExercise }) {
     if (server.grade.rationale) m.set("rationale", { e: server.grade.rationale.score * server.grade.rationale.points, p: server.grade.rationale.points });
     return [...m.entries()].map(([k, v]) => ({ key: k, label: DESIGN_RUBRIC[k] ?? { en: k, ur: k }, percent: Math.round((v.e / v.p) * 100) }));
   }, [server, inst]);
-  const left = inst.timerMin ? Math.max(0, inst.timerMin * 60 - Math.floor((now - started) / 1000)) : 0;
-  const ratLocal = inst.rationale && rationale.trim() ? rationaleScore(rationale, inst.rationale) : null;
+  const left = inst.timerMin ? secondsLeft(inst.timerMin, started, now) : 0;
+  const ratLocal = inst.rationale && rationale.trim() ? rationaleScore(rationale, inst.rationale, designWords(api.project)) : null;
 
   return (
     <div className="space-y-3 pb-8">
@@ -220,7 +230,9 @@ function Workspace({ ex }: { ex: DExercise }) {
               <button onClick={checkAll} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[12px] font-semibold text-violet-800 hover:bg-violet-50"><RefreshCw className="h-3.5 w-3.5" aria-hidden /> {p({ en: "Check all", ur: "Sab check" })}</button>
             </div>
             <ol className="divide-y divide-slate-100">
-              {inst.tasks.map((t) => {
+              {inst.tasks.map((t, ti) => {
+                // "Spot it": don't give the answer away. Task names stay neutral until the problems are ticked.
+                const masked = !!inst.spot && !server && spot.length < inst.spot.correct.length && !results[t.id];
                 const r = results[t.id];
                 const open = t.id === taskId;
                 const shown = hints[t.id] ?? 0;
@@ -229,15 +241,15 @@ function Workspace({ ex }: { ex: DExercise }) {
                     <button className="flex w-full items-start gap-2 px-3 py-2 text-left" onClick={() => { setTaskId(t.id); if (t.page !== undefined) api.setPageIdx(t.page); }} data-testid={`ds-task-${t.id}`}>
                       {r?.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-label="done" /> : r ? <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-label="not yet" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" aria-hidden />}
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[13px] font-semibold text-slate-900">{p(t.title)}</span>
-                        {open && <span className="mt-0.5 block text-[13px] text-slate-700">{p(t.text)}</span>}
+                        <span className="block text-[13px] font-semibold text-slate-900">{masked ? p({ en: `Problem ${ti + 1}`, ur: `Masla ${ti + 1}` }) : p(t.title)}</span>
+                        {open && <span className="mt-0.5 block text-[13px] text-slate-700">{masked ? p({ en: "Tick the problems you can see first; this task's name appears after that.", ur: "Pehle jo masle nazar aayen unhein tick karein; phir is task ka naam dikhega." }) : p(t.text)}</span>}
                       </span>
                       <span className="shrink-0 text-[11px] text-slate-400">{t.points} pt</span>
                     </button>
                     {open && (
                       <div className="space-y-2 px-3 pb-3 pl-9">
                         {r && <p className={`rounded-md px-2 py-1.5 text-[12px] ${r.ok ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`} data-testid="ds-task-result">{p(r.msg)}</p>}
-                        {t.hints.slice(0, shown).map((h, i) => <p key={i} className="rounded-md bg-amber-50 px-2 py-1.5 text-[12px] text-amber-900"><Lightbulb className="mr-1 inline h-3.5 w-3.5" aria-hidden />{p(h)}</p>)}
+                        {!masked && t.hints.slice(0, shown).map((h, i) => <p key={i} className="rounded-md bg-amber-50 px-2 py-1.5 text-[12px] text-amber-900"><Lightbulb className="mr-1 inline h-3.5 w-3.5" aria-hidden />{p(h)}</p>)}
                         <div className="flex flex-wrap gap-1.5">
                           <button onClick={() => checkOne(t.id)} className="rounded-md bg-violet-700 px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-violet-800" data-testid="ds-check-task">{p({ en: "Check", ur: "Check" })}</button>
                           {shown < 3 && <button onClick={() => setHints((x) => ({ ...x, [t.id]: shown + 1 }))} className="rounded-md border border-amber-300 px-2.5 py-1 text-[12px] text-amber-800 hover:bg-amber-50">{p({ en: shown ? "Next hint" : "Hint", ur: shown ? "Agla hint" : "Hint" })}</button>}
@@ -334,7 +346,7 @@ function MentorDrawer(props: { ex: DExercise; variant: number; api: ReturnType<t
         {!msgs.length && <p className="rounded-lg bg-slate-50 p-3 text-[13px] text-slate-600">{p({ en: "Sathi gets a picture of the page you're on (when the AI service supports images) plus a precise description and the automatic check results. Your score comes from the checks; Sathi explains and suggests.", ur: "Sathi ko aap ke mojooda page ki tasveer (jab AI service images support kare), ek bariki se likhi tafseel aur automatic checks ke nataij milte hain. Score checks se aata hai; Sathi samjhata aur mashwara deta hai." })}</p>}
         {msgs.map((m, i) => (
           <div key={i} className={m.role === "you" ? "ml-8 rounded-lg bg-violet-50 p-2.5" : "mr-4 rounded-lg bg-slate-50 p-2.5"}>
-            <div className="whitespace-pre-wrap" data-testid={m.role === "mentor" ? "ds-mentor-reply" : undefined}>{m.text}</div>
+            <div className="whitespace-pre-wrap" data-testid={m.role === "mentor" ? "ds-mentor-reply" : undefined}>{m.role === "you" ? m.text : <AiText text={m.text} />}</div>
             {m.saw && <div className="mt-1 text-[10px] uppercase tracking-wide text-slate-400">{m.saw === "image" ? p({ en: "Sathi looked at an image of your page", ur: "Sathi ne aap ke page ki tasveer dekhi" }) : p({ en: "Sathi read a description of your page (no image)", ur: "Sathi ne page ki tafseel parhi (tasveer nahi)" })}</div>}
           </div>
         ))}
@@ -355,3 +367,4 @@ function MentorDrawer(props: { ex: DExercise; variant: number; api: ReturnType<t
     </div>
   );
 }
+

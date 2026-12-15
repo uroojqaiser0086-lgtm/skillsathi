@@ -3,7 +3,7 @@ import type { DExercise, DTask } from "@/lib/design/exercise";
 import { bounds, checkColours, checkContent, checkFonts, checkReadable, colourDistance, minReadable, no, ok, palette, textContrast, texts, type DResult } from "@/lib/design/checks";
 import { FONTS, SIZES, type Page, type Project } from "@/lib/design/model";
 import { hash32 } from "@/lib/lab/random";
-import { BRANDS, CTA_WORDS, H, QUALITY, T3, brandFor, brandTask, contentTask, page, pick, proj, qtask, rand, shapeEl, size, sizeTask, textEl, type Brand } from "./kit";
+import { BRANDS, CTA_WORDS, H, QUALITY, T3, brandFor, brandTask, contentTask, page, pick, proj, qtask, rand, shapeEl, size, sizeTask, textEl, type Brand, aN } from "./kit";
 import { FLAWS, flawed, goodPost, offerKey, someFlaws, tones } from "./layouts";
 import { consistencyTask } from "./lessons";
 
@@ -272,17 +272,17 @@ export const CAP: DExercise = {
   make(seed) {
     const r = rand(seed, "cap");
     const clients = [
-      { name: "Bloom Bakery", kind: "home bakery", city: "Lahore", audience: "families and office workers", product: "fresh cupcakes and bread", phone: "0300-2233445", contact: "@bloombakery.pk" },
-      { name: "Rang Textiles", kind: "handmade textile studio", city: "Multan", audience: "young women who love traditional crafts", product: "hand-block printed dupattas", phone: "0333-6677889", contact: "@rangtextiles" },
-      { name: "FitZone Gym", kind: "neighbourhood gym", city: "Karachi", audience: "students and young professionals", product: "monthly memberships and personal training", phone: "0321-9988771", contact: "@fitzone.khi" },
-      { name: "Kitab Ghar", kind: "second-hand bookshop", city: "Islamabad", audience: "students and readers on a budget", product: "affordable used books", phone: "0345-1212343", contact: "@kitabghar.isb" },
+      { name: "Bloom Bakery", kind: "home bakery", city: "Lahore", audience: "families and office workers", product: "fresh cupcakes and bread", phone: "03XX-XXXXXXX", contact: "@bloombakery.pk" },
+      { name: "Rang Textiles", kind: "handmade textile studio", city: "Multan", audience: "young women who love traditional crafts", product: "hand-block printed dupattas", phone: "03XX-XXXXXXX", contact: "@rangtextiles" },
+      { name: "FitZone Gym", kind: "neighbourhood gym", city: "Karachi", audience: "students and young professionals", product: "monthly memberships and personal training", phone: "03XX-XXXXXXX", contact: "@fitzone.khi" },
+      { name: "Kitab Ghar", kind: "second-hand bookshop", city: "Islamabad", audience: "students and readers on a budget", product: "affordable used books", phone: "03XX-XXXXXXX", contact: "@kitabghar.isb" },
     ];
     const c = pick(r, clients);
     const nm = c.name.toLowerCase();
     return {
       project: proj(page("logo", "#ffffff", [], "Logo"), page("ig-post", "#ffffff", [], "Instagram post"), page("ig-story", "#ffffff", [], "Story"), page("business-card", "#ffffff", [], "Business card")),
       business: c.name,
-      brief: { en: `New client: ${c.name}, a ${c.kind} in ${c.city} selling ${c.product} to ${c.audience}. They need a starter brand: (1) a logo, (2) a launch Instagram post with an opening offer and a call to action, (3) a story, (4) a business card with phone ${c.phone} and ${c.contact}. Choose a palette (3 colours) and two fonts that fit the audience, use them everywhere, and explain your choices.`, ur: `Naya client: ${c.name}, ${c.city} mein ${c.kind}, ${c.audience} ko ${c.product} bechta hai. Unhein starter brand chahiye: (1) logo, (2) opening offer aur call to action wali launch Instagram post, (3) story, (4) business card phone ${c.phone} aur ${c.contact} ke saath. Audience ke mutabiq palette (3 rang) aur do fonts chunein, har jagah use karein, aur apne faislay samjhayein.` },
+      brief: { en: `New client: ${c.name}, ${aN(c.kind)} in ${c.city} selling ${c.product} to ${c.audience}. They need a starter brand: (1) a logo, (2) a launch Instagram post with an opening offer and a call to action, (3) a story, (4) a business card with phone ${c.phone} and ${c.contact}. Choose a palette (3 colours) and two fonts that fit the audience, use them everywhere, and explain your choices.`, ur: `Naya client: ${c.name}, ${c.city} mein ${c.kind}, ${c.audience} ko ${c.product} bechta hai. Unhein starter brand chahiye: (1) logo, (2) opening offer aur call to action wali launch Instagram post, (3) story, (4) business card phone ${c.phone} aur ${c.contact} ke saath. Audience ke mutabiq palette (3 rang) aur do fonts chunein, har jagah use karein, aur apne faislay samjhayein.` },
       tasks: [
         logoTask(),
         contentTask([{ label: "business name", any: [nm] }], 0, 1, "logo-name"),
@@ -339,7 +339,7 @@ export function dailyExercise(day: number): DExercise {
       project: proj(page(fmt, "#ffffff", [])),
       business: b.name,
       kit: b,
-      brief: { en: `Today's brief (same for every learner, new one at midnight Pakistan time): a ${s.label} (${s.w}×${s.h}) for ${b.name}, a ${b.kind} in ${b.city}. Message: "${goal}". Include the brand name and a call to action. Brand colours ${b.colours.join(", ")}; fonts ${b.fonts.map((f) => FONTS[f as keyof typeof FONTS].label.split(" (")[0]).join(" + ")}.`, ur: `Aaj ka brief (har learner ke liye ek jaisa, naya aadhi raat Pakistan waqt): ${b.name} (${b.city} ka ${b.kind}) ke liye ${s.label} (${s.w}×${s.h}). Message: "${goal}". Brand naam aur call to action shamil karein. Brand rang ${b.colours.join(", ")}.` },
+      brief: { en: `Today's brief (same for every learner, new one at midnight Pakistan time): ${aN(s.label)} (${s.w}×${s.h}) for ${b.name}, ${aN(b.kind)} in ${b.city}. Message: "${goal}". Include the brand name and a call to action. Brand colours ${b.colours.join(", ")}; fonts ${b.fonts.map((f) => FONTS[f as keyof typeof FONTS].label.split(" (")[0]).join(" + ")}.`, ur: `Aaj ka brief (har learner ke liye ek jaisa, naya aadhi raat Pakistan waqt): ${b.name} (${b.city} k${aN(b.kind)}) ke liye ${s.label} (${s.w}×${s.h}). Message: "${goal}". Brand naam aur call to action shamil karein. Brand rang ${b.colours.join(", ")}.` },
       tasks: [contentTask([{ label: "brand name", any: [b.name.toLowerCase()] }, { label: "the message", any: [offerKey(goal).toLowerCase()] }, ctaItem]), brandTask(b, 0, 2), qtask("contrast", 0, 2), qtask("readable"), qtask("hierarchy"), qtask("inside"), qtask("alignment"), qtask("overlap")],
     }),
   };

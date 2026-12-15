@@ -14,7 +14,8 @@ export function tones(b: Brand) {
   return { dark, light, accent, text };
 }
 
-export const offerKey = (o: string) => o.split(/[:,]/)[0].trim();
+/** The offer a design must show, in full: "Laptops from Rs 1,45,000", "Early bird: Rs 5,000 off". Never cut. */
+export const offerKey = (o: string) => o.trim();
 
 /** A clean, rule-following Instagram post for a brand (1080×1080). */
 export function goodPost(b: Brand, offer = b.offers[0]): Page {

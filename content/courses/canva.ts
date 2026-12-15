@@ -220,15 +220,15 @@ export const canvaCourse: CourseDef = {
               ur: "Ek post, ek paigham. Agar aap menu, naya deal, timings aur naukri ka ishtehar sab ek saath dikhayein to log kuch bhi yaad nahi rakhte.",
             },
             {
-              en: "Every business post needs a call to action: 'Order on WhatsApp 0300-1234567', 'Visit us in DHA Phase 5', or 'Tap the link in bio'.",
-              ur: "Har business post ko call to action chahiye: 'WhatsApp par order karein 0300-1234567', 'DHA Phase 5 mein tashreef layein', ya 'Bio mein link dabayein'.",
+              en: "Every business post needs a call to action: 'Order on WhatsApp 03XX-XXXXXXX', 'Visit us in DHA Phase 5', or 'Tap the link in bio'.",
+              ur: "Har business post ko call to action chahiye: 'WhatsApp par order karein 03XX-XXXXXXX', 'DHA Phase 5 mein tashreef layein', ya 'Bio mein link dabayein'.",
             },
           ],
           example: {
             title: { en: "A brief for a burger deal", ur: "Burger deal ka brief" },
             body: {
-              en: "Goal: more weekend orders. Audience: students near Gulshan, Karachi. Size: 1080 x 1350 portrait post. Headline: 'Zinger + Fries + Drink: Rs 650'. Style: bold, red and yellow brand colours, real burger photo. Call to action: 'Order on Foodpanda or WhatsApp 0321-7654321'.",
-              ur: "Goal: weekend par zyada orders. Audience: Gulshan, Karachi ke qareeb students. Size: 1080 x 1350 portrait post. Headline: 'Zinger + Fries + Drink: Rs 650'. Style: bold, red aur yellow brand colours, asli burger ki photo. Call to action: 'Foodpanda ya WhatsApp 0321-7654321 par order karein'.",
+              en: "Goal: more weekend orders. Audience: students near Gulshan, Karachi. Size: 1080 x 1350 portrait post. Headline: 'Zinger + Fries + Drink: Rs 650'. Style: bold, red and yellow brand colours, real burger photo. Call to action: 'Order on Foodpanda or WhatsApp 03XX-XXXXXXX'.",
+              ur: "Goal: weekend par zyada orders. Audience: Gulshan, Karachi ke qareeb students. Size: 1080 x 1350 portrait post. Headline: 'Zinger + Fries + Drink: Rs 650'. Style: bold, red aur yellow brand colours, asli burger ki photo. Call to action: 'Foodpanda ya WhatsApp 03XX-XXXXXXX par order karein'.",
             },
           },
           takeaways: [
@@ -245,7 +245,7 @@ export const canvaCourse: CourseDef = {
               question: { en: "Which is a clear call to action for a bakery post?", ur: "Bakery post ke liye wazeh call to action kaun sa hai?" },
               options: [
                 { id: "a", text: { en: "We love cakes!", ur: "We love cakes!" } },
-                { id: "b", text: { en: "Order on WhatsApp: 0300-1112233", ur: "Order on WhatsApp: 0300-1112233" } },
+                { id: "b", text: { en: "Order on WhatsApp: 03XX-XXXXXXX", ur: "Order on WhatsApp: 03XX-XXXXXXX" } },
                 { id: "c", text: { en: "Since 2019", ur: "Since 2019" } },
               ],
               correctAnswer: "b",
@@ -316,8 +316,8 @@ export const canvaCourse: CourseDef = {
           example: {
             title: { en: "A tuition centre flyer", ur: "Tuition centre ka flyer" },
             body: {
-              en: "Headline: 'Matric and FSc Maths: Admissions Open'. Details: 'Classes 9 to 12, evening batches 4 to 7 pm, Rs 3,000 a month'. Contact: 'Satellite Town, Rawalpindi, 0333-5556677'. Call to action: 'Book a free trial class this week'.",
-              ur: "Headline: 'Matric aur FSc Maths: Admissions Open'. Tafseel: 'Class 9 se 12, sham 4 se 7 batches, Rs 3,000 mahana'. Rabta: 'Satellite Town, Rawalpindi, 0333-5556677'. Call to action: 'Is hafte free trial class book karein'.",
+              en: "Headline: 'Matric and FSc Maths: Admissions Open'. Details: 'Classes 9 to 12, evening batches 4 to 7 pm, Rs 3,000 a month'. Contact: 'Satellite Town, Rawalpindi, 03XX-XXXXXXX'. Call to action: 'Book a free trial class this week'.",
+              ur: "Headline: 'Matric aur FSc Maths: Admissions Open'. Tafseel: 'Class 9 se 12, sham 4 se 7 batches, Rs 3,000 mahana'. Rabta: 'Satellite Town, Rawalpindi, 03XX-XXXXXXX'. Call to action: 'Is hafte free trial class book karein'.",
             },
           },
           takeaways: [
@@ -362,8 +362,8 @@ export const canvaCourse: CourseDef = {
                 followUp: { en: "Can you write all four parts: headline, details, contact and call to action?", ur: "Kya aap chaaron hissay likh sakte hain: headline, tafseel, rabta aur call to action?" },
               },
               explanation: {
-                en: "Example: 'Headline: Learn MS Office and Graphic Design. Details: 2-month courses, morning and evening batches, Rs 4,000 a month. Contact: Susan Road, Faisalabad, 0300-9876543. Call to action: Register this week for a free demo class.'",
-                ur: "Misal: 'Headline: MS Office aur Graphic Design Seekhein. Tafseel: 2 mahine ke courses, subah aur sham ke batches, Rs 4,000 mahana. Rabta: Susan Road, Faisalabad, 0300-9876543. Call to action: Is hafte free demo class ke liye register karein.'",
+                en: "Example: 'Headline: Learn MS Office and Graphic Design. Details: 2-month courses, morning and evening batches, Rs 4,000 a month. Contact: Susan Road, Faisalabad, 03XX-XXXXXXX. Call to action: Register this week for a free demo class.'",
+                ur: "Misal: 'Headline: MS Office aur Graphic Design Seekhein. Tafseel: 2 mahine ke courses, subah aur sham ke batches, Rs 4,000 mahana. Rabta: Susan Road, Faisalabad, 03XX-XXXXXXX. Call to action: Is hafte free demo class ke liye register karein.'",
               },
             },
             {
@@ -450,8 +450,8 @@ export const canvaCourse: CourseDef = {
                 followUp: { en: "Can you list the colours, fonts, logo idea and one rule?", ur: "Kya aap colours, fonts, logo idea aur ek usool likh sakte hain?" },
               },
               explanation: {
-                en: "Example: 'Colours: soft pink #F4C2C2, chocolate brown #5C3317, cream #FFF8E7. Fonts: a rounded script for headings, a simple sans-serif for text. Logo: a cupcake with a heart, the name below. Rules: logo always top left, prices always in brown, only real photos of our cakes.'",
-                ur: "Misal: 'Colours: halka pink #F4C2C2, chocolate brown #5C3317, cream #FFF8E7. Fonts: headings ke liye gol script, text ke liye simple sans-serif. Logo: dil wala cupcake, neeche naam. Usool: logo hamesha upar baayein, prices hamesha brown mein, sirf hamare cakes ki asli photos.'",
+                en: "Example: 'Colours: soft pink #F4C2C2, chocolate brown #5C3317, cream #FFF8E7. Fonts: a bold rounded sans-serif for headings (with script for one or two words only, like the name), and a simple sans-serif for text. Logo: a cupcake with a heart, the name below. Rules: logo always top left, prices always in brown, only real photos of our cakes.'",
+                ur: "Misal: 'Colours: halka pink #F4C2C2, chocolate brown #5C3317, cream #FFF8E7. Fonts: headings ke liye bold gol sans-serif (script sirf ek do alfaz ke liye, jaise naam), text ke liye simple sans-serif. Logo: dil wala cupcake, neeche naam. Usool: logo hamesha upar baayein, prices hamesha brown mein, sirf hamare cakes ki asli photos.'",
               },
             },
           ],
@@ -497,14 +497,14 @@ export const canvaCourse: CourseDef = {
               type: "mcq",
               checkType: "choice",
               difficulty: 1,
-              question: { en: "Which file type keeps the text sharpest on a sale post with lots of writing?", ur: "Zyada likhai wali sale post par text ko sab se sharp kaun si file type rakhti hai?" },
+              question: { en: "You'll post a sale graphic with lots of writing on Instagram. Which file type keeps the text sharpest on screen?", ur: "Aap zyada likhai wali sale graphic Instagram par post karenge. Screen par text ko sab se sharp kaun si file type rakhti hai?" },
               options: [
                 { id: "a", text: { en: "PNG", ur: "PNG" } },
                 { id: "b", text: { en: "MP4", ur: "MP4" } },
-                { id: "c", text: { en: "PDF Print", ur: "PDF Print" } },
+                { id: "c", text: { en: "JPG", ur: "JPG" } },
               ],
               correctAnswer: "a",
-              explanation: { en: "PNG keeps text and graphics crisp for screens.", ur: "PNG screens ke liye text aur graphics ko saaf rakhta hai." },
+              explanation: { en: "PNG keeps text and graphics crisp for screens. JPG blurs the edges of text, and PDF Print is for printing.", ur: "PNG screens ke liye text aur graphics ko saaf rakhta hai. JPG text ke kinare dhundla karta hai, aur PDF Print chhapai ke liye hai." },
             },
             {
               slug: "cv-2-4-q2",

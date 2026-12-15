@@ -1,6 +1,7 @@
 "use client";
 // Draws a design page as SVG (the editor canvas and thumbnails). Text uses the same wrapping
 // as the checks, so what learners see matches what is checked.
+import { Fragment } from "react";
 import { memo } from "react";
 import { getGraphic } from "@content/design-lab/graphics";
 import { FONTS, wrapText, type El, type Page } from "@/lib/design/model";
@@ -88,11 +89,15 @@ export const ElementView = memo(function ElementView({ e }: { e: El }) {
       const ax = e.align === "center" ? e.x + e.w / 2 : e.align === "right" ? e.x + e.w : e.x;
       const anchor = e.align === "center" ? "middle" : e.align === "right" ? "end" : "start";
       return (
-        <text {...common} fontFamily={FONTS[e.font ?? "inter"].css} fontSize={size} fontWeight={e.weight ?? 400} fontStyle={e.italic ? "italic" : undefined} fill={e.color} letterSpacing={e.spacing ?? 0} textAnchor={anchor} style={{ whiteSpace: "pre" }}>
+        <text {...common} fontFamily={FONTS[e.font ?? "inter"].css} fontSize={size} fontWeight={e.weight ?? 400} fontStyle={e.italic ? "italic" : undefined} fill={e.color} letterSpacing={e.spacing ?? 0} textAnchor={anchor} style={{ whiteSpace: "pre" }} aria-label={(e.text ?? "").replace(/\s+/g, " ").trim() || undefined}>
           {lines.map((l, i) => (
-            <tspan key={i} x={ax} y={e.y + lh * i + size * 0.92 + (lh - size) / 2}>
-              {l || " "}
-            </tspan>
+            <Fragment key={i}>
+              {/* a space between wrapped lines, so copied and screen-read text keeps its words apart */}
+              {i > 0 ? " " : null}
+              <tspan x={ax} y={e.y + lh * i + size * 0.92 + (lh - size) / 2}>
+                {l || " "}
+              </tspan>
+            </Fragment>
           ))}
         </text>
       );

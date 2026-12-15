@@ -1,6 +1,7 @@
 "use client";
 // "My proposals" and one proposal's page: the simulated client's reply (after a short wait),
 // why it went that way, the proposal as sent, its score, and Sathi's AI review.
+import { AiText } from "../../AiText";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, Clock, FileText, Hourglass, Lock, MessageSquare, Minus, Plus, Sparkles, Star, XCircle } from "lucide-react";
@@ -339,9 +340,9 @@ export function ProposalDetail({ id }: { id: string }) {
               <Sparkles className="h-4 w-4 text-iris-600" aria-hidden /> {p({ en: "Sathi's review", ur: "Sathi ka review" })}
             </p>
             {review.text ? (
-              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700" data-testid="sathi-review-text">
-                {review.text}
-              </p>
+              <div className="mt-3 text-sm leading-relaxed text-slate-700" data-testid="sathi-review-text">
+                <AiText text={review.text} />
+              </div>
             ) : (
               <p className="mt-2 text-sm text-slate-500">{p({ en: "Get written feedback on this proposal, based on the job post and what you sent.", ur: "Job post aur aap ke bheje gaye proposal ki buniyad par likhi hui feedback lein." })}</p>
             )}

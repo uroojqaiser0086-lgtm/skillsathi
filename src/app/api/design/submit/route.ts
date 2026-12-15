@@ -1,6 +1,7 @@
 // POST /api/design/submit
 // Re-grades a Design Studio attempt on the server from the learner's seed (daily briefs: the
 // shared brief of today), stores it and pays XP once per exercise (daily: once per day).
+import { designFingerprint } from "@/lib/design/exercise";
 import { gradeDesign } from "@/lib/design/exercise";
 import { isAdminPreview } from "@/lib/server/preview";
 import { sanitizeProject } from "@/lib/design/model";
@@ -26,6 +27,8 @@ export async function POST(req: Request) {
   const spot = Array.isArray(body.spot) ? body.spot.filter((x): x is string => typeof x === "string").slice(0, 10).map((x) => x.slice(0, 20)) : [];
   const rationale = typeof body.rationale === "string" ? body.rationale.slice(0, 3000) : "";
   const inst = r.ex.make(r.seed);
+  // Grade only the brief the page showed (element ids differ, so compare the brief and tasks).
+  if (body.fp !== designFingerprint(inst)) return json<DSubmitResponse>({ ok: false, code: "version_mismatch", message: { en: "This brief changed since the page loaded, so it wasn't graded. Refresh the page and submit again (your design is saved).", ur: "Page khulne ke baad yeh brief badal gaya, is liye grade nahi hua. Page refresh karke dobara submit karein (aap ka design mehfooz hai)." } }, 409);
   const g = gradeDesign(r.ex, inst, project, { spot, rationale });
   if (ctx.demo) return json<DSubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
   if (await isAdminPreview(req, ctx.admin, ctx.userId)) return json<DSubmitResponse>({ ok: true, preview: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });

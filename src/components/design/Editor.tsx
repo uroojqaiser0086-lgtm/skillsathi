@@ -3,11 +3,11 @@
 // resize, rotate and snapping guides; text editing; shapes, graphics and photos; layers; brand
 // kit; page sizes; undo/redo; live design checks; PNG and PDF export.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointer, type ReactNode } from "react";
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowDown, ArrowUp, Bold, Check, ChevronsDown, ChevronsUp, Copy, Download, Eye, EyeOff, FileDown, ImagePlus, Italic, Layers, Lock, Minus, Palette, Plus, Redo2, Shapes, Trash2, Type, Undo2, Unlock, X } from "lucide-react";
+import { SlidersHorizontal, AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowDown, ArrowUp, Bold, Check, ChevronsDown, ChevronsUp, Copy, Download, Eye, EyeOff, FileDown, ImagePlus, Italic, Layers, Lock, Minus, Palette, Plus, Redo2, Shapes, Trash2, Type, Undo2, Unlock, X } from "lucide-react";
 import { GRAPHICS } from "@content/design-lab/graphics";
 import type { BrandKit } from "@/lib/design/exercise";
 import { FONTS, FONT_IDS, SIZES, newId, shapeEl, textEl, textHeight, type El, type FontId, type Page } from "@/lib/design/model";
-import { bounds, palette, qualityChecks, textContrast } from "@/lib/design/checks";
+import { bounds, freeSpot, palette, qualityChecks, textContrast } from "@/lib/design/checks";
 import { SCENES, SCENE_IDS } from "@/lib/design/scenes";
 import { useApp } from "../AppProvider";
 import { PageView } from "./Render";
@@ -42,6 +42,8 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
   const [zoom, setZoom] = useState(0.5);
   const [fit, setFit] = useState(true);
   const [tab, setTab] = useState<"text" | "elements" | "photos" | "brand" | "layers">("text");
+  // Phones: the canvas comes first at full width; tools and properties open as a panel below it.
+  const [sheet, setSheet] = useState<null | "tools" | "props">(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [guides, setGuides] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] });
   const [editing, setEditing] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
   useEffect(() => {
     if (!fit || !wrap.current) return;
     const el = wrap.current;
-    const f = () => setZoom(Math.max(0.05, Math.min((el.clientWidth - 48) / page.w, (el.clientHeight - 48) / page.h, 1.5)));
+    const f = () => { const pad = el.clientWidth < 640 ? 16 : 48; setZoom(Math.max(0.05, Math.min((el.clientWidth - pad) / page.w, el.clientWidth < 640 ? 1.5 : (el.clientHeight - pad) / page.h, 1.5))); };
     f();
     const ro = new ResizeObserver(f);
     ro.observe(el);
@@ -220,7 +222,7 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
     const w = Math.round(page.w * 0.7);
     const font: FontId = (kit?.fonts[kind === "h" ? 0 : 1] as FontId) ?? (kind === "h" ? "montserrat" : "inter");
     const t = textEl({ text: kind === "h" ? T("Your headline", "Aap ki headline") : kind === "s" ? T("A short subheading", "Mukhtasar subheading") : T("Add details here", "Tafseel yahan likhein"), size, weight: kind === "h" ? 800 : kind === "s" ? 600 : 400, font, w, color: "#111827" });
-    add({ ...t, ...center(w, size * 1.3) });
+    add({ ...t, ...freeSpot(page, w, Math.round(size * 1.3)) });
   };
   const addButton = () => {
     const w = Math.round(page.w * 0.36);
@@ -305,13 +307,13 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
   };
 
   const tabBtn = (id: typeof tab, icon: ReactNode, label: string) => (
-    <button onClick={() => setTab(id)} className={`flex flex-col items-center gap-0.5 rounded-md px-1 py-1.5 text-[10px] ${tab === id ? "bg-violet-100 text-violet-800" : "text-slate-600 hover:bg-slate-100"}`} aria-pressed={tab === id}>
+    <button onClick={() => { setTab(id); setSheet((sh) => (sh === "tools" && tab === id ? null : "tools")); }} className={`flex shrink-0 flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[10px] lg:px-1 ${tab === id ? "bg-violet-100 text-violet-800" : "text-slate-600 hover:bg-slate-100"}`} aria-pressed={tab === id}>
       {icon}
       {label}
     </button>
   );
   const btn = "inline-flex h-8 items-center gap-1 rounded-md px-2 text-[13px] text-slate-700 hover:bg-slate-100 disabled:opacity-40";
-  const failing = Object.values(checks).filter((c) => !c.ok);
+  const failing = Object.values(checks).filter((c) => !c.ok && !c.neutral);
 
   return (
     <div className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="design-editor">
@@ -342,7 +344,7 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
         <button className={btn} onClick={() => setFit(true)}>{Math.round(zoom * 100)}%</button>
         <button className={btn} onClick={() => { setFit(false); setZoom((z) => Math.min(3, z * 1.25)); }} title="Zoom in"><Plus size={15} /></button>
         <div className="ml-auto flex items-center gap-1">
-          {!hideChecks && <span className={`hidden rounded-full px-2 py-0.5 text-[11px] font-semibold sm:inline ${failing.length ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}`} title={failing.map((f) => f.msg.en).join("\n")}>
+          {!hideChecks && <span className={`inline rounded-full px-2 py-0.5 text-[11px] font-semibold ${failing.length ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}`} title={failing.map((f) => f.msg.en).join("\n")}>
             {failing.length ? T(`${failing.length} design check${failing.length > 1 ? "s" : ""} to fix`, `${failing.length} design checks theek karne hain`) : T("All design checks pass", "Tamam design checks paas")}
           </span>}
           <button className={btn} disabled={busy} onClick={() => exportIt("png")} data-testid="design-png"><Download size={15} /> PNG</button>
@@ -350,17 +352,21 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[54px_200px_minmax(0,1fr)_250px]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[54px_200px_minmax(0,1fr)_250px]">
         {/* tool tabs */}
-        <nav className="flex flex-col gap-1 border-r border-slate-200 p-1" aria-label={T("Tools", "Tools")}>
+        <nav className="order-2 flex gap-1 overflow-x-auto border-b border-slate-200 p-1 lg:order-none lg:flex-col lg:overflow-visible lg:border-b-0 lg:border-r" aria-label={T("Tools", "Tools")}>
           {tabBtn("text", <Type size={18} />, T("Text", "Text"))}
           {tabBtn("elements", <Shapes size={18} />, T("Elements", "Elements"))}
           {tabBtn("photos", <ImagePlus size={18} />, T("Photos", "Photos"))}
           {tabBtn("brand", <Palette size={18} />, T("Brand", "Brand"))}
           {tabBtn("layers", <Layers size={18} />, T("Layers", "Layers"))}
+          <button onClick={() => setSheet((sh) => (sh === "props" ? null : "props"))} className={`flex shrink-0 flex-col items-center gap-0.5 rounded-md px-2 py-1.5 text-[10px] lg:hidden ${sheet === "props" ? "bg-violet-100 text-violet-800" : "text-slate-600 hover:bg-slate-100"}`} aria-pressed={sheet === "props"} data-testid="mobile-props">
+            <SlidersHorizontal size={18} />
+            {T("Edit & checks", "Edit aur checks")}
+          </button>
         </nav>
         {/* tool panel */}
-        <div className="max-h-[680px] overflow-auto border-r border-slate-200 p-2 text-[13px]">
+        <div className={`order-3 max-h-[45vh] overflow-auto border-b border-slate-200 p-2 text-[13px] lg:order-none lg:block lg:max-h-[680px] lg:border-b-0 lg:border-r ${sheet === "tools" ? "block" : "hidden"}`}>
           {tab === "text" && (
             <div className="space-y-2">
               <button className="w-full rounded-md border border-slate-200 px-2 py-2 text-left text-lg font-extrabold hover:bg-slate-50" onClick={() => addText("h")} data-testid="add-heading">{T("Add a heading", "Heading lagayein")}</button>
@@ -445,9 +451,9 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
         </div>
 
         {/* canvas */}
-        <div className="flex min-w-0 flex-col bg-slate-100">
-          <div ref={wrap} className="relative min-h-[520px] flex-1 overflow-auto" onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
-            <div className="flex min-h-full min-w-full items-center justify-center p-6">
+        <div className="order-1 flex min-w-0 flex-col bg-slate-100 lg:order-none">
+          <div ref={wrap} className="relative min-h-[300px] flex-1 overflow-auto sm:min-h-[520px]" onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
+            <div className="flex min-h-full min-w-full items-center justify-center p-2 sm:p-6">
               <div data-canvas className="relative shadow-md" style={{ width: page.w * zoom, height: page.h * zoom, touchAction: "none" }} onPointerDown={onDown} onDoubleClick={(ev) => { const pt = toPage(ev); const e = hit(page, pt.x, pt.y); if (e?.type === "text" && !e.locked) { setSel([e.id]); setEditing(e.id); } }}>
                 <PageView page={page} className="absolute inset-0 h-full w-full" />
                 {/* selection boxes */}
@@ -506,7 +512,7 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
         </div>
 
         {/* properties */}
-        <aside className="max-h-[720px] overflow-auto border-l border-slate-200 p-2 text-[12px]" aria-label={T("Properties", "Properties")}>
+        <aside className={`order-4 max-h-[55vh] overflow-auto border-slate-200 p-2 text-[12px] lg:order-none lg:block lg:max-h-[720px] lg:border-l ${sheet === "props" ? "block" : "hidden"}`} aria-label={T("Properties", "Properties")}>
           {!selected.length && (
             <div className="space-y-2">
               <div className="font-semibold">{T("Page", "Page")}</div>
@@ -514,8 +520,8 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
               <div className="font-semibold">{T("Design checks (live)", "Design checks (live)")}</div>
               {hideChecks ? <p className="text-[12px] text-slate-500">{T("Hidden until you submit: spot the problems yourself first.", "Submit tak chhupe hain: pehle khud masle pehchanein.")}</p> : <ul className="space-y-1" data-testid="live-checks">
                 {Object.entries(checks).map(([k, r]) => (
-                  <li key={k} className={`flex gap-1.5 rounded px-1.5 py-1 ${r.ok ? "text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
-                    {r.ok ? <Check size={13} className="mt-0.5 shrink-0" /> : <X size={13} className="mt-0.5 shrink-0" />}
+                  <li key={k} className={`flex gap-1.5 rounded px-1.5 py-1 ${r.neutral ? "text-slate-600" : r.ok ? "text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+                    {r.neutral ? <span className="mt-0.5 shrink-0" aria-hidden>–</span> : r.ok ? <Check size={13} className="mt-0.5 shrink-0" /> : <X size={13} className="mt-0.5 shrink-0" />}
                     <span>{p(r.msg)}</span>
                   </li>
                 ))}
