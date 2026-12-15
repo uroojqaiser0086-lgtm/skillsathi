@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { learnFor } from "@content/learn";
+import { courseOutline } from "@content/learn";
+import { countText } from "@/lib/plural";
 import { courseMeta } from "@/lib/courseMeta";
 import { Sathi, sathiFor } from "./brand/Sathi";
 import { courseCompletion } from "@/lib/path";
@@ -18,12 +19,12 @@ export function CourseList({ courses }: { courses: PublicCourse[] }) {
         {courses.map((c) => {
           const cc = courseCompletion(c, progress);
           const meta = courseMeta(c.slug);
-          const lc = learnFor(c.slug);
+          const lc = courseOutline(c.slug);
           return (
             <Link key={c.id} href={`/learn/${c.slug}`} className="card focus-ring group flex flex-col p-6 transition hover:-translate-y-0.5 hover:border-jade-300" data-testid={`course-${c.slug}`}>
               <div className="flex items-start justify-between gap-3">
                 <Sathi pose="wave" course={sathiFor(c.slug)} size={72} title="" aria-hidden />
-                {lc && <span className="rounded-full bg-sand px-2.5 py-1 text-xs font-bold">{lc.modules.length} {p({ en: "modules", ur: "modules" })} · {lc.modules.reduce((a, m) => a + m.lessons.length, 0)} {p({ en: "lessons", ur: "lessons" })}</span>}
+                {lc.moduleCount > 0 && <span className="rounded-full bg-sand px-2.5 py-1 text-xs font-bold" data-testid={`course-count-${c.slug}`}>{p(countText(lc.moduleCount, "module"))} · {p(countText(lc.lessonCount, "lesson"))}</span>}
               </div>
               <h2 className="mt-3 text-2xl font-extrabold">{p(c.name)}</h2>
               <p className="mt-1 flex-1 text-muted">{p(c.description)}</p>

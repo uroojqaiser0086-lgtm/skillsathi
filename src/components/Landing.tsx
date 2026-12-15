@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Briefcase, CheckCircle2, Flame, GraduationCap, Languages, ListChecks, Megaphone, MessageSquareText, Palette, Sheet, Sparkles, Store, Target, Zap } from "lucide-react";
+import type { courseOutline } from "@content/learn";
+import { countText } from "@/lib/plural";
 import type { PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { PublicNav, Footer } from "./PublicNav";
@@ -28,7 +30,7 @@ const FEATURES = [
   { icon: BarChart3, title: { en: "Progress saved to your account", ur: "Progress account mein save" }, body: { en: "Log in on any device and pick up where you left off.", ur: "Kisi bhi device par log in karein aur wahin se shuru karein." } },
 ];
 
-export function Landing({ courses }: { courses: PublicCourse[] }) {
+export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlines: Record<string, ReturnType<typeof courseOutline>> }) {
   const { t, p } = useApp();
   return (
     <div className="flex min-h-screen flex-col">
@@ -133,7 +135,7 @@ export function Landing({ courses }: { courses: PublicCourse[] }) {
           <h2 className="text-3xl font-extrabold">{t("paths")}</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {courses.map((c) => {
-              const lessons = c.modules.reduce((a, m) => a + m.lessons.length, 0);
+              const o = outlines[c.slug] ?? { modules: [], moduleCount: 0, lessonCount: 0 };
               const Icon = c.icon === "sheet" ? Sheet : c.icon === "briefcase" ? Briefcase : c.icon === "palette" ? Palette : Megaphone;
               return (
                 <div key={c.slug} className="card p-6">
@@ -143,19 +145,18 @@ export function Landing({ courses }: { courses: PublicCourse[] }) {
                     </span>
                     <div>
                       <h3 className="text-xl font-extrabold">{p(c.name)}</h3>
-                      <p className="text-sm text-muted">
-                        {c.modules.length} {t("module").toLowerCase()} · {lessons} {t("lesson").toLowerCase()}
+                      <p className="text-sm text-muted" data-testid={`landing-count-${c.slug}`}>
+                        {p(countText(o.moduleCount, "module"))} · {p(countText(o.lessonCount, "lesson"))}
                       </p>
                     </div>
                   </div>
                   <p className="mt-4 text-muted">{p(c.description)}</p>
                   <ul className="mt-4 space-y-1.5">
-                    {c.modules.map((m) => (
-                      <li key={m.slug} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${m.contentLevel === "full" ? "text-jade-600" : "text-line"}`} aria-hidden />
+                    {o.modules.map((m) => (
+                      <li key={m.id} className="flex items-start gap-2 text-sm">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-jade-600" aria-hidden />
                         <span>
-                          {p(m.title)}
-                          {m.contentLevel === "sample" && <span className="ml-2 rounded bg-sand px-1.5 py-0.5 text-[11px] font-bold text-muted">{t("sample")}</span>}
+                          {p(m.title)} <span className="text-xs text-muted">· {p(countText(m.lessons, "lesson"))}</span>
                         </span>
                       </li>
                     ))}

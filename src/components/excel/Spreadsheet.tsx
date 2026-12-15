@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as RMouse } from "react";
 import { AlignCenter, AlignLeft, AlignRight, ArrowDownUp, BarChart3, Bold, ClipboardPaste, Copy, Eraser, Filter, Highlighter, Italic, Minus, Plus, Redo2, Replace, Rows3, Search, Table2, Trash2, Undo2 } from "lucide-react";
 import { addr, colName, display, isErr, parseAddr, parseRange, type CellFormat, type Scalar } from "@/lib/excel/engine";
+import { nameBoxTarget } from "@/lib/excel/nameBox";
 import { cfStyles, currentRegion, distinctValues, hiddenRows } from "@/lib/excel/tools";
 import { FN_HELP } from "@/lib/excel/fnHelp";
 import { SUPPORTED_FUNCTIONS } from "@/lib/excel/engine";
@@ -360,15 +361,12 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
   };
 
   const jump = (txt: string) => {
-    const t = txt.trim();
-    const [sh, rg] = t.includes("!") ? t.split("!") : [null, t];
-    if (sh) {
-      const i = wb.sheets.findIndex((s) => s.name.toLowerCase() === sh.replace(/'/g, "").toLowerCase());
-      if (i >= 0) api.setActive(i);
-    }
-    const g = parseRange(rg.toUpperCase());
+    const { sheet: i, range: g } = nameBoxTarget(txt, wb.sheets.map((s) => s.name));
+    if (i !== null) api.setActive(i);
     if (g) setSel({ ...g, ar: g.r1, ac: g.c1 });
     setNameBox(null);
+    // Back to the grid so typing goes into the cell, not the name box.
+    setTimeout(() => gridRef.current?.focus({ preventScroll: true }), 0);
   };
 
   // ------------------------------------------------------------ function hints
@@ -463,8 +461,8 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
 
       {/* formula bar */}
       <div className="relative flex items-center gap-2 border-b border-slate-200 px-2 py-1">
-        <input aria-label={T("Name box", "Name box")} className="h-8 w-28 rounded-md border border-slate-200 px-2 font-mono text-[13px]" value={nameBox ?? selStr(sel)} onFocus={() => setNameBox(selStr(sel))} onChange={(e) => setNameBox(e.target.value)} onBlur={() => setNameBox(null)} onKeyDown={(e) => { if (e.key === "Enter") jump(e.currentTarget.value); if (e.key === "Escape") setNameBox(null); }} />
-        <span className="font-serif text-sm italic text-slate-500">fx</span>
+        <input aria-label={T("Name box", "Name box")} className="h-8 w-28 rounded-md border border-slate-200 px-2 font-mono text-[13px]" value={nameBox ?? selStr(sel)} onFocus={() => setNameBox(selStr(sel))} onChange={(e) => setNameBox(e.target.value)} onBlur={() => setNameBox(null)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); jump(e.currentTarget.value); } if (e.key === "Escape") { e.preventDefault(); setNameBox(null); gridRef.current?.focus({ preventScroll: true }); } }} />
+        <span className="font-serif text-sm italic text-slate-600">fx</span>
         <input
           ref={barInput}
           aria-label={T("Formula bar", "Formula bar")}
@@ -499,7 +497,7 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
         tabIndex={0}
         role="grid"
         aria-label={sheet.name}
-        className="relative min-h-[320px] flex-1 overflow-auto bg-white outline-none"
+        className="light-island relative min-h-[320px] flex-1 overflow-auto bg-white outline-none"
         style={{ maxHeight: "62vh" }}
         onKeyDown={onGridKey}
         onPaste={(e) => { if (edit) return; e.preventDefault(); pasteFrom(e.clipboardData.getData("text")); }}
@@ -518,7 +516,7 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
           {Array.from({ length: sheet.rows }, (_, r) =>
             hidden.has(r) ? null : (
               <div key={r} className="absolute left-0 flex" style={{ top: HEAD_H + rowY[r], height: ROW_H }}>
-                <div onMouseDown={() => setSel({ r1: r, c1: 0, r2: r, c2: sheet.cols - 1, ar: r, ac: 0 })} className={`sticky left-0 z-10 flex shrink-0 select-none items-center justify-center border-b border-r border-slate-200 text-[11px] ${r >= n.r1 && r <= n.r2 ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-500"}`} style={{ width: HEAD_W }}>
+                <div onMouseDown={() => setSel({ r1: r, c1: 0, r2: r, c2: sheet.cols - 1, ar: r, ac: 0 })} className={`sticky left-0 z-10 flex shrink-0 select-none items-center justify-center border-b border-r border-slate-200 text-[11px] ${r >= n.r1 && r <= n.r2 ? "bg-emerald-100 text-emerald-900" : "bg-slate-100 text-slate-600"}`} style={{ width: HEAD_W }}>
                   {r + 1}
                 </div>
                 {widths.map((w, c) => {

@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { makeSubmitGuard } from "@/lib/answerKeys";
+import { sessionResult, type SessionAnswer } from "@/lib/practiceResult";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Bot, CheckCircle2, Crown, FlaskConical, Loader2, Lock, RotateCcw, Trophy, X, Zap } from "lucide-react";
 import { lessonStates } from "@/lib/path";
 import type { Bi, GradeResponse, GradeSuccess, PublicExercise, PublicLesson } from "@/lib/types";
@@ -37,7 +39,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
   const { subs } = useSubmissions({ lessonId: lesson.id });
   const [i, setI] = useState(0);
   const [slots, setSlots] = useState<Record<string, Slot>>({});
-  const [finished, setFinished] = useState<null | { completed: boolean; score: number | null }>(null);
+  const [finished, setFinished] = useState<null | { completed: boolean; score: number | null; preview?: boolean }>(null);
   const [finishing, setFinishing] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
 
@@ -56,6 +58,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
   }).length;
   const doneCount = exercises.filter((e) => answeredBefore.has(e.id) || (slots[e.id]?.result?.ok && (slots[e.id]?.result as GradeSuccess).verdict !== "unsure")).length;
   const [sessionXp, setSessionXp] = useState(0);
+  const submitGuard = useRef(makeSubmitGuard());
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -69,8 +72,14 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
     if (!ex) return;
     const answer = answerOverride ?? slot.draft;
     if (!answer.trim()) return;
+    if (!submitGuard.current.start(ex.id)) return;
     update(ex.id, { busy: true, result: null });
-    const r = await submitAnswer({ exerciseId: ex.id, exerciseSlug: ex.slug, lessonId: gym ? gym.lessonOf[ex.id] : lesson.id }, answer);
+    let r: Awaited<ReturnType<typeof submitAnswer>>;
+    try {
+      r = await submitAnswer({ exerciseId: ex.id, exerciseSlug: ex.slug, lessonId: gym ? gym.lessonOf[ex.id] : lesson.id }, answer);
+    } finally {
+      submitGuard.current.end(ex.id);
+    }
     update(ex.id, { busy: false, result: r, draft: answer, followUp: "" });
     if (r.ok) {
       setSessionXp((x) => x + r.xpAwarded);
@@ -91,6 +100,13 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
       }).length;
       setFinished({ completed: true, score: exercises.length ? Math.round((fixed / exercises.length) * 100) : 0 });
       await refresh();
+      return;
+    }
+    if (adminPreview) {
+      // Admin Preview grades answers without saving them, so show this session's result instead.
+      const latest = Object.fromEntries(exercises.map((e) => [e.id, slots[e.id]?.result as SessionAnswer]));
+      const r = sessionResult(exercises.map((e) => e.id), latest);
+      setFinished({ completed: r.completed, score: r.score, preview: true });
       return;
     }
     setFinishing(true);
@@ -143,7 +159,12 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
               <p className="text-sm font-semibold text-muted">{gym ? p({ en: "Mistakes fixed", ur: "Ghaltiyan theek" }) : t("accuracy")}</p>
             </div>
           </div>
-          {!finished.completed && <p className="p-5 text-sm text-muted">{t("lessonNotComplete")}</p>}
+          {finished.preview && (
+            <p className="p-5 text-sm text-muted" data-testid="preview-result-note">
+              {p({ en: "Admin Preview: this result is from your answers in this session only. Scores, XP and progress are not recorded.", ur: "Admin Preview: yeh nateeja sirf is session ke jawabon se hai. Score, XP aur progress record nahi hote." })}
+            </p>
+          )}
+          {!finished.completed && <p className="p-5 text-sm text-muted">{finished.preview ? p({ en: "Answer every question to see a score.", ur: "Score dekhne ke liye har sawal ka jawab dein." }) : t("lessonNotComplete")}</p>}
           <div className="flex flex-col gap-3 p-5 sm:flex-row sm:justify-center">
             <button
               className="btn btn-ghost"
@@ -225,7 +246,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
           {ex.checkType === "choice" ? (
             <ChoiceInput ex={ex} value={slot.draft} onChange={(v) => update(ex.id, { draft: v })} locked={lockedInput} verdict={success?.verdict} />
           ) : (
-            <WrittenInput ex={ex} value={slot.draft} onChange={(v) => update(ex.id, { draft: v })} locked={lockedInput} />
+            <WrittenInput ex={ex} value={slot.draft} onChange={(v) => update(ex.id, { draft: v })} locked={lockedInput} onSubmit={() => check()} />
           )}
         </div>
 

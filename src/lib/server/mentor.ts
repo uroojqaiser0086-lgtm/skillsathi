@@ -1,4 +1,5 @@
 import "server-only";
+import { hasUrduScript, languageInstruction, stripUrduScript, type Lang } from "@/lib/langGuard";
 import { n8nTimeoutMs, redactForLog } from "./n8n";
 
 // Calls the n8n "Sathi Marketing Mentor" workflow. Server only: the key never reaches the browser.
@@ -70,7 +71,25 @@ export async function callClientPersona(payload: { question: string; lang: "en" 
   return callMentorAt(process.env.N8N_FREELANCE_CLIENT_URL, payload);
 }
 
-async function callMentorAt(url: string | undefined, payload: Record<string, unknown>): Promise<MentorCall> {
+async function callMentorAt(url: string | undefined, rawPayload: Record<string, unknown>): Promise<MentorCall> {
+  const lang: Lang = rawPayload.lang === "ur" ? "ur" : "en";
+  const payload = withLanguageRule(rawPayload, lang);
+  const first = await postMentor(url, payload);
+  if (!first.ok || !hasUrduScript(first.reply)) return first;
+  // Wrong script: ask once more with the rule repeated in the question, then strip what is left.
+  const second = await postMentor(url, { ...payload, question: `${languageInstruction(lang)}\n\n${String(payload.question ?? "")}` });
+  const best = second.ok ? second : first;
+  const cleaned = stripUrduScript(best.reply);
+  return { ...best, reply: cleaned || (lang === "ur" ? "Maazrat, jawab ghalat zubaan mein aaya. Dobara poochein." : "Sorry, the reply came back in the wrong language. Please ask again."), latencyMs: first.latencyMs + (second.latencyMs ?? 0) };
+}
+
+/** Adds the language rule to the context the n8n prompt already includes, and makes lang explicit. */
+export function withLanguageRule(payload: Record<string, unknown>, lang: Lang): Record<string, unknown> {
+  const ctx = typeof payload.context === "string" ? payload.context : "";
+  return { ...payload, lang, context: `${languageInstruction(lang)}\n\n${ctx}`.trim() };
+}
+
+async function postMentor(url: string | undefined, payload: Record<string, unknown>): Promise<MentorCall> {
   const key = process.env.N8N_API_KEY;
   const start = Date.now();
   if (!url || !key) return { ok: false, kind: "not_configured", error: "Mentor URL or N8N_API_KEY is not set", latencyMs: 0 };

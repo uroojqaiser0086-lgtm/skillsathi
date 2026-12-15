@@ -1,4 +1,5 @@
 import "server-only";
+import { cleanPair } from "@/lib/langGuard";
 import type { Verdict } from "@/config/scoring";
 import { N8N_TIMEOUT_MS } from "@/config/marking";
 import type { Bi } from "@/lib/types";
@@ -64,7 +65,7 @@ export function parseGradingMeta(v: unknown): GradingMeta | null {
 
 function toPair(v: unknown): Bi | null {
   if (Array.isArray(v) && v.length >= 1 && v.every((x) => typeof x === "string")) {
-    return { en: v[0], ur: typeof v[1] === "string" && v[1] ? v[1] : v[0] };
+    return cleanPair(v[0], typeof v[1] === "string" && v[1] ? v[1] : v[0]);
   }
   return null;
 }

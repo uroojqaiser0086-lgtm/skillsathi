@@ -159,7 +159,7 @@ function Workspace({ ex }: { ex: Exercise }) {
         <Link href="/excel-lab" className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-white"><ArrowLeft className="h-4 w-4" aria-hidden /> {p({ en: "All exercises", ur: "Tamam exercises" })}</Link>
         <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[11px] font-semibold text-white">{ex.code}</span>
         <h1 className="text-lg font-extrabold">{p(ex.title)}</h1>
-        <span className="text-sm text-slate-500">· {inst.business} · {p({ en: `Dataset #${variant + 1}`, ur: `Dataset #${variant + 1}` })}</span>
+        <span className="text-sm text-slate-600">· {inst.business} · {p({ en: `Dataset #${variant + 1}`, ur: `Dataset #${variant + 1}` })}</span>
         {pr && <span className="text-sm font-semibold text-emerald-700">· {p({ en: `best ${pr.best}%`, ur: `best ${pr.best}%` })}{pr.passed ? " ✓" : ""}</span>}
         <div className="ml-auto flex flex-wrap gap-1.5">
           <button onClick={newDataset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50" data-testid="xl-new-dataset"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New dataset", ur: "Naya dataset" })}</button>
@@ -213,7 +213,7 @@ function Workspace({ ex }: { ex: Exercise }) {
                         <span className="block text-[13px] font-semibold text-slate-900">{p(t.title)}</span>
                         {open && <span className="mt-0.5 block text-[13px] text-slate-700">{p(t.text)}</span>}
                       </span>
-                      <span className="shrink-0 text-[11px] text-slate-400">{t.points} pt</span>
+                      <span className="shrink-0 text-[11px] text-slate-600">{t.points} pt</span>
                     </button>
                     {open && (
                       <div className="space-y-2 px-3 pb-3 pl-9">

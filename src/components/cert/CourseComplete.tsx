@@ -59,7 +59,7 @@ export function CourseComplete({ course }: { course: PublicCourse }) {
       <div className="card mx-auto max-w-xl p-8 text-center">
         <Sathi pose="support" course={sathiFor(course.slug)} size={110} title="" aria-hidden />
         <h1 className="mt-3 text-2xl font-extrabold">{p({ en: "Almost there!", ur: "Bas thora sa reh gaya!" })}</h1>
-        <p className="mt-2 text-muted">{p({ en: `Finish all ${cc.total} graded lessons to complete ${course.name.en} (${cc.done} done).`, ur: `${course.name.ur} mukammal karne ke liye saare ${cc.total} graded lessons karein (${cc.done} ho gaye).` })}</p>
+        <p className="mt-2 text-muted">{p({ en: `Complete all ${cc.total} graded practice lessons to finish ${course.name.en} (${cc.done} done).`, ur: `${course.name.ur} mukammal karne ke liye saare ${cc.total} graded practice lessons mukammal karein (${cc.done} ho gaye).` })}</p>
         <Link href={`/learn/${course.slug}`} className="btn btn-primary mt-5">{p({ en: "Back to the course", ur: "Course par wapas" })}</Link>
       </div>
     );

@@ -64,7 +64,7 @@ export function Sandbox() {
       <div className="flex flex-wrap items-center gap-2">
         <Link href="/excel-lab" className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-white"><ArrowLeft className="h-4 w-4" aria-hidden /> {p({ en: "All exercises", ur: "Tamam exercises" })}</Link>
         <h1 className="text-lg font-extrabold">{p({ en: "Sandbox", ur: "Sandbox" })}</h1>
-        <span className="text-sm text-slate-500">{p({ en: "Not graded. Autosaves in this browser.", ur: "Grade nahi hota. Is browser mein khud save hota hai." })}</span>
+        <span className="text-sm text-slate-600">{p({ en: "Not graded. Autosaves in this browser.", ur: "Grade nahi hota. Is browser mein khud save hota hai." })}</span>
         <div className="ml-auto flex flex-wrap gap-1.5">
           <input ref={file} type="file" accept=".xlsx,.csv" className="hidden" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
           <button className={btn} onClick={() => file.current?.click()} data-testid="xl-upload"><Upload className="h-4 w-4" aria-hidden /> {p({ en: "Upload .xlsx / .csv", ur: ".xlsx / .csv upload" })}</button>

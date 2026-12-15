@@ -80,3 +80,10 @@ export function mergeLearn(modules: ModuleRow[], lessons: LessonRow[], includeDr
 }
 
 export type { LearnCourse, LearnLesson, LearnModule } from "./types";
+
+/** Module and lesson counts for a course, from one place (landing page, /learn, course page). */
+export function courseOutline(courseSlug: string, cat: LearnCourse[] = CURRENT) {
+  const c = learnFor(courseSlug, cat);
+  const modules = (c?.modules ?? []).map((m) => ({ id: m.id, title: m.title, lessons: m.lessons.length }));
+  return { modules, moduleCount: modules.length, lessonCount: modules.reduce((a, m) => a + m.lessons, 0) };
+}

@@ -30,7 +30,7 @@ function H({ icon: Icon, children }: { icon: typeof Target; children: React.Reac
 }
 
 export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; lessonId: string }) {
-  const { p, refresh, adminPreview, learnReady } = useApp();
+  const { p, t, refresh, adminPreview, learnReady } = useApp();
   const course = learnFor(courseSlug);
   const flat = useMemo(() => course?.modules.flatMap((m) => m.lessons.map((l) => ({ m, l }))) ?? [], [course]);
   const idx = flat.findIndex((x) => x.l.id === lessonId);
@@ -142,7 +142,7 @@ export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; 
                 {ans != null && (
                   <p className={`mt-2 flex items-start gap-1.5 text-sm ${ans === c.correct ? "text-jade-800" : "text-coral-700"}`} role="status">
                     {ans === c.correct ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
-                    <span><b>{ans === c.correct ? p({ en: "Correct!", ur: "Sahi!" }) : "Jawab durust nahi!"}</b> {ans === c.correct ? p(c.why) : p({ en: "Try another option.", ur: "Koi aur option try karein." })}</span>
+                    <span><b>{ans === c.correct ? p({ en: "Correct!", ur: "Sahi!" }) : t("incorrect")}</b> {ans === c.correct ? p(c.why) : p({ en: "Try another option.", ur: "Koi aur option try karein." })}</span>
                   </p>
                 )}
               </fieldset>

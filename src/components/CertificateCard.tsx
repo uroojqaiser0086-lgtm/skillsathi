@@ -15,6 +15,9 @@ export function CertificateCard({ course }: { course: PublicCourse }) {
   const [err, setErr] = useState<string | null>(null);
   const cc = courseCompletion(course, progress);
   const ready = cc.total > 0 && cc.done >= cc.total;
+  // The rule (issue_certificate): every graded practice lesson of the course is completed.
+  const titles = course.modules.flatMap((m) => m.lessons.map((l) => l.title));
+  const graded = { en: titles.map((x) => x.en).join(", "), ur: titles.map((x) => x.ur).join(", ") };
 
   async function claim() {
     setBusy("issue");
@@ -44,8 +47,11 @@ export function CertificateCard({ course }: { course: PublicCourse }) {
         <h2 className="font-extrabold">{p({ en: "Course certificate", ur: "Course certificate" })}</h2>
         <p className="text-sm text-muted">
           {ready
-            ? p({ en: "You finished every lesson. Claim a certificate you can share on LinkedIn or WhatsApp.", ur: "Aap ne har lesson mukammal kiya. Certificate lein aur LinkedIn ya WhatsApp par share karein." })
-            : p({ en: `Finish all ${cc.total} lessons to unlock it (${cc.done} done).`, ur: `Unlock karne ke liye saare ${cc.total} lessons mukammal karein (${cc.done} ho gaye).` })}
+            ? p({ en: "You completed every graded practice lesson. Claim a certificate you can share on LinkedIn or WhatsApp.", ur: "Aap ne har graded practice lesson mukammal kiya. Certificate lein aur LinkedIn ya WhatsApp par share karein." })
+            : p({
+                en: `Unlocks when you complete all ${cc.total} graded practice ${cc.total === 1 ? "lesson" : "lessons"} (${graded.en}). ${cc.done} of ${cc.total} done. Learn lessons and lab exercises don't count towards this certificate.`,
+                ur: `Saare ${cc.total} graded practice lessons (${graded.ur}) mukammal karne par khulta hai. ${cc.total} mein se ${cc.done} ho gaye. Learn lessons aur lab exercises is certificate mein shamil nahi.`,
+              })}
         </p>
         {err && <p className="mt-1 text-sm font-semibold text-coral-600">{err}</p>}
       </div>

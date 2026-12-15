@@ -1,5 +1,6 @@
 "use client";
 import type { PublicExercise, Verdict } from "@/lib/types";
+import { submitsOnEnter } from "@/lib/answerKeys";
 import { useApp } from "../AppProvider";
 
 /** Multiple choice and true/false. */
@@ -54,7 +55,7 @@ export function ChoiceInput({
 }
 
 /** Short written answers, numbers and formulas. */
-export function WrittenInput({ ex, value, onChange, locked }: { ex: PublicExercise; value: string; onChange: (v: string) => void; locked: boolean }) {
+export function WrittenInput({ ex, value, onChange, locked, onSubmit }: { ex: PublicExercise; value: string; onChange: (v: string) => void; locked: boolean; onSubmit?: () => void }) {
   const { p, t } = useApp();
   const oneLine = ex.checkType === "number" || ex.checkType === "formula";
   const common = {
@@ -67,7 +68,7 @@ export function WrittenInput({ ex, value, onChange, locked }: { ex: PublicExerci
     maxLength: 2000,
   };
   return oneLine ? (
-    <input {...common} className={`input disabled:bg-sand ${ex.checkType === "formula" ? "font-mono" : ""}`} inputMode={ex.checkType === "number" ? "decimal" : "text"} autoComplete="off" spellCheck={false} />
+    <input {...common} enterKeyHint="done" onKeyDown={(e) => { if (onSubmit && submitsOnEnter(e.nativeEvent, { multiline: false, value, busy: locked })) { e.preventDefault(); onSubmit(); } }} className={`input disabled:bg-sand ${ex.checkType === "formula" ? "font-mono" : ""}`} inputMode={ex.checkType === "number" ? "decimal" : "text"} autoComplete="off" spellCheck={false} />
   ) : (
     <textarea {...common} rows={5} className="input resize-y disabled:bg-sand" />
   );
