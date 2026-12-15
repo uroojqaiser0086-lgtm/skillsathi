@@ -28,8 +28,8 @@ export function ChoiceInput({
               ? "border-jade-500 bg-jade-50"
               : "border-coral-500 bg-coral-50"
             : selected
-              ? "border-jade-500 bg-jade-50 shadow-[0_3px_0_0_var(--color-jade-300)]"
-              : "border-line bg-white shadow-[0_3px_0_0_var(--color-line)] hover:bg-sand";
+              ? "border-[var(--cc,var(--color-jade-500))] bg-[var(--ct,var(--color-jade-50))] shadow-[0_0_0_3px_color-mix(in_srgb,var(--cc,var(--color-jade-500))_16%,transparent)]"
+              : "border-line bg-white hover:-translate-y-px hover:border-[var(--cc,var(--color-jade-300))]";
         return (
           <button
             key={o.id}
@@ -38,11 +38,11 @@ export function ChoiceInput({
             aria-checked={selected}
             disabled={locked}
             onClick={() => onChange(o.id)}
-            className={`focus-ring flex items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left font-semibold transition disabled:cursor-default ${tone}`}
+            className={`focus-ring flex min-h-[52px] items-center gap-3 rounded-[14px] border-2 px-4 py-3.5 text-left font-semibold transition disabled:cursor-default ${tone}`}
             data-testid={`option-${o.id}`}
           >
             {ex.type !== "true_false" && (
-              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 text-xs font-bold ${selected ? "border-jade-500 text-jade-700" : "border-line text-muted"}`}>
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 font-mono text-xs font-bold ${selected ? "border-[var(--cc,var(--color-jade-500))] bg-[var(--cc,var(--color-jade-500))] text-white" : "border-line text-muted"}`}>
                 {String.fromCharCode(65 + i)}
               </span>
             )}

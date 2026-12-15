@@ -12,19 +12,19 @@ export function FeedbackPanel({ result }: { result: GradeSuccess }) {
   const style = VERDICT_STYLE[result.verdict];
   const Icon = ICON[result.verdict];
   return (
-    <div className={`pop-in rounded-2xl border-2 p-5 ${style.box}`} role="status" aria-live="polite" data-testid="feedback" data-verdict={result.verdict}>
+    <div className={`pop-in rounded-[16px] border-2 p-5 ${style.box}`} role="status" aria-live="polite" data-testid="feedback" data-verdict={result.verdict}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className={`flex items-center gap-2 text-xl font-extrabold ${style.text}`}>
+        <p className={`flex items-center gap-2 font-display text-xl font-bold ${style.text}`}>
           <Icon className="h-6 w-6" aria-hidden /> {t(result.verdict)}
         </p>
         <div className="flex items-center gap-2">
           {result.xpAwarded > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-gold-100 px-2 py-1 text-sm font-bold text-gold-700" data-testid="xp-awarded">
+            <span className="ss-xp !h-8" data-testid="xp-awarded">
               <Zap className="h-4 w-4" aria-hidden /> +{result.xpAwarded} XP
             </span>
           )}
           <span
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold ${result.source === "n8n" ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
+            className={`ss-tag ${result.source === "n8n" ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
             data-testid="eval-source"
           >
             {result.source === "n8n" ? <Bot className="h-3.5 w-3.5" aria-hidden /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden />}
@@ -64,14 +64,14 @@ export function FeedbackPanel({ result }: { result: GradeSuccess }) {
       )}
 
       {result.follow && (
-        <div className="mt-4 rounded-xl bg-white p-3">
+        <div className="mt-4 rounded-[12px] border border-iris-200 bg-white p-3">
           <p className="text-sm font-bold text-iris-700">{t("followUp")}</p>
           <p className="mt-1 font-semibold" data-testid="follow-up">{p(result.follow)}</p>
         </div>
       )}
 
       {result.explanation && (
-        <div className="mt-4 rounded-xl bg-white/70 p-3">
+        <div className="mt-4 rounded-[12px] bg-white/80 p-3">
           <p className="flex items-center gap-1 text-sm font-bold">
             <Lightbulb className="h-4 w-4 text-gold-500" aria-hidden /> {t("modelAnswer")}
           </p>

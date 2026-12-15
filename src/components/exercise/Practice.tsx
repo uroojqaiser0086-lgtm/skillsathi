@@ -15,6 +15,10 @@ import { useSubmissions } from "../useSubmissions";
 import { ProgressBar } from "../ui";
 import { ChoiceInput, WrittenInput } from "./ExerciseInputs";
 import { FeedbackPanel } from "./FeedbackPanel";
+import { sathiBus } from "../nav/sathiBus";
+import { SathiMascot } from "../sathi/SathiMascot";
+import { courseIdOf } from "../ds/course";
+import { confetti } from "../ds/motion";
 
 type Slot = { draft: string; result: GradeResponse | null; busy: boolean; followUp: string };
 
@@ -74,6 +78,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
     if (!answer.trim()) return;
     if (!submitGuard.current.start(ex.id)) return;
     update(ex.id, { busy: true, result: null });
+    sathiBus.emit("think");
     let r: Awaited<ReturnType<typeof submitAnswer>>;
     try {
       r = await submitAnswer({ exerciseId: ex.id, exerciseSlug: ex.slug, lessonId: gym ? gym.lessonOf[ex.id] : lesson.id }, answer);
@@ -81,6 +86,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
       submitGuard.current.end(ex.id);
     }
     update(ex.id, { busy: false, result: r, draft: answer, followUp: "" });
+    if (r.ok) sathiBus.emit(r.verdict === "correct" ? "celebrate" : r.verdict === "unsure" ? "think" : "encourage");
     if (r.ok) {
       setSessionXp((x) => x + r.xpAwarded);
       refresh();
@@ -140,22 +146,23 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
   // ---------------------------------------------------------------- results screen
   if (finished) {
     return (
-      <div className="mx-auto max-w-lg pop-in" data-testid="results">
-        <div className="card overflow-hidden text-center">
-          <div className={`jaali p-8 ${finished.completed ? "bg-jade-700" : "bg-gold-600"} text-white`}>
-            <Trophy className="mx-auto h-14 w-14 text-gold-300" aria-hidden />
-            <h1 className="mt-3 text-3xl font-extrabold">{gym ? p({ en: "Workout done!", ur: "Workout mukammal!" }) : finished.completed ? t("lessonComplete") : t("results")}</h1>
-            <p className="mt-1 text-jade-50">{p(lesson.title)}</p>
+      <div className="mx-auto max-w-lg pop-in" data-testid="results" data-course={courseIdOf(course.slug) ?? undefined}>
+        {finished.completed && <ConfettiOnce />}
+        <div className="card overflow-hidden !rounded-[24px] text-center">
+          <div className={`relative p-8 ${finished.completed ? "ss-dark-panel !rounded-none" : "bg-gold-400 text-[#2b1e02]"}`}>
+            <div className="mx-auto h-[150px] w-[180px]"><SathiMascot course={courseIdOf(course.slug)} size={150} pose={finished.completed ? "celebrate" : "support"} greet /></div>
+            <h1 className={`mt-2 text-3xl font-bold ${finished.completed ? "text-white" : ""}`}>{gym ? p({ en: "Workout done!", ur: "Workout mukammal!" }) : finished.completed ? t("lessonComplete") : t("results")}</h1>
+            <p className={`mt-1 ${finished.completed ? "text-[#b3c3c1]" : ""}`}>{p(lesson.title)}</p>
           </div>
-          <div className="grid grid-cols-2 divide-x-2 divide-line border-b-2 border-line">
+          <div className="grid grid-cols-2 divide-x divide-line border-b border-line">
             <div className="p-5">
-              <p className="flex items-center justify-center gap-1 font-display text-3xl font-extrabold text-gold-600" data-testid="session-xp">
+              <p className="flex items-center justify-center gap-1 font-mono text-3xl font-bold text-gold-700" data-testid="session-xp">
                 <Zap className="h-6 w-6" aria-hidden /> {sessionXp}
               </p>
               <p className="text-sm font-semibold text-muted">{t("xpEarned")}</p>
             </div>
             <div className="p-5">
-              <p className="font-display text-3xl font-extrabold text-jade-700" data-testid="lesson-score">{finished.score ?? "-"}{finished.score !== null && "%"}</p>
+              <p className="font-mono text-3xl font-bold text-jade-700" data-testid="lesson-score">{finished.score ?? "-"}{finished.score !== null && "%"}</p>
               <p className="text-sm font-semibold text-muted">{gym ? p({ en: "Mistakes fixed", ur: "Ghaltiyan theek" }) : t("accuracy")}</p>
             </div>
           </div>
@@ -201,17 +208,17 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
   return (
     <div className="mx-auto max-w-2xl">
       <div className="flex items-center gap-3">
-        <Link href={gym ? gym.backHref : `/learn/${course.slug}/${lesson.slug}`} aria-label={t("back")} className="focus-ring rounded-lg p-1 text-muted hover:text-ink">
+        <Link href={gym ? gym.backHref : `/learn/${course.slug}/${lesson.slug}`} aria-label={t("back")} className="ss-iconbtn focus-ring shrink-0">
           <X className="h-6 w-6" aria-hidden />
         </Link>
         <ProgressBar value={(doneCount / exercises.length) * 100} label={t("answered")} />
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-gold-700">
+        <span className="ss-xp shrink-0">
           <Zap className="h-4 w-4" aria-hidden /> {sessionXp}
         </span>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold text-muted" data-testid="question-counter">
+        <p className="eyebrow" data-testid="question-counter">
           {t("question")} {i + 1} {t("of")} {exercises.length} · {p(TYPE_LABEL[ex.type])}
         </p>
         <span
@@ -223,8 +230,9 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
         </span>
       </div>
 
-      <div className="card mt-3 p-5 sm:p-6" key={ex.id}>
-        {ex.scenario && <p className="mb-3 rounded-xl bg-cream p-3 text-sm leading-relaxed">{p(ex.scenario)}</p>}
+      <div className="card pop-in mt-3 !rounded-[22px] p-5 sm:p-7" key={ex.id} data-course={courseIdOf(course.slug) ?? undefined}>
+        <div className="float-right -mr-2 -mt-3 ml-3 hidden h-24 w-24 sm:block"><SathiMascot course={courseIdOf(course.slug)} size={96} pose="explain" allow3D={false} /></div>
+        {ex.scenario && <p className="mb-3 rounded-[12px] border border-line bg-sand p-3 text-sm leading-relaxed">{p(ex.scenario)}</p>}
         {(gym ? gym.sheetOf[ex.id] : lesson.sheet) && (ex.checkType === "formula" || ex.checkType === "number") && (
           <details className="mb-4" open>
             <summary className="cursor-pointer text-sm font-bold text-jade-700">{t("sampleSheet")}</summary>
@@ -233,7 +241,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
             </div>
           </details>
         )}
-        <h1 className="text-xl font-extrabold leading-snug sm:text-2xl" data-testid="question-text">
+        <h1 className="text-xl font-bold leading-snug sm:text-2xl" data-testid="question-text">
           {p(ex.question)}
         </h1>
         {answeredBefore.has(ex.id) && !result && (
@@ -257,7 +265,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
         )}
 
         {result && !result.ok && (
-          <div role="alert" className="mt-5 rounded-2xl border-2 border-coral-100 bg-coral-50 p-4" data-testid="grade-error" data-code={result.code}>
+          <div role="alert" className="mt-5 rounded-[16px] border border-coral-200 bg-coral-50 p-4" data-testid="grade-error" data-code={result.code}>
             <p className="font-bold text-coral-700">{result.code === "limit_reached" ? t("limitReached") : p(result.message)}</p>
             {result.code === "limit_reached" && (
               <>
@@ -354,4 +362,12 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
       )}
     </div>
   );
+}
+
+/** Plays one confetti burst when the results screen appears (skipped with reduced motion). */
+function ConfettiOnce() {
+  useEffect(() => {
+    confetti();
+  }, []);
+  return null;
 }

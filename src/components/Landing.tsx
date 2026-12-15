@@ -286,7 +286,7 @@ export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlin
 
 /** Hero visual: Sathi (3D where possible, 2D otherwise) with floating cards and a live mini question. */
 function HeroArt({ course }: { course: CourseId | null }) {
-  const { p } = useApp();
+  const { p, t } = useApp();
   const [pick, setPick] = useState<number | null>(null);
   const card = useRef<HTMLDivElement>(null);
   const OPTS = ["=SUM(C2:C9)", '=SUMIF(A2:A9,"Lahore",C2:C9)', "=SUMIF(A2:A9,Lahore,C2:C9)"];
@@ -325,7 +325,7 @@ function HeroArt({ course }: { course: CourseId | null }) {
           ))}
         </div>
         <p className="mt-2 min-h-[1.2em] text-[12px] font-semibold" aria-live="polite">
-          {pick == null ? <span className="text-[#5c6662]">{p(ex)}</span> : pick === RIGHT ? <span className="text-[#1f7a46]">{p({ en: "Shabaash! Criteria in quotes, then the sum range.", ur: "Shabaash! Shart quotes mein, phir sum range." })}</span> : <span className="text-[#b2362c]">Jawab durust nahi! {p({ en: "Hint: Lahore needs double quotes.", ur: "Ishara: Lahore ko double quotes chahiye." })}</span>}
+          {pick == null ? <span className="text-[#5c6662]">{p(ex)}</span> : pick === RIGHT ? <span className="text-[#1f7a46]">{p({ en: "Shabaash! Criteria in quotes, then the sum range.", ur: "Shabaash! Shart quotes mein, phir sum range." })}</span> : <span className="text-[#b2362c]">{t("incorrect")} {p({ en: "Hint: Lahore needs double quotes.", ur: "Ishara: Lahore ko double quotes chahiye." })}</span>}
         </p>
       </div>
     </div>
@@ -375,7 +375,7 @@ function HowStepper() {
 }
 
 function HowDemo({ step }: { step: string }) {
-  const { p } = useApp();
+  const { p, t } = useApp();
   if (step === "learn")
     return (
       <div data-course="excel">
@@ -398,7 +398,7 @@ function HowDemo({ step }: { step: string }) {
           <p className="text-sm font-bold text-gold-700">{p({ en: "Partly correct", ur: "Kuch had tak sahi" })} · +10 XP</p>
           <p className="mt-1 text-sm">{p({ en: "Lahore needs double quotes: \"Lahore\".", ur: "Lahore ko double quotes chahiye: \"Lahore\"." })}</p>
         </div>
-        <div className="mt-3 rounded-xl border border-coral-200 bg-coral-50 p-3 text-sm"><b className="text-coral-700">Jawab durust nahi!</b> {p({ en: "Check the sum range.", ur: "Sum range check karein." })}</div>
+        <div className="mt-3 rounded-xl border border-coral-200 bg-coral-50 p-3 text-sm"><b className="text-coral-700">{t("incorrect")}</b> {p({ en: "Check the sum range.", ur: "Sum range check karein." })}</div>
       </div>
     );
   if (step === "simulate")

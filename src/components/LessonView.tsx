@@ -6,6 +6,9 @@ import { lessonStates } from "@/lib/path";
 import type { LessonBundleClient } from "./lessonTypes";
 import { useApp } from "./AppProvider";
 import { SampleSheet } from "./SampleSheet";
+import { SathiMascot } from "./sathi/SathiMascot";
+import { courseIdOf } from "./ds/course";
+import { Reveal } from "./ds/motion";
 
 export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
   const { t, p, progress, adminPreview, appSettings } = useApp();
@@ -18,7 +21,7 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
     return (
       <div className="card mx-auto max-w-lg p-8 text-center">
         <Lock className="mx-auto h-10 w-10 text-muted" aria-hidden />
-        <h1 className="mt-3 text-2xl font-extrabold">{p(lesson.title)}</h1>
+        <h1 className="mt-3 text-2xl font-bold">{p(lesson.title)}</h1>
         <p className="mt-2 text-muted">{t("lockedHint")}</p>
         <Link href={base} className="btn btn-primary mt-6">
           {t("backToPath")}
@@ -28,15 +31,16 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
   }
 
   return (
-    <article className="mx-auto max-w-3xl">
-      <Link href={base} className="inline-flex items-center gap-1 text-sm font-bold text-muted hover:text-ink">
+    <article className="mx-auto max-w-3xl" data-course={courseIdOf(course.slug) ?? undefined}>
+      <Link href={base} className="inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" aria-hidden /> {t("backToPath")}
       </Link>
-      <p className="mt-4 text-sm font-bold uppercase tracking-wide text-jade-600">
+      <div className="float-right ml-4 hidden h-28 w-28 sm:block"><SathiMascot course={courseIdOf(course.slug)} size={112} pose="explain" greet /></div>
+      <p className="eyebrow mt-4 !text-[var(--ci)]">
         {p(course.name)} · {t("module")} {module.sequence}
-        {module.contentLevel === "sample" && <span className="ml-2 rounded bg-sand px-1.5 py-0.5 text-[11px] text-muted">{t("sample")}</span>}
+        {module.contentLevel === "sample" && <span className="ss-tag ml-2 bg-sand text-muted">{t("sample")}</span>}
       </p>
-      <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">{p(lesson.title)}</h1>
+      <h1 className="mt-2 text-[clamp(1.9rem,3.6vw,2.8rem)] font-bold leading-[1.08]">{p(lesson.title)}</h1>
       <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
         <span className="inline-flex items-center gap-1">
           <Clock className="h-4 w-4" aria-hidden /> {lesson.minutes} {t("minutes")}
@@ -51,8 +55,8 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
         )}
       </p>
 
-      <section className="card mt-6 p-6">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+      <Reveal as="section" className="card clear-both mt-6 p-6">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
           <Target className="h-5 w-5 text-jade-600" aria-hidden /> {t("objectives")}
         </h2>
         <ul className="mt-3 space-y-2">
@@ -63,10 +67,10 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
             </li>
           ))}
         </ul>
-      </section>
+      </Reveal>
 
       <section className="mt-6">
-        <h2 className="text-lg font-extrabold">{t("explanation")}</h2>
+        <h2 className="text-xl font-bold">{t("explanation")}</h2>
         <div className="mt-2 space-y-3 text-[1.05rem] leading-relaxed">
           {lesson.explanation.map((para) => (
             <p key={para.en}>{p(para)}</p>
@@ -76,20 +80,20 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
 
       {lesson.sheet && (
         <section className="mt-6">
-          <h2 className="mb-2 text-lg font-extrabold">{t("sampleSheet")}</h2>
+          <h2 className="mb-2 text-xl font-bold">{t("sampleSheet")}</h2>
           <SampleSheet sheet={lesson.sheet} caption={t("sampleSheet")} />
         </section>
       )}
 
-      <section className="mt-6 rounded-[1.25rem] border-2 border-gold-200 bg-gold-50 p-6">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+      <section className="mt-6 rounded-[16px] border border-gold-200 bg-gold-50 p-6">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
           <MapPin className="h-5 w-5 text-gold-600" aria-hidden /> {t("example")}: {p(lesson.example.title)}
         </h2>
         <p className="mt-2 leading-relaxed">{p(lesson.example.body)}</p>
       </section>
 
       <section className="card mt-6 p-6">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
           <Lightbulb className="h-5 w-5 text-gold-500" aria-hidden /> {t("takeaways")}
         </h2>
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
@@ -99,7 +103,7 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
         </ul>
       </section>
 
-      <div className="sticky bottom-20 mt-8 rounded-2xl border-2 border-line bg-white/95 p-4 backdrop-blur lg:bottom-4">
+      <div className="sticky bottom-24 z-10 mt-8 rounded-[16px] border border-line bg-white/95 p-4 shadow-[var(--shadow-2)] backdrop-blur lg:bottom-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted">
             {aiCount > 0 ? (
