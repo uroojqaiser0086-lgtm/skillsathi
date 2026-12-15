@@ -86,7 +86,7 @@ async function callMentorAt(url: string | undefined, rawPayload: Record<string, 
 /** Adds the language rule to the context the n8n prompt already includes, and makes lang explicit. */
 export function withLanguageRule(payload: Record<string, unknown>, lang: Lang): Record<string, unknown> {
   const ctx = typeof payload.context === "string" ? payload.context : "";
-  return { ...payload, lang, context: `${languageInstruction(lang)}\n\n${ctx}`.trim() };
+  return { ...payload, lang, context: `${ctx}\n\n${languageInstruction(lang)}`.trim() };
 }
 
 async function postMentor(url: string | undefined, payload: Record<string, unknown>): Promise<MentorCall> {
