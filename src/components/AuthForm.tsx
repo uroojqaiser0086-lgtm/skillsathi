@@ -6,6 +6,7 @@ import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, MailCheck } from "lucide
 import * as authService from "@/services/authService";
 import type { Bi } from "@/lib/types";
 import { useApp } from "./AppProvider";
+import { SathiMascot } from "./sathi/SathiMascot";
 import { Logo } from "./Logo";
 import { LangToggle } from "./LangToggle";
 
@@ -96,7 +97,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <Logo />
         <LangToggle compact />
       </div>
-      <div className="card mt-10 w-full max-w-md p-6 sm:p-8">
+      <span className="relative z-10 mt-8 -mb-6 block h-[84px] w-[84px]" aria-hidden><SathiMascot size={84} allow3D={false} greet /></span>
+      <div className="card w-full max-w-md !rounded-[22px] p-6 sm:p-8">
         {step === "code" ? (
           <form onSubmit={onVerify} className="space-y-4" noValidate data-testid="verify-step">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
