@@ -28,7 +28,7 @@ export function CertificateCard({ course }: { course: PublicCourse }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       }).catch(() => null);
-      router.push(`/certificate/${id}`);
+      router.push(`/learn/${course.slug}/complete`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
       setBusy(false);
@@ -49,6 +49,9 @@ export function CertificateCard({ course }: { course: PublicCourse }) {
         </p>
         {err && <p className="mt-1 text-sm font-semibold text-coral-600">{err}</p>}
       </div>
+      {ready && (
+        <a href={`/learn/${course.slug}/complete`} className="btn btn-ghost" data-testid="view-completion">{p({ en: "View completion", ur: "Takmeel dekhein" })}</a>
+      )}
       {ready && (
         <button className="btn btn-gold" onClick={claim} disabled={!!busy} data-testid="claim-certificate">
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}

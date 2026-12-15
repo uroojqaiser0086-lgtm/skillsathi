@@ -275,7 +275,7 @@ export async function StudentDetail({ ctx, id }: { ctx: AdminCtx; id: string }) 
     db.from("user_statistics").select("total_xp, current_streak, longest_streak, lessons_completed, last_active_date").eq("user_id", id).maybeSingle(),
     db.from("user_courses").select("course_slug, confidence, active, selected_at").eq("user_id", id),
     db.from("practice_attempts").select("lab, exercise_id, percent, passed, xp_awarded, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(15),
-    db.from("exercise_submissions").select("verdict, xp_awarded, created_at, exercise:exercises(slug)").eq("user_id", id).order("created_at", { ascending: false }).limit(10),
+    db.from("exercise_submissions").select("id, verdict, xp_awarded, created_at, exercise:exercises(slug)").eq("user_id", id).order("created_at", { ascending: false }).limit(10),
     db.from("certificates").select("id, course_id, issued_at").eq("user_id", id),
     db.from("lab_certificates").select("id, lab, score, issued_at").eq("user_id", id),
     loadCourses(db),
@@ -341,7 +341,7 @@ export async function StudentDetail({ ctx, id }: { ctx: AdminCtx; id: string }) 
         <Card title="Recent graded answers">
           {(subs ?? []).length === 0 ? <p className="text-muted">Nothing yet.</p> : (
             <ul className="space-y-1 text-sm">
-              {(subs ?? []).map((r, i) => <li key={i} className="flex justify-between gap-2"><span><b>{(r.exercise as unknown as { slug: string } | null)?.slug ?? "exercise"}</b> · {r.verdict}</span><span className="shrink-0">+{r.xp_awarded} XP · {fmt(r.created_at)}</span></li>)}
+              {(subs ?? []).map((r, i) => <li key={i} className="flex justify-between gap-2"><span><Link href={`/admin?s=grading&sub=${r.id}`} className="font-bold text-jade-700 hover:underline">{(r.exercise as unknown as { slug: string } | null)?.slug ?? "exercise"}</Link> · {r.verdict}</span><span className="shrink-0">+{r.xp_awarded} XP · {fmt(r.created_at)}</span></li>)}
             </ul>
           )}
         </Card>

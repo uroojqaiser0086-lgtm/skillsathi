@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { audit, requireAdmin } from "@/lib/server/adminGuard";
 import { clearSettingsCache } from "@/lib/server/settings";
 import { THEMES } from "@/lib/themes";
+import { SCORE_BY_VERDICT, XP_BY_VERDICT, type Verdict } from "@/config/scoring";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const SLUG = /^[a-z0-9-]{1,60}$/;
@@ -126,5 +127,18 @@ export async function deleteAnnouncement(fd: FormData) {
   if (!ctx || !UUID.test(id)) return;
   await ctx.db.from("announcements").delete().eq("id", id);
   await audit(ctx, "announcement.delete", "announcement", id);
+  done();
+}
+
+// ---------------------------------------------------------------- grade overrides
+
+export async function overrideGrade(fd: FormData) {
+  const ctx = await requireAdmin();
+  const id = str(fd, "id");
+  const verdict = str(fd, "verdict");
+  const reason = str(fd, "reason", 1000);
+  if (!ctx || !UUID.test(id) || !(verdict in XP_BY_VERDICT) || reason.length < 3) return;
+  // The database function keeps the original verdict, pays XP once and writes the audit entry.
+  await ctx.db.rpc("admin_override_grade", { p_submission_id: id, p_verdict: verdict, p_score: SCORE_BY_VERDICT[verdict as Verdict], p_verdict_xp: XP_BY_VERDICT[verdict as Verdict], p_reason: reason, p_admin_id: ctx.adminId });
   done();
 }

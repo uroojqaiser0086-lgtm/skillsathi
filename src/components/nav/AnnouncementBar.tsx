@@ -6,6 +6,7 @@ import { Info, PartyPopper, TriangleAlert, X } from "lucide-react";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import type { Bi } from "@/lib/types";
+import { listCourseChoices } from "@/services/courseChoiceService";
 import { useApp } from "../AppProvider";
 
 type A = { id: string; title: Bi; body: Bi; tone: "info" | "success" | "warning"; audience: string };
@@ -28,8 +29,12 @@ export function AnnouncementBar() {
       .lte("starts_at", now)
       .or(`ends_at.is.null,ends_at.gt.${now}`)
       .order("created_at", { ascending: false })
-      .limit(3)
-      .then(({ data }) => setItems((data ?? []) as A[]));
+      .limit(10)
+      .then(async ({ data }) => {
+        // Course announcements go only to learners who chose that course.
+        const mine = new Set((await listCourseChoices().catch(() => [])).filter((c) => c.active).map((c) => c.courseSlug));
+        setItems(((data ?? []) as A[]).filter((a) => a.audience === "all" || mine.has(a.audience)));
+      });
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const show = items.filter((a) => !hidden.includes(a.id));
   if (!show.length) return null;

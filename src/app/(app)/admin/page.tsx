@@ -14,6 +14,7 @@ import { LabMetrics } from "@/components/admin/LabMetrics";
 import { ConfirmSubmit, PreviewSwitch } from "@/components/admin/AdminClient";
 import { resolveReview } from "./actions";
 import { AdminAccess, CourseMonitor, CoursesAdmin, StudentDetail } from "./course-admin";
+import { SubmissionDetail, SubmissionsList } from "./grading-admin";
 import { createAnnouncement, deleteAnnouncement, setAnnouncementActive, setCourseDifficulty, setDefaultTheme, setSequential, setSwitch, setUserAdmin, setUserPlan, setUserSuspended } from "./console-actions";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +67,7 @@ const Stat = ({ k, v }: { k: string; v: string | number }) => (
 );
 const Sel = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className="rounded-lg border-2 border-line bg-white p-1.5 text-sm text-ink" />;
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; u?: string; c?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; u?: string; c?: string; sub?: string; verdict?: string }> }) {
   if (!isSupabaseMode) return <Denied text="The admin console needs Supabase. It is not available in demo mode." />;
   const ctx = await requireAdmin();
   if (!ctx) return <Denied text="Your account does not have admin access." />;
@@ -94,7 +95,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {s === "courses" && (sp.c ? <CourseMonitor ctx={ctx} slug={sp.c} /> : <CoursesAdmin ctx={ctx} />)}
         {s === "access" && <Access ctx={ctx} />}
         {s === "analytics" && <Analytics ctx={ctx} />}
-        {s === "grading" && <Grading ctx={ctx} />}
+        {s === "grading" && (sp.sub ? <SubmissionDetail ctx={ctx} id={sp.sub} /> : <><Grading ctx={ctx} /><SubmissionsList ctx={ctx} verdict={sp.verdict} q={sp.q} /></>)}
         {s === "simulations" && <LabMetrics sb={ctx.db} />}
         {s === "tools" && <Tools ctx={ctx} />}
         {s === "custom" && <Custom ctx={ctx} />}
