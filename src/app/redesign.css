@@ -406,4 +406,9 @@ html[data-rm] .rv { opacity: 1 !important; transform: none !important; }
 html[data-rm] .ss-hero h1 .w { opacity: 1; transform: none; }
 html[data-rm] body::after { animation: none !important; }
 
+/* Top bar: below 1440px the main links show icons only (names stay as aria-label and tooltip) so
+   the right-hand controls never overlap them. Roman Urdu labels are longer, so they wait until 1600px. */
+@media (min-width: 1024px) and (max-width: 1439px) { .ss-navlink > span { display: none; } }
+@media (min-width: 1024px) and (max-width: 1599px) { html[lang="ur-Latn"] .ss-navlink > span { display: none; } }
+
 } /* end @layer components */

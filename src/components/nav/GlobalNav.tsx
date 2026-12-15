@@ -99,7 +99,7 @@ export function GlobalNav() {
   const navLink = (it: Item) => {
     const on = isActive(path, it);
     return (
-      <Link key={it.href} href={it.href} aria-current={on ? "page" : undefined} className="ss-navlink focus-ring" data-testid={`gnav-${it.href.slice(1) || "home"}`}>
+      <Link key={it.href} href={it.href} aria-current={on ? "page" : undefined} aria-label={p(it.label)} title={p(it.label)} className="ss-navlink focus-ring" data-testid={`gnav-${it.href.slice(1) || "home"}`}>
         <Ic name={it.icon} />
         <span>{p(it.label)}</span>
       </Link>
@@ -125,7 +125,7 @@ export function GlobalNav() {
           <nav className="ml-2 hidden min-w-0 flex-1 items-center gap-0.5 lg:flex" aria-label={p({ en: "Main", ur: "Main" })}>
             {[HOME, COURSES, MY, JOURNEY].map(navLink)}
             <div className="relative" ref={labsRef}>
-              <button type="button" className="ss-navlink focus-ring" aria-expanded={labs} aria-haspopup="true" aria-current={labsOn ? "page" : undefined} onClick={() => setLabs((v) => !v)} data-testid="gnav-labs">
+              <button type="button" className="ss-navlink focus-ring" aria-expanded={labs} aria-haspopup="true" aria-current={labsOn ? "page" : undefined} aria-label={p({ en: "Labs", ur: "Labs" })} title={p({ en: "Labs", ur: "Labs" })} onClick={() => setLabs((v) => !v)} data-testid="gnav-labs">
                 <Ic name="labs" />
                 <span>{p({ en: "Labs", ur: "Labs" })}</span>
                 <Ic name="chevDown" className="!h-3.5 !w-3.5" />
