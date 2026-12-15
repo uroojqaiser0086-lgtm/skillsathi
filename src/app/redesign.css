@@ -369,6 +369,32 @@ html.dark .ss-gic { background: var(--color-sand); }
 .ss-footer { border-top: 1px solid rgb(122 85 8 / .14); background: linear-gradient(180deg, rgba(255, 243, 210, 0) 0%, rgba(247, 199, 90, .22) 100%); }
 html.dark .ss-footer { background: none; border-color: var(--color-line); }
 
+/* ---------- journey map ---------- */
+.ss-jcanvas { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgb(122 85 8 / .16); height: min(72vh, 640px); min-height: 440px; background: linear-gradient(180deg, #f3b07e 0%, #f2c79c 40%, #f2cfa8 70%); }
+.ss-jcanvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.ss-jcanvas[data-locked] canvas { pointer-events: none; touch-action: pan-y; }
+.ss-jcanvas[data-world="island"] { background: linear-gradient(180deg, #6cc9e8 0%, #a9e0f0 45%, #bfe9f5 70%); }
+.ss-jcanvas[data-world="paris"] { background: linear-gradient(180deg, #afc3df 0%, #dcd5d7 45%, #e6dcd6 70%); }
+.ss-jcanvas[data-world="tokyo"] { background: linear-gradient(180deg, #c6d6ee 0%, #e5d8e6 45%, #ebdde6 70%); }
+.ss-jcanvas[data-world="newyork"] { background: linear-gradient(180deg, #0e1230 0%, #211d44 45%, #2b2650 70%); }
+.ss-jcanvas[data-world="enchanted"] { background: linear-gradient(180deg, #140f3a 0%, #221a55 45%, #2a2160 70%); }
+.ss-jlabels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.j-label.city { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 7px; border-radius: 999px; background: rgba(255, 250, 240, .94); border: 1px solid rgba(160, 110, 60, .35); box-shadow: 0 10px 24px -10px rgba(80, 40, 10, .45), inset 0 0 0 3px rgba(255, 255, 255, .6); font: 600 .74rem/1 var(--font-display); letter-spacing: .06em; color: #4a2e1a; text-transform: uppercase; white-space: nowrap; }
+.j-label.city i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #2b9a57; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); }
+.j-label.city i svg { width: 15px; height: 15px; }
+.j-label.city[data-state="lock"] i { background: #8a5a3a; }
+.j-label.city[data-state="now"] i { background: #e8ae2e; }
+.j-label.city[data-state="now"] { box-shadow: 0 0 0 2px rgba(232, 174, 46, .55), 0 10px 24px -10px rgba(80, 40, 10, .45); }
+.ss-jtip { position: absolute; transform: translate(-50%, calc(-100% - 14px)); background: var(--ink-0); color: #fff; padding: 7px 10px; border-radius: 8px; font-size: .78rem; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 3; }
+.ss-jtip.show { opacity: 1; }
+.ss-jlegend { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 12px; flex-wrap: wrap; background: rgba(255, 251, 238, .9); border: 1px solid rgb(122 85 8 / .16); padding: 7px 12px; border-radius: 12px; font-size: .76rem; color: #3f4a47; z-index: 2; backdrop-filter: blur(8px); }
+.ss-jlegend span { display: flex; align-items: center; gap: 6px; }
+.ss-jlegend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.ss-jcanvas[data-world="newyork"] .ss-jlegend, .ss-jcanvas[data-world="enchanted"] .ss-jlegend { background: rgba(20, 18, 48, .75); color: #e6e3ff; border-color: rgba(255, 255, 255, .15); }
+.ss-jtools { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; z-index: 2; flex-wrap: wrap; justify-content: flex-end; }
+.ss-jtools .btn { background: rgba(255, 251, 238, .92); color: #14201f; border-color: rgb(122 85 8 / .2); }
+.ss-jtap { position: absolute; inset: 0; z-index: 2; display: grid; place-items: end center; padding-bottom: 64px; background: linear-gradient(180deg, transparent 55%, rgba(15, 26, 27, .25)); border: 0; cursor: pointer; }
+
 /* ---------- reduced motion: OS setting OR the in-app toggle ---------- */
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1 !important; transform: none !important; }

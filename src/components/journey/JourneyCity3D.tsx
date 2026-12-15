@@ -1,0 +1,85 @@
+"use client";
+// The 3D miniature-city journey (client-only, lazy-loaded). One road through three districts
+// (Beginner, Intermediate, Advanced); checkpoints come from the course's real steps; the glowing
+// lane ends at the learner's real next step. Clicking a checkpoint focuses it, then opens it.
+// On touch screens the map only takes gestures after "Tap to explore", so page scrolling works.
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { getSS3D, type JourneyInst, type JourneyItem } from "../three/engine";
+import type { CourseId } from "../ds/course";
+
+export type CityHandle = { select(i: number): void; reset(): void; setWorld(id: string): void; update(items: JourneyItem[], doneI: number, nextI: number): void };
+
+export const JourneyCity3D = forwardRef<CityHandle, {
+  course: CourseId;
+  items: JourneyItem[];
+  world: string;
+  selected: number;
+  levelNames: Record<"beg" | "int" | "adv", string>;
+  kindNames: Record<JourneyItem["kind"], string>;
+  onSelect: (i: number) => void;
+  onFail: () => void;
+  onReady?: () => void;
+  tapLabel: string;
+  doneLabel: string;
+  legend: React.ReactNode;
+  tools: React.ReactNode;
+}>(function JourneyCity3D({ course, items, world, selected, levelNames, kindNames, onSelect, onFail, onReady, tapLabel, doneLabel, legend, tools }, ref) {
+  const host = useRef<HTMLDivElement>(null);
+  const labels = useRef<HTMLDivElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+  const inst = useRef<JourneyInst | null>(null);
+  const sel = useRef(onSelect);
+  sel.current = onSelect;
+  const [coarse, setCoarse] = useState(false);
+  const [locked, setLocked] = useState(true);
+  useEffect(() => setCoarse(window.matchMedia("(pointer: coarse)").matches), []);
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el || !labels.current || !tip.current) return;
+    const api = getSS3D();
+    if (!api.ok) return onFail();
+    try {
+      inst.current = api.journey(el, { course, items, labels: labels.current, tip: tip.current, levelNames, kindNames, selected, world, onSelect: (i) => sel.current(i) });
+      onReady?.();
+    } catch {
+      onFail();
+      return;
+    }
+    return () => {
+      inst.current?.dispose();
+      inst.current = null;
+    };
+    // the scene is rebuilt only when the course or the number of steps changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, items.length]);
+
+  useImperativeHandle(ref, () => ({
+    select: (i) => inst.current?.select(i),
+    reset: () => inst.current?.reset(),
+    setWorld: (id) => inst.current?.setWorld(id),
+    update: (it, d, n) => inst.current?.update(it, d, n),
+  }));
+
+  const lockMap = coarse && locked;
+  return (
+    <div ref={host} className="ss-jcanvas" data-world={world} data-locked={lockMap ? "" : undefined}>
+      <div ref={labels} className="ss-jlabels" aria-hidden />
+      <div ref={tip} className="ss-jtip" aria-hidden />
+      <div className="ss-jtools">
+        {tools}
+        {coarse && !locked && (
+          <button type="button" className="btn btn-sm" onClick={() => setLocked(true)}>
+            {doneLabel}
+          </button>
+        )}
+      </div>
+      <div className="ss-jlegend">{legend}</div>
+      {lockMap && (
+        <button type="button" className="ss-jtap" onClick={() => setLocked(false)}>
+          <span className="btn btn-ink btn-sm">{tapLabel}</span>
+        </button>
+      )}
+    </div>
+  );
+});
