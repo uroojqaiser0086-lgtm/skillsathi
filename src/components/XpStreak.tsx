@@ -1,22 +1,31 @@
 "use client";
-import { Flame, Zap } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { liveStreak } from "@/lib/dates";
 import { useApp } from "./AppProvider";
+import { Ic } from "./ds/Icon";
+import { CountUp, flyXP } from "./ds/motion";
 
-/** XP and streak chips shown in the top bar. */
+/** XP and streak chips shown in the top bar. When the saved XP goes up, "+N XP" flies here. */
 export function XpStreak() {
   const { stats, t } = useApp();
   const streak = stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0;
+  const xp = stats?.totalXp ?? 0;
+  const prev = useRef<number | null>(null);
+  useEffect(() => {
+    if (stats == null) return;
+    if (prev.current != null && xp > prev.current) flyXP(xp - prev.current);
+    prev.current = xp;
+  }, [xp, stats]);
   return (
-    <div className="flex items-center gap-2">
-      <span title={t("streak")} className="inline-flex items-center gap-1 rounded-xl bg-coral-50 px-2.5 py-1.5 text-sm font-bold text-coral-600" data-testid="streak-chip">
-        <Flame className="h-4 w-4" aria-hidden />
+    <div className="flex items-center gap-1.5">
+      <span title={t("streak")} className="ss-streak max-sm:!hidden" data-testid="streak-chip">
+        <Ic name="flame" />
         {streak}
         <span className="sr-only">{t("streak")}</span>
       </span>
-      <span title={t("totalXp")} className="inline-flex items-center gap-1 rounded-xl bg-gold-100 px-2.5 py-1.5 text-sm font-bold text-gold-700" data-testid="xp-chip">
-        <Zap className="h-4 w-4" aria-hidden />
-        {stats?.totalXp ?? 0} XP
+      <span title={t("totalXp")} className="ss-xp" data-testid="xp-chip" data-xp-target>
+        <Ic name="zap" />
+        <CountUp value={xp} /> XP
       </span>
     </div>
   );

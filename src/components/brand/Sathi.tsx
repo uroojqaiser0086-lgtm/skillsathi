@@ -1,17 +1,13 @@
 // Sathi, SkillSathi's original mascot: a round, friendly learning companion with a two-leaf sprout
-// (growing skills). One SVG with poses for different moments, and course variants that add
-// accessories and a course colour. Hand-drawn shapes only, no external assets.
+// (growing skills). One SVG with poses for different moments. Course outfits (redesign) only add
+// accessories: the body, face and colours never change between courses. The Social Media and
+// Freelancing outfits show the official Instagram and Upwork logos on their props, unaltered.
 import type { SVGProps } from "react";
 
 export type SathiPose = "wave" | "explain" | "think" | "cheer" | "support" | "celebrate";
 export type SathiCourse = "excel" | "canva" | "marketing" | "freelance" | null;
 
-const COURSE_COLOR: Record<Exclude<SathiCourse, null>, { body: string; belly: string }> = {
-  excel: { body: "#1f8a5b", belly: "#bfe8d0" },
-  canva: { body: "#7c5ce0", belly: "#e2d9fb" },
-  marketing: { body: "#e0663f", belly: "#fcd9c8" },
-  freelance: { body: "#2f5fb3", belly: "#cfe0fa" },
-};
+
 
 /** Map a course slug (or lab name) to a Sathi variant. */
 export function sathiFor(slugOrLab: string | null | undefined): SathiCourse {
@@ -24,13 +20,13 @@ export function sathiFor(slugOrLab: string | null | undefined): SathiCourse {
 }
 
 export function Sathi({ pose = "wave", course = null, size = 96, title, ...rest }: { pose?: SathiPose; course?: SathiCourse; size?: number; title?: string } & Omit<SVGProps<SVGSVGElement>, "children">) {
-  const c = course ? COURSE_COLOR[course] : { body: "var(--color-jade-600)", belly: "var(--sathi-belly, #d7efe6)" };
+  const c = { body: "var(--color-jade-500, #13897C)", belly: "var(--sathi-belly, #F7F3EA)" };
   const ink = "#1d2b2d";
   const arm = { stroke: c.body, strokeWidth: 9, strokeLinecap: "round" as const, fill: "none" };
   const label = title ?? "Sathi, your SkillSathi learning companion";
   const happy = pose === "cheer" || pose === "celebrate";
   return (
-    <svg viewBox="0 0 120 120" width={size} height={size} role="img" aria-label={label} {...rest}>
+    <svg viewBox={course ? "-24 -14 168 142" : "0 0 120 120"} width={size} height={size} role="img" aria-label={label} {...rest}>
       <title>{label}</title>
       {/* soft ground shadow */}
       <ellipse cx="60" cy="112" rx="30" ry="4" fill="#000" opacity="0.08" />
@@ -45,8 +41,8 @@ export function Sathi({ pose = "wave", course = null, size = 96, title, ...rest 
       <path d="M60 30 C86 30 98 50 98 72 C98 96 82 108 60 108 C38 108 22 96 22 72 C22 50 34 30 60 30 Z" fill={c.body} />
       <ellipse cx="60" cy="84" rx="25" ry="19" fill={c.belly} />
       {/* feet */}
-      <ellipse cx="47" cy="108" rx="9" ry="4.5" fill={c.body} />
-      <ellipse cx="73" cy="108" rx="9" ry="4.5" fill={c.body} />
+      <ellipse cx="47" cy="108" rx="9" ry="4.5" fill="var(--color-jade-700, #0E5C55)" />
+      <ellipse cx="73" cy="108" rx="9" ry="4.5" fill="var(--color-jade-700, #0E5C55)" />
 
       {/* sprout */}
       <path d="M60 31 C60 25 60 22 61 18" stroke="#3f7d4e" strokeWidth="3" strokeLinecap="round" fill="none" />
@@ -132,45 +128,115 @@ export function Sathi({ pose = "wave", course = null, size = 96, title, ...rest 
         </>
       )}
 
-      {/* course accessories */}
-      {course === "excel" && (
-        <g transform="translate(70 84)">
-          <rect x="0" y="0" width="24" height="18" rx="2.5" fill="#fff" stroke="#14623f" strokeWidth="1.6" />
-          <path d="M0 6 H24 M0 12 H24 M8 0 V18 M16 0 V18" stroke="#14623f" strokeWidth="1" />
-          <rect x="1" y="1" width="7" height="5" fill="#bfe8d0" />
-        </g>
-      )}
-      {course === "marketing" && (
-        <g transform="translate(78 78) rotate(-18)">
-          <path d="M0 6 L14 0 V20 L0 14 Z" fill="#fff" stroke="#9c3a1d" strokeWidth="1.6" />
-          <rect x="-5" y="6" width="6" height="8" rx="1.5" fill="#fbbf24" stroke="#9c3a1d" strokeWidth="1.4" />
-          <path d="M18 4 l4 -3 M19 10 h5 M18 16 l4 3" stroke="#9c3a1d" strokeWidth="1.6" strokeLinecap="round" />
-        </g>
-      )}
-      {course === "freelance" && (
-        <>
-          <path d="M33 52 C33 30 87 30 87 52" stroke="#1d2b4f" strokeWidth="4" fill="none" />
-          <rect x="27" y="48" width="9" height="14" rx="4" fill="#1d2b4f" />
-          <rect x="84" y="48" width="9" height="14" rx="4" fill="#1d2b4f" />
-          <g transform="translate(66 88)">
-            <rect x="0" y="0" width="28" height="17" rx="2" fill="#dbe4f3" stroke="#1d2b4f" strokeWidth="1.6" />
-            <rect x="-3" y="17" width="34" height="3" rx="1.5" fill="#1d2b4f" />
-            <circle cx="14" cy="8.5" r="2.5" fill="#2f5fb3" />
-          </g>
-        </>
-      )}
-      {course === "canva" && (
-        <>
-          <path d="M36 38 C40 26 80 24 86 36 C78 34 46 34 36 38 Z" fill="#ef6b6b" />
-          <circle cx="62" cy="27" r="2.5" fill="#ef6b6b" />
-          <g transform="translate(72 86)">
-            <path d="M12 0 C22 0 26 8 22 12 C19 15 16 11 13 14 C10 17 14 20 10 20 C2 20 0 12 2 7 C4 2 8 0 12 0 Z" fill="#fde7c8" stroke="#6b4f2a" strokeWidth="1.4" />
-            <circle cx="8" cy="6" r="2" fill="#ef4444" />
-            <circle cx="14" cy="5" r="2" fill="#3b82f6" />
-            <circle cx="18" cy="9" r="2" fill="#22c55e" />
-          </g>
-        </>
-      )}
+      {/* course outfits: accessories only */}
+      {course && <Outfit course={course} />}
     </svg>
+  );
+}
+
+const INK = "#23292A";
+/** Course outfits, as in the design prototype: Excel glasses + calculator + formula and chart
+ *  cards; Canva beret + palette + brush + swatches; Social Media phone (Instagram logo) + like,
+ *  comment and "3 likes" bubbles; Freelancing briefcase + laptop (Upwork logo) + client card. */
+function Outfit({ course }: { course: Exclude<SathiCourse, null> }) {
+  if (course === "excel")
+    return (
+      <g>
+        <g fill="none" stroke={INK} strokeWidth="2.4">
+          <circle cx="47" cy="57" r="10" />
+          <circle cx="73" cy="57" r="10" />
+          <path d="M57 55q3-3 6 0" />
+        </g>
+        <g transform="rotate(-10 8 92)">
+          <rect x="-4" y="78" width="22" height="30" rx="4" fill="#1E6B3F" />
+          <rect x="-1" y="81" width="16" height="7" rx="1.5" fill="#DAF0E2" />
+          {[0, 1, 2].map((r) => [0, 1, 2].map((col) => <rect key={`${r}${col}`} x={-1 + col * 6} y={91 + r * 5.5} width="4" height="3.5" rx="1" fill={r === 2 && col === 2 ? "#E8AE2E" : "#F7F3EA"} />))}
+        </g>
+        <g>
+          <rect x="92" y="-6" width="46" height="18" rx="5" fill="#fff" stroke="#2B9A57" strokeWidth="1.6" />
+          <text x="97" y="7" style={{ font: "600 8.5px var(--font-mono, monospace)" }} fill="#2B9A57">=SUMIF</text>
+        </g>
+        <g>
+          <rect x="-18" y="16" width="26" height="22" rx="4" fill="#fff" stroke="#2B9A57" strokeWidth="1.2" />
+          <rect x="-14" y="28" width="5" height="6" fill="#B6E0C4" />
+          <rect x="-7.5" y="24" width="5" height="10" fill="#7FC79A" />
+          <rect x="-1" y="20" width="5" height="14" fill="#2B9A57" />
+        </g>
+      </g>
+    );
+  if (course === "canva")
+    return (
+      <g>
+        <path d="M34 38q18-14 38-4q-4 8-18 9q-14 1-20-5z" fill="#7653EE" />
+        <circle cx="55" cy="33" r="2.4" fill="#5B3ED0" />
+        <g transform="rotate(-18 8 94)">
+          <ellipse cx="8" cy="94" rx="15" ry="11" fill="#E9CFA3" />
+          <circle cx="1" cy="98" r="2.6" fill="#C9A878" />
+          <circle cx="4" cy="88" r="3" fill="#7653EE" />
+          <circle cx="12" cy="88" r="3" fill="#E8AE2E" />
+          <circle cx="17" cy="95" r="3" fill="#EE6346" />
+          <circle cx="12" cy="100" r="2.6" fill="#13897C" />
+        </g>
+        <path d="M108 54l14-20" stroke="#7A4B2A" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M121 36l5-8 1 9z" fill="#7653EE" />
+        <rect x="-12" y="8" width="12" height="12" rx="3" fill="#7653EE" transform="rotate(-14 -6 14)" />
+        <rect x="2" y="-2" width="11" height="11" rx="3" fill="#E8AE2E" transform="rotate(10 7 3)" />
+        <rect x="112" y="4" width="12" height="12" rx="3" fill="#EE6346" transform="rotate(12 118 10)" />
+      </g>
+    );
+  if (course === "marketing")
+    return (
+      <g>
+        <g transform="rotate(-12 8 92)">
+          <rect x="-1" y="74" width="20" height="34" rx="4" fill="#1C1C1C" />
+          <rect x="1.5" y="78" width="15" height="26" rx="2" fill="#fff" />
+          <image href="/brand/instagram.png" x="3" y="84" width="12" height="12" preserveAspectRatio="xMidYMid meet" />
+        </g>
+        <g>
+          <circle cx="116" cy="10" r="11" fill="#EE6346" />
+          <path d="M110 19l-3 6 8-4z" fill="#EE6346" />
+          <path d="M116 15c-7-5-6-10-3-10 2 0 3 2 3 2s1-2 3-2c3 0 4 5-3 10z" fill="#fff" />
+        </g>
+        <g>
+          <rect x="-20" y="12" width="26" height="16" rx="7" fill="#fff" stroke={INK} strokeWidth="1.2" />
+          <path d="M-13 28l-2 5 6-5z" fill="#fff" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="-13" cy="20" r="1.6" fill={INK} />
+          <circle cx="-7" cy="20" r="1.6" fill={INK} />
+          <circle cx="-1" cy="20" r="1.6" fill={INK} />
+        </g>
+        <g>
+          <rect x="108" y="30" width="30" height="13" rx="6.5" fill={INK} />
+          <circle cx="114.5" cy="36.5" r="4.5" fill="#E8AE2E" />
+          <text x="112.6" y="39.3" style={{ font: "800 7px var(--font-sans, sans-serif)" }} fill={INK}>3</text>
+          <text x="121" y="39.3" style={{ font: "700 6.5px var(--font-sans, sans-serif)" }} fill="#fff">likes</text>
+        </g>
+      </g>
+    );
+  return (
+    <g>
+      <g>
+        <path d="M95 114l3-16h28l-3 16z" fill="#2A2F33" />
+        <path d="M97.6 111l2.6-11h22.6l-2.6 11z" fill="#fff" />
+        <image href="/brand/upwork.png" x="104" y="100.5" width="12" height="10" preserveAspectRatio="xMidYMid meet" />
+        <rect x="90" y="114" width="38" height="3.5" rx="1.5" fill="#2A2F33" />
+      </g>
+      <g transform="rotate(-8 8 96)">
+        <rect x="-6" y="88" width="28" height="19" rx="3.5" fill="#3461E6" />
+        <rect x="-6" y="88" width="28" height="5" rx="2" fill="#2448B5" />
+        <rect x="5" y="90" width="6" height="4" rx="1" fill="#E8AE2E" />
+        <path d="M3 88v-4h10v4" fill="none" stroke={INK} strokeWidth="2" />
+      </g>
+      <g>
+        <rect x="86" y="-8" width="52" height="22" rx="6" fill="#fff" stroke="#3461E6" strokeWidth="1.6" />
+        <circle cx="96" cy="3" r="6" fill="#3461E6" />
+        <text x="92.6" y="5.4" style={{ font: "800 5.5px var(--font-sans, sans-serif)" }} fill="#fff">SC</text>
+        <text x="105" y="1.5" style={{ font: "700 6px var(--font-sans, sans-serif)" }} fill="#14307E">New client</text>
+        <text x="105" y="9" style={{ font: "500 5.5px var(--font-sans, sans-serif)" }} fill="#47575A">Start today?</text>
+      </g>
+      <g>
+        <circle cx="-8" cy="22" r="9" fill="#2B9A57" />
+        <path d="M-12 22l3 3 6-6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </g>
   );
 }

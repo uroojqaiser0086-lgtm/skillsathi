@@ -7,7 +7,7 @@ export type ThemeId = "original" | "pastel" | "minimal" | "vibrant" | "bollywood
 export type Mode = "light" | "dark" | "system";
 
 export const THEMES: { id: ThemeId; name: Bi; blurb: Bi; swatch: string[] }[] = [
-  { id: "original", name: { en: "Original SkillSathi", ur: "Original SkillSathi" }, blurb: { en: "Deep teal, warm cream, sage and lavender.", ur: "Gehra teal, garam cream, sage aur lavender." }, swatch: ["#176B68", "#FAF8F3", "#CFE5D5", "#DED7F5", "#E7B75D"] },
+  { id: "original", name: { en: "Original SkillSathi", ur: "Original SkillSathi" }, blurb: { en: "Sunlit yellow, Sathi teal, white cards and gold.", ur: "Dhoop jaisa peela, Sathi teal, safed cards aur sona." }, swatch: ["#13897C", "#FFEDB8", "#FFFFFF", "#C9C1F4", "#E8AE2E"] },
   { id: "pastel", name: { en: "Pastel", ur: "Pastel" }, blurb: { en: "Soft lavender, pink, mint and cream.", ur: "Halka lavender, gulabi, mint aur cream." }, swatch: ["#6D5FC0", "#FBF8FF", "#E3DCF2", "#F9D5E5", "#F0A7B8"] },
   { id: "minimal", name: { en: "Minimalist", ur: "Minimalist" }, blurb: { en: "Clean neutrals and fewer decorations.", ur: "Saaf neutral rang aur kam sajawat." }, swatch: ["#2F3B3D", "#FFFFFF", "#F3F4F4", "#E3E6E6", "#B9A26A"] },
   { id: "vibrant", name: { en: "Vibrant", ur: "Vibrant" }, blurb: { en: "Bold magenta and sunshine yellow, rounded buttons.", ur: "Tez magenta aur dhoop jaisa peela, gol buttons." }, swatch: ["#C2255C", "#FFFAF3", "#FDEEDD", "#F9C6D8", "#FFB703"] },

@@ -1,58 +1,63 @@
 @import "tailwindcss";
 @import "./themes.css";
+@import "./redesign.css";
 
 @theme {
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* SkillSathi palette: teal #176B68, deep teal #104F4D, cream #FAF8F3, sage #CFE5D5,
-     lavender #DED7F5, gold #E7B75D, ink #243638, slate #64748B. Themes and dark mode
-     override these variables in themes.css. */
-  --color-cream: #faf8f3;
-  --color-sand: #f1ede3;
-  --color-line: #e4ded0;
-  --color-ink: #243638;
-  --color-muted: #64748b;
-  --color-sage: #cfe5d5;
-  --color-lavender: #ded7f5;
+  /* SkillSathi brand (redesign): ink #0F1A1B, Sathi teal #13897C (#0F7E72 for buttons and
+     links on yellow), deep teal #0E5C55, cream #F7F3EA, sage #C5D6B0, lavender #C9C1F4,
+     gold #E8AE2E, charcoal #23292A, slate #5C6B70. Themes and dark mode override these
+     variables in themes.css; the sunlit background lives in redesign.css. */
+  --color-cream: #fff9ec;
+  --color-sand: #fbf1d9;
+  --color-line: #ecdfc0;
+  --color-ink: #14201f;
+  --color-muted: #5c6662;
+  --color-sage: #c5d6b0;
+  --color-lavender: #c9c1f4;
   --color-surface: #ffffff;
+  --color-charcoal: #23292a;
+  --color-slate-ui: #5c6b70;
 
-  --color-jade-50: #eef7f5;
-  --color-jade-100: #d5ece7;
-  --color-jade-200: #abd8cf;
-  --color-jade-300: #78bdb2;
-  --color-jade-400: #449c93;
-  --color-jade-500: #22827c;
-  --color-jade-600: #176b68;
-  --color-jade-700: #104f4d;
-  --color-jade-800: #0c3f3d;
-  --color-jade-900: #0a3331;
-  --color-jade-950: #062221;
+  --color-jade-50: #eaf6f3;
+  --color-jade-100: #d7efea;
+  --color-jade-200: #a9ddd3;
+  --color-jade-300: #6fc3b5;
+  --color-jade-400: #35a596;
+  --color-jade-500: #13897c;
+  --color-jade-600: #0f7e72;
+  --color-jade-700: #0e5c55;
+  --color-jade-800: #0b4a45;
+  --color-jade-900: #0b3b38;
+  --color-jade-950: #062421;
 
-  --color-gold-50: #fdf7ea;
-  --color-gold-100: #faeccb;
-  --color-gold-200: #f4db9f;
-  --color-gold-300: #edc97c;
-  --color-gold-400: #e7b75d;
-  --color-gold-500: #d69e3c;
-  --color-gold-600: #b07e2a;
-  --color-gold-700: #8a6122;
-  --color-gold-800: #6b4a1c;
+  --color-gold-50: #fff8e6;
+  --color-gold-100: #fbebc4;
+  --color-gold-200: #f7dc93;
+  --color-gold-300: #f1c964;
+  --color-gold-400: #e8ae2e;
+  --color-gold-500: #d39a1e;
+  --color-gold-600: #a87812;
+  --color-gold-700: #7a5508;
+  --color-gold-800: #5e4106;
 
-  --color-coral-50: #fff1ee;
-  --color-coral-100: #ffdcd5;
-  --color-coral-200: #ffbcae;
-  --color-coral-500: #e0573f;
-  --color-coral-600: #c3432d;
-  --color-coral-700: #9c3322;
+  --color-coral-50: #fdeee9;
+  --color-coral-100: #fce2da;
+  --color-coral-200: #f8bfae;
+  --color-coral-500: #ee6346;
+  --color-coral-600: #c9472c;
+  --color-coral-700: #7a2512;
 
-  --color-iris-50: #f4f1fd;
-  --color-iris-100: #e8e2fa;
-  --color-iris-200: #ded7f5;
-  --color-iris-500: #7a68cf;
-  --color-iris-600: #6352bd;
-  --color-iris-700: #4e3f9c;
-  --color-iris-800: #3b2f78;
+  --color-iris-50: #f3effe;
+  --color-iris-100: #e8e1fe;
+  --color-iris-200: #d3c7fc;
+  --color-iris-500: #7653ee;
+  --color-iris-600: #5f3fd6;
+  --color-iris-700: #3a2286;
+  --color-iris-800: #2d1a68;
 }
 
 html {
@@ -61,6 +66,8 @@ html {
 
 body {
   background: var(--color-cream);
+  font-size: 16px;
+  line-height: 1.6;
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -71,88 +78,114 @@ h3,
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 
-/* Chunky, tactile buttons */
+/* Buttons: pills with one easing curve (redesign). Class names are unchanged. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.9rem;
-  padding: 0.75rem 1.25rem;
-  font-weight: 700;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0.6rem 1.25rem;
+  font-weight: 600;
   font-size: 0.95rem;
   line-height: 1.2;
-  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s var(--ease), box-shadow 0.2s var(--ease), background-color 0.2s, border-color 0.2s;
   user-select: none;
   white-space: nowrap;
 }
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
 .btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 0 var(--btn-shadow, transparent);
+  transform: translateY(0);
 }
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 .btn:focus-visible,
 .focus-ring:focus-visible {
-  outline: 3px solid var(--color-gold-300);
+  outline: 2px solid var(--color-jade-600);
   outline-offset: 2px;
 }
 .btn-primary {
-  --btn-shadow: var(--color-jade-800);
   background: var(--color-jade-600);
   color: white;
-  box-shadow: 0 4px 0 0 var(--btn-shadow);
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-jade-500);
+  background: var(--color-jade-700);
+  box-shadow: 0 8px 20px -10px var(--color-jade-600);
 }
 .btn-gold {
-  --btn-shadow: var(--color-gold-600);
   background: var(--color-gold-400);
   color: var(--color-ink);
-  box-shadow: 0 4px 0 0 var(--btn-shadow);
 }
 .btn-gold:hover:not(:disabled) {
   background: var(--color-gold-300);
+  box-shadow: 0 8px 20px -10px var(--color-gold-500);
+}
+.btn-ink {
+  background: #0f1a1b;
+  color: #fff;
+}
+.btn-ink:hover:not(:disabled) {
+  box-shadow: 0 8px 20px -10px #0f1a1b;
 }
 .btn-ghost {
-  --btn-shadow: var(--color-line);
-  background: var(--color-white);
+  background: rgb(255 255 255 / 0.6);
   color: var(--color-ink);
-  border: 2px solid var(--color-line);
-  box-shadow: 0 3px 0 0 var(--btn-shadow);
+  border-color: rgb(122 85 8 / 0.28);
 }
 .btn-ghost:hover:not(:disabled) {
-  background: var(--color-sand);
+  background: var(--color-white);
 }
 .btn-sm {
-  padding: 0.5rem 0.85rem;
+  min-height: 34px;
+  padding: 0.4rem 0.9rem;
   font-size: 0.85rem;
-  border-radius: 0.75rem;
+}
+.btn-xs {
+  min-height: 28px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+}
+@media (pointer: coarse) {
+  .btn-sm,
+  .btn-xs {
+    min-height: 44px;
+  }
 }
 
+/* Cards and panels stay white with a warm edge and a soft shadow, so content reads easily. */
 .card {
   background: var(--color-white);
-  border: 2px solid var(--color-line);
-  border-radius: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgb(122 85 8 / 0.04), 0 10px 26px -20px rgb(122 85 8 / 0.35);
 }
 
 .input {
   width: 100%;
-  border: 2px solid var(--color-line);
+  min-height: 44px;
+  border: 1px solid rgb(122 85 8 / 0.26);
   background: var(--color-white);
-  border-radius: 0.85rem;
-  padding: 0.7rem 0.9rem;
+  color: var(--color-ink);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
   font-size: 1rem;
   outline: none;
-  transition: border-color 120ms ease;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .input:focus {
-  border-color: var(--color-jade-500);
+  border-color: var(--color-jade-600);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-jade-600) 22%, transparent);
 }
 
 /* Lattice pattern inspired by jaali screens */
@@ -174,7 +207,7 @@ h3,
   }
 }
 .pop-in {
-  animation: pop-in 220ms ease-out both;
+  animation: pop-in 320ms var(--ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

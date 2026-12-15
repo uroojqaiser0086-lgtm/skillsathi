@@ -1,0 +1,113 @@
+"use client";
+// The one Sathi wrapper used across the redesign. It shows the 2D SVG Sathi (with simple bounce
+// reactions) and, where allowed, swaps in the 3D Sathi once it has loaded. Reactions come from
+// sathiBus (correct answer → celebrate, wrong answer → encourage, waiting for AI → think,
+// greeting → wave). Every feature works with the 2D version.
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { Sathi, type SathiCourse, type SathiPose } from "../brand/Sathi";
+import { SATHI_REACT_EVENT, type SathiReaction } from "../nav/sathiBus";
+import type { CourseId } from "../ds/course";
+import { useReducedMotion } from "../ds/motion";
+
+const Sathi3D = dynamic(() => import("./Sathi3D").then((m) => m.Sathi3D), { ssr: false });
+
+const toSathiCourse = (c: CourseId | SathiCourse | null | undefined): SathiCourse =>
+  c === "design" ? "canva" : c === "social" ? "marketing" : c === "free" ? "freelance" : c === "excel" || c === "canva" || c === "marketing" || c === "freelance" ? c : null;
+export const toCourseId = (c: CourseId | SathiCourse | null | undefined): CourseId | null =>
+  c === "canva" ? "design" : c === "marketing" ? "social" : c === "freelance" ? "free" : c === "excel" || c === "design" || c === "social" || c === "free" ? c : null;
+
+const POSE: Record<SathiReaction, SathiPose> = { wave: "wave", celebrate: "cheer", encourage: "support", think: "think", wow: "explain" };
+
+/** WebGL available, not a low-end phone, motion not reduced. */
+function can3D(reduced: boolean) {
+  if (reduced || typeof window === "undefined") return false;
+  const mobile = window.matchMedia("(max-width: 760px)").matches || /Mobi|Android/i.test(navigator.userAgent);
+  if (mobile && (navigator.hardwareConcurrency || 8) <= 4) return false;
+  try {
+    const c = document.createElement("canvas");
+    return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+export function SathiMascot({
+  course = null,
+  size = 160,
+  pose = "wave",
+  allow3D = true,
+  listen = true,
+  greet = false,
+  label,
+  className = "",
+}: {
+  course?: CourseId | SathiCourse | null;
+  size?: number;
+  pose?: SathiPose;
+  allow3D?: boolean;
+  listen?: boolean;
+  greet?: boolean;
+  label?: string;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  const [reaction, setReaction] = useState<SathiReaction | null>(greet ? "wave" : null);
+  const [want3D, setWant3D] = useState(false);
+  const [ready3D, setReady3D] = useState(false);
+  const api = useRef<{ react: (r: SathiReaction) => void } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    setWant3D(allow3D && size >= 96 && can3D(reduced));
+  }, [allow3D, size, reduced]);
+  // if the 3D version has not loaded within ~4s, stay with 2D
+  useEffect(() => {
+    if (!want3D || ready3D) return;
+    const t = setTimeout(() => !api.current && setWant3D(false), 4000);
+    return () => clearTimeout(t);
+  }, [want3D, ready3D]);
+
+  const play = (r: SathiReaction) => {
+    api.current?.react(r);
+    setReaction(r);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setReaction(null), r === "think" ? 2200 : 1300);
+  };
+  useEffect(() => {
+    if (!listen) return;
+    const on = (e: Event) => play((e as CustomEvent<SathiReaction>).detail);
+    window.addEventListener(SATHI_REACT_EVENT, on);
+    return () => window.removeEventListener(SATHI_REACT_EVENT, on);
+  });
+  useEffect(() => {
+    if (!greet) return;
+    const t = setTimeout(() => setReaction(null), 1300);
+    return () => clearTimeout(t);
+  }, [greet]);
+
+  const sc = toSathiCourse(course);
+  const aria = label ?? "Sathi, your SkillSathi learning companion";
+  return (
+    <div className={`ss-sathi-stage ${className}`} style={{ minHeight: size }} role="img" aria-label={aria}>
+      {want3D && (
+        <div className={`absolute inset-0 transition-opacity duration-500 ${ready3D ? "opacity-100" : "opacity-0"}`}>
+          <Sathi3D
+            course={toCourseId(course)}
+            onReady={(a) => {
+              api.current = a;
+              setReady3D(true);
+              if (greet) a.react("wave");
+            }}
+            onTap={() => play("wave")}
+          />
+        </div>
+      )}
+      {!ready3D && (
+        <button type="button" tabIndex={-1} aria-hidden onClick={() => play("wave")} className={`ss-sathi-2d absolute inset-0 cursor-pointer ${reaction ? `r-${reaction}` : reduced ? "" : "idle"}`}>
+          <Sathi pose={reaction ? POSE[reaction] : pose} course={sc} size={size} title="" aria-hidden />
+        </button>
+      )}
+    </div>
+  );
+}

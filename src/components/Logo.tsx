@@ -1,17 +1,32 @@
 import Link from "next/link";
 
+/** Sathi's face as a small brand mark (same mascot as everywhere else in the app). */
+export function SathiMark({ className = "h-8 w-8" }: { className?: string }) {
+  return (
+    <svg viewBox="16 8 88 104" className={`${className} shrink-0`} aria-hidden>
+      <path d="M60 31 C60 25 60 22 61 18" stroke="#3f7d4e" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path d="M61 19 C52 12 44 14 42 20 C50 24 57 23 61 19 Z" fill="#7cc47f" />
+      <path d="M61 19 C68 9 78 10 80 16 C73 22 66 22 61 19 Z" fill="#a6d98a" />
+      <path d="M60 30 C86 30 98 50 98 72 C98 96 82 108 60 108 C38 108 22 96 22 72 C22 50 34 30 60 30 Z" fill="var(--color-jade-500, #13897C)" />
+      <ellipse cx="60" cy="84" rx="25" ry="19" fill="#F7F3EA" />
+      <ellipse cx="47" cy="57" rx="7" ry="8" fill="#fff" />
+      <ellipse cx="73" cy="57" rx="7" ry="8" fill="#fff" />
+      <circle cx="48" cy="58" r="3.6" fill="#1d2b2d" />
+      <circle cx="74" cy="58" r="3.6" fill="#1d2b2d" />
+      <circle cx="49" cy="56.8" r="1.2" fill="#fff" />
+      <circle cx="75" cy="56.8" r="1.2" fill="#fff" />
+      <ellipse cx="39" cy="68" rx="5" ry="3" fill="#ff8f8f" opacity="0.45" />
+      <ellipse cx="81" cy="68" rx="5" ry="3" fill="#ff8f8f" opacity="0.45" />
+      <path d="M52 68 Q60 76 68 68" stroke="#1d2b2d" strokeWidth="3" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
 export function Logo({ href = "/", light = false, compact = false }: { href?: string; light?: boolean; compact?: boolean }) {
   return (
-    <Link href={href} className="focus-ring inline-flex items-center gap-2 rounded-lg" aria-label="SkillSathi home">
-      <svg viewBox="0 0 64 64" className={`${compact ? "h-8 w-8" : "h-9 w-9"} shrink-0`} aria-hidden>
-        <rect width="64" height="64" rx="16" fill={light ? "#ffffff" : "var(--color-jade-600)"} />
-        <path
-          d="M41 21.5c-2.3-2.4-5.6-3.8-9.3-3.8-6 0-10.2 3.3-10.2 8.1 0 4.6 3.5 6.6 9.4 7.9 4.4 1 6 1.8 6 3.6 0 1.9-2 3.2-5.2 3.2-3.4 0-6.2-1.4-8.3-3.8l-3.9 4.4c2.8 3 7.2 4.8 12 4.8 6.6 0 11.1-3.4 11.1-8.6 0-4.8-3.4-6.9-9.6-8.2-4.1-.9-5.7-1.6-5.7-3.3 0-1.6 1.7-2.7 4.2-2.7 2.6 0 4.8 1 6.6 2.8z"
-          fill={light ? "var(--color-jade-600)" : "#ffffff"}
-        />
-        <circle cx="47" cy="17" r="5" fill="var(--color-gold-400)" />
-      </svg>
-      <span className={`font-display text-xl font-extrabold ${light ? "text-white" : "text-ink"} ${compact ? "hidden sm:inline" : ""}`}>
+    <Link href={href} className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-lg" aria-label="SkillSathi home">
+      <SathiMark className={compact ? "h-8 w-8" : "h-9 w-9"} />
+      <span className={`font-display text-xl font-extrabold tracking-[-0.03em] ${light ? "text-white" : "text-ink"} ${compact ? "hidden sm:inline" : ""}`}>
         Skill<span className={light ? "text-gold-300" : "text-jade-600"}>Sathi</span>
       </span>
     </Link>

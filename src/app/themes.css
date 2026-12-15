@@ -1,7 +1,7 @@
 /* Themes and light/dark mode. Each theme sets a primary (--p) and accent (--a) plus page colours;
    colour ramps are mixed from them so every existing utility (bg-jade-600, text-gold-700, …)
    follows the theme. Dark mode remaps neutrals and tints. Applied before paint by APPEARANCE_BOOT. */
-:root { --p: #176b68; --a: #e7b75d; }
+:root { --p: #13897c; --a: #e8ae2e; }
 
 html[data-theme="pastel"] {
   --p: #6d5fc0;
@@ -167,20 +167,21 @@ html[data-theme="vibrant"] .btn { border-radius: 999px; }
 /* ---------- Dark mode ---------- */
 html.dark {
   color-scheme: dark;
-  --color-cream: #0f1716;
-  --color-white: #17211f;
-  --color-surface: #17211f;
-  --color-sand: #1f2b29;
-  --color-line: #2e3d3b;
-  --color-ink: #e6eeec;
-  --color-muted: #9db0ad;
-  --color-sage: #1f3a2c;
+  /* Redesign dark tokens: ink background with a faint warm glow (redesign.css). */
+  --color-cream: #0f1a1b;
+  --color-white: #172728;
+  --color-surface: #172728;
+  --color-sand: #1e3233;
+  --color-line: #2a3d3e;
+  --color-ink: #ecf3ef;
+  --color-muted: #b3c3c1;
+  --color-sage: #22382a;
   --color-lavender: #2a2546;
-  --color-slate-50: #1b2625;
-  --color-slate-100: #22302e;
-  --color-slate-200: #2e3e3c;
+  --color-slate-50: #1b2e2f;
+  --color-slate-100: #203435;
+  --color-slate-200: #2a3d3e;
   --color-slate-300: #475957;
-  --color-slate-400: #7d8f8d;
+  --color-slate-400: #7d9092;
   --color-slate-500: #9aabaa;
   --color-slate-600: #b5c3c1;
   --color-slate-700: #cfd9d8;
@@ -192,211 +193,211 @@ html.dark {
 html.dark .text-white:not(.light-island *), html.dark .hover\:text-white:hover:not(.light-island *), html.dark .group:hover .group-hover\:text-white:not(.light-island *) { color: #fff; }
 html.dark .text-white\/80:not(.light-island *) { color: rgb(255 255 255 / 0.85); }
 html.dark .text-white\/90:not(.light-island *) { color: rgb(255 255 255 / 0.92); }
-html.dark .bg-ink:not(.light-island *), html.dark .bg-slate-900:not(.light-island *), html.dark .bg-slate-800:not(.light-island *), html.dark .bg-slate-700:not(.light-island *) { background-color: #2b3c3a; }
+html.dark .bg-ink:not(.light-island *), html.dark .bg-slate-900:not(.light-island *), html.dark .bg-slate-800:not(.light-island *), html.dark .bg-slate-700:not(.light-island *) { background-color: #23393a; }
 html.dark .hover\:bg-slate-800:hover:not(.light-island *), html.dark .hover\:bg-slate-700:hover:not(.light-island *) { background-color: #34474a; }
 html.dark .text-ink.bg-white:not(.light-island *), html.dark .btn-gold:not(.light-island *) { color: #1b1b1b; }
 html.dark .btn-primary:not(.light-island *) { color: #fff; }
 html.dark img:not([src$=".svg"]):not(.light-island *) { filter: brightness(0.92); }
 html.dark .jaali-light:not(.light-island *) { background-image: none; }
-html.dark .bg-jade-50:not(.light-island *), html.dark .hover\:bg-jade-50:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--p) 14%, #17211f); }
-html.dark .from-jade-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--p) 14%, #17211f); }html.dark .to-jade-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--p) 14%, #17211f); }
-html.dark .bg-jade-100:not(.light-island *), html.dark .hover\:bg-jade-100:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--p) 22%, #17211f); }
-html.dark .from-jade-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--p) 22%, #17211f); }html.dark .to-jade-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--p) 22%, #17211f); }
-html.dark .bg-jade-200:not(.light-island *), html.dark .hover\:bg-jade-200:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--p) 32%, #17211f); }
-html.dark .from-jade-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--p) 32%, #17211f); }html.dark .to-jade-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--p) 32%, #17211f); }
-html.dark .border-jade-100:not(.light-island *), html.dark .hover\:border-jade-100:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--p) 35%, #17211f); }
-html.dark .ring-jade-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--p) 35%, #17211f); }
-html.dark .border-jade-200:not(.light-island *), html.dark .hover\:border-jade-200:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--p) 45%, #17211f); }
-html.dark .ring-jade-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--p) 45%, #17211f); }
-html.dark .border-jade-300:not(.light-island *), html.dark .hover\:border-jade-300:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--p) 55%, #17211f); }
-html.dark .ring-jade-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--p) 55%, #17211f); }
+html.dark .bg-jade-50:not(.light-island *), html.dark .hover\:bg-jade-50:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--p) 14%, #172728); }
+html.dark .from-jade-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--p) 14%, #172728); }html.dark .to-jade-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--p) 14%, #172728); }
+html.dark .bg-jade-100:not(.light-island *), html.dark .hover\:bg-jade-100:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--p) 22%, #172728); }
+html.dark .from-jade-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--p) 22%, #172728); }html.dark .to-jade-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--p) 22%, #172728); }
+html.dark .bg-jade-200:not(.light-island *), html.dark .hover\:bg-jade-200:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--p) 32%, #172728); }
+html.dark .from-jade-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--p) 32%, #172728); }html.dark .to-jade-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--p) 32%, #172728); }
+html.dark .border-jade-100:not(.light-island *), html.dark .hover\:border-jade-100:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--p) 35%, #172728); }
+html.dark .ring-jade-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--p) 35%, #172728); }
+html.dark .border-jade-200:not(.light-island *), html.dark .hover\:border-jade-200:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--p) 45%, #172728); }
+html.dark .ring-jade-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--p) 45%, #172728); }
+html.dark .border-jade-300:not(.light-island *), html.dark .hover\:border-jade-300:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--p) 55%, #172728); }
+html.dark .ring-jade-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--p) 55%, #172728); }
 html.dark .text-jade-600:not(.light-island *), html.dark .hover\:text-jade-600:hover:not(.light-island *) { color: color-mix(in srgb, var(--p) 72%, white); }
 html.dark .text-jade-700:not(.light-island *), html.dark .hover\:text-jade-700:hover:not(.light-island *) { color: color-mix(in srgb, var(--p) 55%, white); }
 html.dark .text-jade-800:not(.light-island *), html.dark .hover\:text-jade-800:hover:not(.light-island *) { color: color-mix(in srgb, var(--p) 45%, white); }
 html.dark .text-jade-900:not(.light-island *), html.dark .hover\:text-jade-900:hover:not(.light-island *) { color: color-mix(in srgb, var(--p) 38%, white); }
 html.dark .text-jade-950:not(.light-island *), html.dark .hover\:text-jade-950:hover:not(.light-island *) { color: color-mix(in srgb, var(--p) 32%, white); }
-html.dark .bg-gold-50:not(.light-island *), html.dark .hover\:bg-gold-50:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--a) 14%, #17211f); }
-html.dark .from-gold-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--a) 14%, #17211f); }html.dark .to-gold-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--a) 14%, #17211f); }
-html.dark .bg-gold-100:not(.light-island *), html.dark .hover\:bg-gold-100:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--a) 22%, #17211f); }
-html.dark .from-gold-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--a) 22%, #17211f); }html.dark .to-gold-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--a) 22%, #17211f); }
-html.dark .bg-gold-200:not(.light-island *), html.dark .hover\:bg-gold-200:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--a) 32%, #17211f); }
-html.dark .from-gold-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--a) 32%, #17211f); }html.dark .to-gold-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--a) 32%, #17211f); }
-html.dark .border-gold-100:not(.light-island *), html.dark .hover\:border-gold-100:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--a) 35%, #17211f); }
-html.dark .ring-gold-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--a) 35%, #17211f); }
-html.dark .border-gold-200:not(.light-island *), html.dark .hover\:border-gold-200:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--a) 45%, #17211f); }
-html.dark .ring-gold-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--a) 45%, #17211f); }
-html.dark .border-gold-300:not(.light-island *), html.dark .hover\:border-gold-300:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--a) 55%, #17211f); }
-html.dark .ring-gold-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--a) 55%, #17211f); }
+html.dark .bg-gold-50:not(.light-island *), html.dark .hover\:bg-gold-50:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--a) 14%, #172728); }
+html.dark .from-gold-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--a) 14%, #172728); }html.dark .to-gold-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--a) 14%, #172728); }
+html.dark .bg-gold-100:not(.light-island *), html.dark .hover\:bg-gold-100:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--a) 22%, #172728); }
+html.dark .from-gold-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--a) 22%, #172728); }html.dark .to-gold-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--a) 22%, #172728); }
+html.dark .bg-gold-200:not(.light-island *), html.dark .hover\:bg-gold-200:hover:not(.light-island *) { background-color: color-mix(in srgb, var(--a) 32%, #172728); }
+html.dark .from-gold-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, var(--a) 32%, #172728); }html.dark .to-gold-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, var(--a) 32%, #172728); }
+html.dark .border-gold-100:not(.light-island *), html.dark .hover\:border-gold-100:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--a) 35%, #172728); }
+html.dark .ring-gold-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--a) 35%, #172728); }
+html.dark .border-gold-200:not(.light-island *), html.dark .hover\:border-gold-200:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--a) 45%, #172728); }
+html.dark .ring-gold-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--a) 45%, #172728); }
+html.dark .border-gold-300:not(.light-island *), html.dark .hover\:border-gold-300:hover:not(.light-island *) { border-color: color-mix(in srgb, var(--a) 55%, #172728); }
+html.dark .ring-gold-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, var(--a) 55%, #172728); }
 html.dark .text-gold-600:not(.light-island *), html.dark .hover\:text-gold-600:hover:not(.light-island *) { color: color-mix(in srgb, var(--a) 72%, white); }
 html.dark .text-gold-700:not(.light-island *), html.dark .hover\:text-gold-700:hover:not(.light-island *) { color: color-mix(in srgb, var(--a) 55%, white); }
 html.dark .text-gold-800:not(.light-island *), html.dark .hover\:text-gold-800:hover:not(.light-island *) { color: color-mix(in srgb, var(--a) 45%, white); }
 html.dark .text-gold-900:not(.light-island *), html.dark .hover\:text-gold-900:hover:not(.light-island *) { color: color-mix(in srgb, var(--a) 38%, white); }
 html.dark .text-gold-950:not(.light-island *), html.dark .hover\:text-gold-950:hover:not(.light-island *) { color: color-mix(in srgb, var(--a) 32%, white); }
-html.dark .bg-iris-50:not(.light-island *), html.dark .hover\:bg-iris-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #7a68cf 14%, #17211f); }
-html.dark .from-iris-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #7a68cf 14%, #17211f); }html.dark .to-iris-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #7a68cf 14%, #17211f); }
-html.dark .bg-iris-100:not(.light-island *), html.dark .hover\:bg-iris-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #7a68cf 22%, #17211f); }
-html.dark .from-iris-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #7a68cf 22%, #17211f); }html.dark .to-iris-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #7a68cf 22%, #17211f); }
-html.dark .bg-iris-200:not(.light-island *), html.dark .hover\:bg-iris-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #7a68cf 32%, #17211f); }
-html.dark .from-iris-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #7a68cf 32%, #17211f); }html.dark .to-iris-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #7a68cf 32%, #17211f); }
-html.dark .border-iris-100:not(.light-island *), html.dark .hover\:border-iris-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #7a68cf 35%, #17211f); }
-html.dark .ring-iris-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #7a68cf 35%, #17211f); }
-html.dark .border-iris-200:not(.light-island *), html.dark .hover\:border-iris-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #7a68cf 45%, #17211f); }
-html.dark .ring-iris-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #7a68cf 45%, #17211f); }
-html.dark .border-iris-300:not(.light-island *), html.dark .hover\:border-iris-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #7a68cf 55%, #17211f); }
-html.dark .ring-iris-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #7a68cf 55%, #17211f); }
+html.dark .bg-iris-50:not(.light-island *), html.dark .hover\:bg-iris-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #7a68cf 14%, #172728); }
+html.dark .from-iris-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #7a68cf 14%, #172728); }html.dark .to-iris-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #7a68cf 14%, #172728); }
+html.dark .bg-iris-100:not(.light-island *), html.dark .hover\:bg-iris-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #7a68cf 22%, #172728); }
+html.dark .from-iris-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #7a68cf 22%, #172728); }html.dark .to-iris-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #7a68cf 22%, #172728); }
+html.dark .bg-iris-200:not(.light-island *), html.dark .hover\:bg-iris-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #7a68cf 32%, #172728); }
+html.dark .from-iris-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #7a68cf 32%, #172728); }html.dark .to-iris-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #7a68cf 32%, #172728); }
+html.dark .border-iris-100:not(.light-island *), html.dark .hover\:border-iris-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #7a68cf 35%, #172728); }
+html.dark .ring-iris-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #7a68cf 35%, #172728); }
+html.dark .border-iris-200:not(.light-island *), html.dark .hover\:border-iris-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #7a68cf 45%, #172728); }
+html.dark .ring-iris-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #7a68cf 45%, #172728); }
+html.dark .border-iris-300:not(.light-island *), html.dark .hover\:border-iris-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #7a68cf 55%, #172728); }
+html.dark .ring-iris-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #7a68cf 55%, #172728); }
 html.dark .text-iris-600:not(.light-island *), html.dark .hover\:text-iris-600:hover:not(.light-island *) { color: color-mix(in srgb, #7a68cf 72%, white); }
 html.dark .text-iris-700:not(.light-island *), html.dark .hover\:text-iris-700:hover:not(.light-island *) { color: color-mix(in srgb, #7a68cf 55%, white); }
 html.dark .text-iris-800:not(.light-island *), html.dark .hover\:text-iris-800:hover:not(.light-island *) { color: color-mix(in srgb, #7a68cf 45%, white); }
 html.dark .text-iris-900:not(.light-island *), html.dark .hover\:text-iris-900:hover:not(.light-island *) { color: color-mix(in srgb, #7a68cf 38%, white); }
 html.dark .text-iris-950:not(.light-island *), html.dark .hover\:text-iris-950:hover:not(.light-island *) { color: color-mix(in srgb, #7a68cf 32%, white); }
-html.dark .bg-coral-50:not(.light-island *), html.dark .hover\:bg-coral-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #e0573f 14%, #17211f); }
-html.dark .from-coral-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #e0573f 14%, #17211f); }html.dark .to-coral-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #e0573f 14%, #17211f); }
-html.dark .bg-coral-100:not(.light-island *), html.dark .hover\:bg-coral-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #e0573f 22%, #17211f); }
-html.dark .from-coral-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #e0573f 22%, #17211f); }html.dark .to-coral-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #e0573f 22%, #17211f); }
-html.dark .bg-coral-200:not(.light-island *), html.dark .hover\:bg-coral-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #e0573f 32%, #17211f); }
-html.dark .from-coral-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #e0573f 32%, #17211f); }html.dark .to-coral-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #e0573f 32%, #17211f); }
-html.dark .border-coral-100:not(.light-island *), html.dark .hover\:border-coral-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #e0573f 35%, #17211f); }
-html.dark .ring-coral-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #e0573f 35%, #17211f); }
-html.dark .border-coral-200:not(.light-island *), html.dark .hover\:border-coral-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #e0573f 45%, #17211f); }
-html.dark .ring-coral-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #e0573f 45%, #17211f); }
-html.dark .border-coral-300:not(.light-island *), html.dark .hover\:border-coral-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #e0573f 55%, #17211f); }
-html.dark .ring-coral-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #e0573f 55%, #17211f); }
+html.dark .bg-coral-50:not(.light-island *), html.dark .hover\:bg-coral-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #e0573f 14%, #172728); }
+html.dark .from-coral-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #e0573f 14%, #172728); }html.dark .to-coral-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #e0573f 14%, #172728); }
+html.dark .bg-coral-100:not(.light-island *), html.dark .hover\:bg-coral-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #e0573f 22%, #172728); }
+html.dark .from-coral-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #e0573f 22%, #172728); }html.dark .to-coral-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #e0573f 22%, #172728); }
+html.dark .bg-coral-200:not(.light-island *), html.dark .hover\:bg-coral-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #e0573f 32%, #172728); }
+html.dark .from-coral-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #e0573f 32%, #172728); }html.dark .to-coral-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #e0573f 32%, #172728); }
+html.dark .border-coral-100:not(.light-island *), html.dark .hover\:border-coral-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #e0573f 35%, #172728); }
+html.dark .ring-coral-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #e0573f 35%, #172728); }
+html.dark .border-coral-200:not(.light-island *), html.dark .hover\:border-coral-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #e0573f 45%, #172728); }
+html.dark .ring-coral-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #e0573f 45%, #172728); }
+html.dark .border-coral-300:not(.light-island *), html.dark .hover\:border-coral-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #e0573f 55%, #172728); }
+html.dark .ring-coral-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #e0573f 55%, #172728); }
 html.dark .text-coral-600:not(.light-island *), html.dark .hover\:text-coral-600:hover:not(.light-island *) { color: color-mix(in srgb, #e0573f 72%, white); }
 html.dark .text-coral-700:not(.light-island *), html.dark .hover\:text-coral-700:hover:not(.light-island *) { color: color-mix(in srgb, #e0573f 55%, white); }
 html.dark .text-coral-800:not(.light-island *), html.dark .hover\:text-coral-800:hover:not(.light-island *) { color: color-mix(in srgb, #e0573f 45%, white); }
 html.dark .text-coral-900:not(.light-island *), html.dark .hover\:text-coral-900:hover:not(.light-island *) { color: color-mix(in srgb, #e0573f 38%, white); }
 html.dark .text-coral-950:not(.light-island *), html.dark .hover\:text-coral-950:hover:not(.light-island *) { color: color-mix(in srgb, #e0573f 32%, white); }
-html.dark .bg-emerald-50:not(.light-island *), html.dark .hover\:bg-emerald-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #10b981 14%, #17211f); }
-html.dark .from-emerald-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #10b981 14%, #17211f); }html.dark .to-emerald-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #10b981 14%, #17211f); }
-html.dark .bg-emerald-100:not(.light-island *), html.dark .hover\:bg-emerald-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #10b981 22%, #17211f); }
-html.dark .from-emerald-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #10b981 22%, #17211f); }html.dark .to-emerald-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #10b981 22%, #17211f); }
-html.dark .bg-emerald-200:not(.light-island *), html.dark .hover\:bg-emerald-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #10b981 32%, #17211f); }
-html.dark .from-emerald-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #10b981 32%, #17211f); }html.dark .to-emerald-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #10b981 32%, #17211f); }
-html.dark .border-emerald-100:not(.light-island *), html.dark .hover\:border-emerald-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #10b981 35%, #17211f); }
-html.dark .ring-emerald-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #10b981 35%, #17211f); }
-html.dark .border-emerald-200:not(.light-island *), html.dark .hover\:border-emerald-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #10b981 45%, #17211f); }
-html.dark .ring-emerald-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #10b981 45%, #17211f); }
-html.dark .border-emerald-300:not(.light-island *), html.dark .hover\:border-emerald-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #10b981 55%, #17211f); }
-html.dark .ring-emerald-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #10b981 55%, #17211f); }
+html.dark .bg-emerald-50:not(.light-island *), html.dark .hover\:bg-emerald-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #10b981 14%, #172728); }
+html.dark .from-emerald-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #10b981 14%, #172728); }html.dark .to-emerald-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #10b981 14%, #172728); }
+html.dark .bg-emerald-100:not(.light-island *), html.dark .hover\:bg-emerald-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #10b981 22%, #172728); }
+html.dark .from-emerald-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #10b981 22%, #172728); }html.dark .to-emerald-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #10b981 22%, #172728); }
+html.dark .bg-emerald-200:not(.light-island *), html.dark .hover\:bg-emerald-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #10b981 32%, #172728); }
+html.dark .from-emerald-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #10b981 32%, #172728); }html.dark .to-emerald-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #10b981 32%, #172728); }
+html.dark .border-emerald-100:not(.light-island *), html.dark .hover\:border-emerald-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #10b981 35%, #172728); }
+html.dark .ring-emerald-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #10b981 35%, #172728); }
+html.dark .border-emerald-200:not(.light-island *), html.dark .hover\:border-emerald-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #10b981 45%, #172728); }
+html.dark .ring-emerald-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #10b981 45%, #172728); }
+html.dark .border-emerald-300:not(.light-island *), html.dark .hover\:border-emerald-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #10b981 55%, #172728); }
+html.dark .ring-emerald-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #10b981 55%, #172728); }
 html.dark .text-emerald-600:not(.light-island *), html.dark .hover\:text-emerald-600:hover:not(.light-island *) { color: color-mix(in srgb, #10b981 72%, white); }
 html.dark .text-emerald-700:not(.light-island *), html.dark .hover\:text-emerald-700:hover:not(.light-island *) { color: color-mix(in srgb, #10b981 55%, white); }
 html.dark .text-emerald-800:not(.light-island *), html.dark .hover\:text-emerald-800:hover:not(.light-island *) { color: color-mix(in srgb, #10b981 45%, white); }
 html.dark .text-emerald-900:not(.light-island *), html.dark .hover\:text-emerald-900:hover:not(.light-island *) { color: color-mix(in srgb, #10b981 38%, white); }
 html.dark .text-emerald-950:not(.light-island *), html.dark .hover\:text-emerald-950:hover:not(.light-island *) { color: color-mix(in srgb, #10b981 32%, white); }
-html.dark .bg-amber-50:not(.light-island *), html.dark .hover\:bg-amber-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #f59e0b 14%, #17211f); }
-html.dark .from-amber-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f59e0b 14%, #17211f); }html.dark .to-amber-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f59e0b 14%, #17211f); }
-html.dark .bg-amber-100:not(.light-island *), html.dark .hover\:bg-amber-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #f59e0b 22%, #17211f); }
-html.dark .from-amber-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f59e0b 22%, #17211f); }html.dark .to-amber-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f59e0b 22%, #17211f); }
-html.dark .bg-amber-200:not(.light-island *), html.dark .hover\:bg-amber-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #f59e0b 32%, #17211f); }
-html.dark .from-amber-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f59e0b 32%, #17211f); }html.dark .to-amber-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f59e0b 32%, #17211f); }
-html.dark .border-amber-100:not(.light-island *), html.dark .hover\:border-amber-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #f59e0b 35%, #17211f); }
-html.dark .ring-amber-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f59e0b 35%, #17211f); }
-html.dark .border-amber-200:not(.light-island *), html.dark .hover\:border-amber-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #f59e0b 45%, #17211f); }
-html.dark .ring-amber-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f59e0b 45%, #17211f); }
-html.dark .border-amber-300:not(.light-island *), html.dark .hover\:border-amber-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #f59e0b 55%, #17211f); }
-html.dark .ring-amber-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f59e0b 55%, #17211f); }
+html.dark .bg-amber-50:not(.light-island *), html.dark .hover\:bg-amber-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #f59e0b 14%, #172728); }
+html.dark .from-amber-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f59e0b 14%, #172728); }html.dark .to-amber-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f59e0b 14%, #172728); }
+html.dark .bg-amber-100:not(.light-island *), html.dark .hover\:bg-amber-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #f59e0b 22%, #172728); }
+html.dark .from-amber-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f59e0b 22%, #172728); }html.dark .to-amber-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f59e0b 22%, #172728); }
+html.dark .bg-amber-200:not(.light-island *), html.dark .hover\:bg-amber-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #f59e0b 32%, #172728); }
+html.dark .from-amber-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f59e0b 32%, #172728); }html.dark .to-amber-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f59e0b 32%, #172728); }
+html.dark .border-amber-100:not(.light-island *), html.dark .hover\:border-amber-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #f59e0b 35%, #172728); }
+html.dark .ring-amber-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f59e0b 35%, #172728); }
+html.dark .border-amber-200:not(.light-island *), html.dark .hover\:border-amber-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #f59e0b 45%, #172728); }
+html.dark .ring-amber-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f59e0b 45%, #172728); }
+html.dark .border-amber-300:not(.light-island *), html.dark .hover\:border-amber-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #f59e0b 55%, #172728); }
+html.dark .ring-amber-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f59e0b 55%, #172728); }
 html.dark .text-amber-600:not(.light-island *), html.dark .hover\:text-amber-600:hover:not(.light-island *) { color: color-mix(in srgb, #f59e0b 72%, white); }
 html.dark .text-amber-700:not(.light-island *), html.dark .hover\:text-amber-700:hover:not(.light-island *) { color: color-mix(in srgb, #f59e0b 55%, white); }
 html.dark .text-amber-800:not(.light-island *), html.dark .hover\:text-amber-800:hover:not(.light-island *) { color: color-mix(in srgb, #f59e0b 45%, white); }
 html.dark .text-amber-900:not(.light-island *), html.dark .hover\:text-amber-900:hover:not(.light-island *) { color: color-mix(in srgb, #f59e0b 38%, white); }
 html.dark .text-amber-950:not(.light-island *), html.dark .hover\:text-amber-950:hover:not(.light-island *) { color: color-mix(in srgb, #f59e0b 32%, white); }
-html.dark .bg-violet-50:not(.light-island *), html.dark .hover\:bg-violet-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #8b5cf6 14%, #17211f); }
-html.dark .from-violet-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #8b5cf6 14%, #17211f); }html.dark .to-violet-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #8b5cf6 14%, #17211f); }
-html.dark .bg-violet-100:not(.light-island *), html.dark .hover\:bg-violet-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #8b5cf6 22%, #17211f); }
-html.dark .from-violet-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #8b5cf6 22%, #17211f); }html.dark .to-violet-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #8b5cf6 22%, #17211f); }
-html.dark .bg-violet-200:not(.light-island *), html.dark .hover\:bg-violet-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #8b5cf6 32%, #17211f); }
-html.dark .from-violet-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #8b5cf6 32%, #17211f); }html.dark .to-violet-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #8b5cf6 32%, #17211f); }
-html.dark .border-violet-100:not(.light-island *), html.dark .hover\:border-violet-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #8b5cf6 35%, #17211f); }
-html.dark .ring-violet-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #8b5cf6 35%, #17211f); }
-html.dark .border-violet-200:not(.light-island *), html.dark .hover\:border-violet-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #8b5cf6 45%, #17211f); }
-html.dark .ring-violet-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #8b5cf6 45%, #17211f); }
-html.dark .border-violet-300:not(.light-island *), html.dark .hover\:border-violet-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #8b5cf6 55%, #17211f); }
-html.dark .ring-violet-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #8b5cf6 55%, #17211f); }
+html.dark .bg-violet-50:not(.light-island *), html.dark .hover\:bg-violet-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #8b5cf6 14%, #172728); }
+html.dark .from-violet-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #8b5cf6 14%, #172728); }html.dark .to-violet-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #8b5cf6 14%, #172728); }
+html.dark .bg-violet-100:not(.light-island *), html.dark .hover\:bg-violet-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #8b5cf6 22%, #172728); }
+html.dark .from-violet-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #8b5cf6 22%, #172728); }html.dark .to-violet-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #8b5cf6 22%, #172728); }
+html.dark .bg-violet-200:not(.light-island *), html.dark .hover\:bg-violet-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #8b5cf6 32%, #172728); }
+html.dark .from-violet-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #8b5cf6 32%, #172728); }html.dark .to-violet-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #8b5cf6 32%, #172728); }
+html.dark .border-violet-100:not(.light-island *), html.dark .hover\:border-violet-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #8b5cf6 35%, #172728); }
+html.dark .ring-violet-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #8b5cf6 35%, #172728); }
+html.dark .border-violet-200:not(.light-island *), html.dark .hover\:border-violet-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #8b5cf6 45%, #172728); }
+html.dark .ring-violet-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #8b5cf6 45%, #172728); }
+html.dark .border-violet-300:not(.light-island *), html.dark .hover\:border-violet-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #8b5cf6 55%, #172728); }
+html.dark .ring-violet-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #8b5cf6 55%, #172728); }
 html.dark .text-violet-600:not(.light-island *), html.dark .hover\:text-violet-600:hover:not(.light-island *) { color: color-mix(in srgb, #8b5cf6 72%, white); }
 html.dark .text-violet-700:not(.light-island *), html.dark .hover\:text-violet-700:hover:not(.light-island *) { color: color-mix(in srgb, #8b5cf6 55%, white); }
 html.dark .text-violet-800:not(.light-island *), html.dark .hover\:text-violet-800:hover:not(.light-island *) { color: color-mix(in srgb, #8b5cf6 45%, white); }
 html.dark .text-violet-900:not(.light-island *), html.dark .hover\:text-violet-900:hover:not(.light-island *) { color: color-mix(in srgb, #8b5cf6 38%, white); }
 html.dark .text-violet-950:not(.light-island *), html.dark .hover\:text-violet-950:hover:not(.light-island *) { color: color-mix(in srgb, #8b5cf6 32%, white); }
-html.dark .bg-indigo-50:not(.light-island *), html.dark .hover\:bg-indigo-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #6366f1 14%, #17211f); }
-html.dark .from-indigo-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #6366f1 14%, #17211f); }html.dark .to-indigo-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #6366f1 14%, #17211f); }
-html.dark .bg-indigo-100:not(.light-island *), html.dark .hover\:bg-indigo-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #6366f1 22%, #17211f); }
-html.dark .from-indigo-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #6366f1 22%, #17211f); }html.dark .to-indigo-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #6366f1 22%, #17211f); }
-html.dark .bg-indigo-200:not(.light-island *), html.dark .hover\:bg-indigo-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #6366f1 32%, #17211f); }
-html.dark .from-indigo-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #6366f1 32%, #17211f); }html.dark .to-indigo-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #6366f1 32%, #17211f); }
-html.dark .border-indigo-100:not(.light-island *), html.dark .hover\:border-indigo-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #6366f1 35%, #17211f); }
-html.dark .ring-indigo-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #6366f1 35%, #17211f); }
-html.dark .border-indigo-200:not(.light-island *), html.dark .hover\:border-indigo-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #6366f1 45%, #17211f); }
-html.dark .ring-indigo-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #6366f1 45%, #17211f); }
-html.dark .border-indigo-300:not(.light-island *), html.dark .hover\:border-indigo-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #6366f1 55%, #17211f); }
-html.dark .ring-indigo-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #6366f1 55%, #17211f); }
+html.dark .bg-indigo-50:not(.light-island *), html.dark .hover\:bg-indigo-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #6366f1 14%, #172728); }
+html.dark .from-indigo-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #6366f1 14%, #172728); }html.dark .to-indigo-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #6366f1 14%, #172728); }
+html.dark .bg-indigo-100:not(.light-island *), html.dark .hover\:bg-indigo-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #6366f1 22%, #172728); }
+html.dark .from-indigo-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #6366f1 22%, #172728); }html.dark .to-indigo-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #6366f1 22%, #172728); }
+html.dark .bg-indigo-200:not(.light-island *), html.dark .hover\:bg-indigo-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #6366f1 32%, #172728); }
+html.dark .from-indigo-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #6366f1 32%, #172728); }html.dark .to-indigo-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #6366f1 32%, #172728); }
+html.dark .border-indigo-100:not(.light-island *), html.dark .hover\:border-indigo-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #6366f1 35%, #172728); }
+html.dark .ring-indigo-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #6366f1 35%, #172728); }
+html.dark .border-indigo-200:not(.light-island *), html.dark .hover\:border-indigo-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #6366f1 45%, #172728); }
+html.dark .ring-indigo-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #6366f1 45%, #172728); }
+html.dark .border-indigo-300:not(.light-island *), html.dark .hover\:border-indigo-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #6366f1 55%, #172728); }
+html.dark .ring-indigo-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #6366f1 55%, #172728); }
 html.dark .text-indigo-600:not(.light-island *), html.dark .hover\:text-indigo-600:hover:not(.light-island *) { color: color-mix(in srgb, #6366f1 72%, white); }
 html.dark .text-indigo-700:not(.light-island *), html.dark .hover\:text-indigo-700:hover:not(.light-island *) { color: color-mix(in srgb, #6366f1 55%, white); }
 html.dark .text-indigo-800:not(.light-island *), html.dark .hover\:text-indigo-800:hover:not(.light-island *) { color: color-mix(in srgb, #6366f1 45%, white); }
 html.dark .text-indigo-900:not(.light-island *), html.dark .hover\:text-indigo-900:hover:not(.light-island *) { color: color-mix(in srgb, #6366f1 38%, white); }
 html.dark .text-indigo-950:not(.light-island *), html.dark .hover\:text-indigo-950:hover:not(.light-island *) { color: color-mix(in srgb, #6366f1 32%, white); }
-html.dark .bg-red-50:not(.light-island *), html.dark .hover\:bg-red-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #ef4444 14%, #17211f); }
-html.dark .from-red-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ef4444 14%, #17211f); }html.dark .to-red-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ef4444 14%, #17211f); }
-html.dark .bg-red-100:not(.light-island *), html.dark .hover\:bg-red-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #ef4444 22%, #17211f); }
-html.dark .from-red-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ef4444 22%, #17211f); }html.dark .to-red-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ef4444 22%, #17211f); }
-html.dark .bg-red-200:not(.light-island *), html.dark .hover\:bg-red-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #ef4444 32%, #17211f); }
-html.dark .from-red-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ef4444 32%, #17211f); }html.dark .to-red-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ef4444 32%, #17211f); }
-html.dark .border-red-100:not(.light-island *), html.dark .hover\:border-red-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #ef4444 35%, #17211f); }
-html.dark .ring-red-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ef4444 35%, #17211f); }
-html.dark .border-red-200:not(.light-island *), html.dark .hover\:border-red-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #ef4444 45%, #17211f); }
-html.dark .ring-red-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ef4444 45%, #17211f); }
-html.dark .border-red-300:not(.light-island *), html.dark .hover\:border-red-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #ef4444 55%, #17211f); }
-html.dark .ring-red-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ef4444 55%, #17211f); }
+html.dark .bg-red-50:not(.light-island *), html.dark .hover\:bg-red-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #ef4444 14%, #172728); }
+html.dark .from-red-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ef4444 14%, #172728); }html.dark .to-red-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ef4444 14%, #172728); }
+html.dark .bg-red-100:not(.light-island *), html.dark .hover\:bg-red-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #ef4444 22%, #172728); }
+html.dark .from-red-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ef4444 22%, #172728); }html.dark .to-red-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ef4444 22%, #172728); }
+html.dark .bg-red-200:not(.light-island *), html.dark .hover\:bg-red-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #ef4444 32%, #172728); }
+html.dark .from-red-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ef4444 32%, #172728); }html.dark .to-red-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ef4444 32%, #172728); }
+html.dark .border-red-100:not(.light-island *), html.dark .hover\:border-red-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #ef4444 35%, #172728); }
+html.dark .ring-red-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ef4444 35%, #172728); }
+html.dark .border-red-200:not(.light-island *), html.dark .hover\:border-red-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #ef4444 45%, #172728); }
+html.dark .ring-red-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ef4444 45%, #172728); }
+html.dark .border-red-300:not(.light-island *), html.dark .hover\:border-red-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #ef4444 55%, #172728); }
+html.dark .ring-red-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ef4444 55%, #172728); }
 html.dark .text-red-600:not(.light-island *), html.dark .hover\:text-red-600:hover:not(.light-island *) { color: color-mix(in srgb, #ef4444 72%, white); }
 html.dark .text-red-700:not(.light-island *), html.dark .hover\:text-red-700:hover:not(.light-island *) { color: color-mix(in srgb, #ef4444 55%, white); }
 html.dark .text-red-800:not(.light-island *), html.dark .hover\:text-red-800:hover:not(.light-island *) { color: color-mix(in srgb, #ef4444 45%, white); }
 html.dark .text-red-900:not(.light-island *), html.dark .hover\:text-red-900:hover:not(.light-island *) { color: color-mix(in srgb, #ef4444 38%, white); }
 html.dark .text-red-950:not(.light-island *), html.dark .hover\:text-red-950:hover:not(.light-island *) { color: color-mix(in srgb, #ef4444 32%, white); }
-html.dark .bg-rose-50:not(.light-island *), html.dark .hover\:bg-rose-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #f43f5e 14%, #17211f); }
-html.dark .from-rose-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f43f5e 14%, #17211f); }html.dark .to-rose-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f43f5e 14%, #17211f); }
-html.dark .bg-rose-100:not(.light-island *), html.dark .hover\:bg-rose-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #f43f5e 22%, #17211f); }
-html.dark .from-rose-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f43f5e 22%, #17211f); }html.dark .to-rose-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f43f5e 22%, #17211f); }
-html.dark .bg-rose-200:not(.light-island *), html.dark .hover\:bg-rose-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #f43f5e 32%, #17211f); }
-html.dark .from-rose-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f43f5e 32%, #17211f); }html.dark .to-rose-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f43f5e 32%, #17211f); }
-html.dark .border-rose-100:not(.light-island *), html.dark .hover\:border-rose-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #f43f5e 35%, #17211f); }
-html.dark .ring-rose-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f43f5e 35%, #17211f); }
-html.dark .border-rose-200:not(.light-island *), html.dark .hover\:border-rose-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #f43f5e 45%, #17211f); }
-html.dark .ring-rose-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f43f5e 45%, #17211f); }
-html.dark .border-rose-300:not(.light-island *), html.dark .hover\:border-rose-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #f43f5e 55%, #17211f); }
-html.dark .ring-rose-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f43f5e 55%, #17211f); }
+html.dark .bg-rose-50:not(.light-island *), html.dark .hover\:bg-rose-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #f43f5e 14%, #172728); }
+html.dark .from-rose-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f43f5e 14%, #172728); }html.dark .to-rose-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f43f5e 14%, #172728); }
+html.dark .bg-rose-100:not(.light-island *), html.dark .hover\:bg-rose-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #f43f5e 22%, #172728); }
+html.dark .from-rose-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f43f5e 22%, #172728); }html.dark .to-rose-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f43f5e 22%, #172728); }
+html.dark .bg-rose-200:not(.light-island *), html.dark .hover\:bg-rose-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #f43f5e 32%, #172728); }
+html.dark .from-rose-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #f43f5e 32%, #172728); }html.dark .to-rose-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #f43f5e 32%, #172728); }
+html.dark .border-rose-100:not(.light-island *), html.dark .hover\:border-rose-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #f43f5e 35%, #172728); }
+html.dark .ring-rose-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f43f5e 35%, #172728); }
+html.dark .border-rose-200:not(.light-island *), html.dark .hover\:border-rose-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #f43f5e 45%, #172728); }
+html.dark .ring-rose-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f43f5e 45%, #172728); }
+html.dark .border-rose-300:not(.light-island *), html.dark .hover\:border-rose-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #f43f5e 55%, #172728); }
+html.dark .ring-rose-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #f43f5e 55%, #172728); }
 html.dark .text-rose-600:not(.light-island *), html.dark .hover\:text-rose-600:hover:not(.light-island *) { color: color-mix(in srgb, #f43f5e 72%, white); }
 html.dark .text-rose-700:not(.light-island *), html.dark .hover\:text-rose-700:hover:not(.light-island *) { color: color-mix(in srgb, #f43f5e 55%, white); }
 html.dark .text-rose-800:not(.light-island *), html.dark .hover\:text-rose-800:hover:not(.light-island *) { color: color-mix(in srgb, #f43f5e 45%, white); }
 html.dark .text-rose-900:not(.light-island *), html.dark .hover\:text-rose-900:hover:not(.light-island *) { color: color-mix(in srgb, #f43f5e 38%, white); }
 html.dark .text-rose-950:not(.light-island *), html.dark .hover\:text-rose-950:hover:not(.light-island *) { color: color-mix(in srgb, #f43f5e 32%, white); }
-html.dark .bg-sky-50:not(.light-island *), html.dark .hover\:bg-sky-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #0ea5e9 14%, #17211f); }
-html.dark .from-sky-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #0ea5e9 14%, #17211f); }html.dark .to-sky-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #0ea5e9 14%, #17211f); }
-html.dark .bg-sky-100:not(.light-island *), html.dark .hover\:bg-sky-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #0ea5e9 22%, #17211f); }
-html.dark .from-sky-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #0ea5e9 22%, #17211f); }html.dark .to-sky-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #0ea5e9 22%, #17211f); }
-html.dark .bg-sky-200:not(.light-island *), html.dark .hover\:bg-sky-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #0ea5e9 32%, #17211f); }
-html.dark .from-sky-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #0ea5e9 32%, #17211f); }html.dark .to-sky-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #0ea5e9 32%, #17211f); }
-html.dark .border-sky-100:not(.light-island *), html.dark .hover\:border-sky-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #0ea5e9 35%, #17211f); }
-html.dark .ring-sky-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #0ea5e9 35%, #17211f); }
-html.dark .border-sky-200:not(.light-island *), html.dark .hover\:border-sky-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #0ea5e9 45%, #17211f); }
-html.dark .ring-sky-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #0ea5e9 45%, #17211f); }
-html.dark .border-sky-300:not(.light-island *), html.dark .hover\:border-sky-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #0ea5e9 55%, #17211f); }
-html.dark .ring-sky-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #0ea5e9 55%, #17211f); }
+html.dark .bg-sky-50:not(.light-island *), html.dark .hover\:bg-sky-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #0ea5e9 14%, #172728); }
+html.dark .from-sky-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #0ea5e9 14%, #172728); }html.dark .to-sky-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #0ea5e9 14%, #172728); }
+html.dark .bg-sky-100:not(.light-island *), html.dark .hover\:bg-sky-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #0ea5e9 22%, #172728); }
+html.dark .from-sky-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #0ea5e9 22%, #172728); }html.dark .to-sky-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #0ea5e9 22%, #172728); }
+html.dark .bg-sky-200:not(.light-island *), html.dark .hover\:bg-sky-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #0ea5e9 32%, #172728); }
+html.dark .from-sky-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #0ea5e9 32%, #172728); }html.dark .to-sky-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #0ea5e9 32%, #172728); }
+html.dark .border-sky-100:not(.light-island *), html.dark .hover\:border-sky-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #0ea5e9 35%, #172728); }
+html.dark .ring-sky-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #0ea5e9 35%, #172728); }
+html.dark .border-sky-200:not(.light-island *), html.dark .hover\:border-sky-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #0ea5e9 45%, #172728); }
+html.dark .ring-sky-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #0ea5e9 45%, #172728); }
+html.dark .border-sky-300:not(.light-island *), html.dark .hover\:border-sky-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #0ea5e9 55%, #172728); }
+html.dark .ring-sky-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #0ea5e9 55%, #172728); }
 html.dark .text-sky-600:not(.light-island *), html.dark .hover\:text-sky-600:hover:not(.light-island *) { color: color-mix(in srgb, #0ea5e9 72%, white); }
 html.dark .text-sky-700:not(.light-island *), html.dark .hover\:text-sky-700:hover:not(.light-island *) { color: color-mix(in srgb, #0ea5e9 55%, white); }
 html.dark .text-sky-800:not(.light-island *), html.dark .hover\:text-sky-800:hover:not(.light-island *) { color: color-mix(in srgb, #0ea5e9 45%, white); }
 html.dark .text-sky-900:not(.light-island *), html.dark .hover\:text-sky-900:hover:not(.light-island *) { color: color-mix(in srgb, #0ea5e9 38%, white); }
 html.dark .text-sky-950:not(.light-island *), html.dark .hover\:text-sky-950:hover:not(.light-island *) { color: color-mix(in srgb, #0ea5e9 32%, white); }
-html.dark .bg-pink-50:not(.light-island *), html.dark .hover\:bg-pink-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #ec4899 14%, #17211f); }
-html.dark .from-pink-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ec4899 14%, #17211f); }html.dark .to-pink-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ec4899 14%, #17211f); }
-html.dark .bg-pink-100:not(.light-island *), html.dark .hover\:bg-pink-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #ec4899 22%, #17211f); }
-html.dark .from-pink-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ec4899 22%, #17211f); }html.dark .to-pink-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ec4899 22%, #17211f); }
-html.dark .bg-pink-200:not(.light-island *), html.dark .hover\:bg-pink-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #ec4899 32%, #17211f); }
-html.dark .from-pink-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ec4899 32%, #17211f); }html.dark .to-pink-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ec4899 32%, #17211f); }
-html.dark .border-pink-100:not(.light-island *), html.dark .hover\:border-pink-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #ec4899 35%, #17211f); }
-html.dark .ring-pink-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ec4899 35%, #17211f); }
-html.dark .border-pink-200:not(.light-island *), html.dark .hover\:border-pink-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #ec4899 45%, #17211f); }
-html.dark .ring-pink-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ec4899 45%, #17211f); }
-html.dark .border-pink-300:not(.light-island *), html.dark .hover\:border-pink-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #ec4899 55%, #17211f); }
-html.dark .ring-pink-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ec4899 55%, #17211f); }
+html.dark .bg-pink-50:not(.light-island *), html.dark .hover\:bg-pink-50:hover:not(.light-island *) { background-color: color-mix(in srgb, #ec4899 14%, #172728); }
+html.dark .from-pink-50:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ec4899 14%, #172728); }html.dark .to-pink-50:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ec4899 14%, #172728); }
+html.dark .bg-pink-100:not(.light-island *), html.dark .hover\:bg-pink-100:hover:not(.light-island *) { background-color: color-mix(in srgb, #ec4899 22%, #172728); }
+html.dark .from-pink-100:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ec4899 22%, #172728); }html.dark .to-pink-100:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ec4899 22%, #172728); }
+html.dark .bg-pink-200:not(.light-island *), html.dark .hover\:bg-pink-200:hover:not(.light-island *) { background-color: color-mix(in srgb, #ec4899 32%, #172728); }
+html.dark .from-pink-200:not(.light-island *) { --tw-gradient-from: color-mix(in srgb, #ec4899 32%, #172728); }html.dark .to-pink-200:not(.light-island *) { --tw-gradient-to: color-mix(in srgb, #ec4899 32%, #172728); }
+html.dark .border-pink-100:not(.light-island *), html.dark .hover\:border-pink-100:hover:not(.light-island *) { border-color: color-mix(in srgb, #ec4899 35%, #172728); }
+html.dark .ring-pink-100:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ec4899 35%, #172728); }
+html.dark .border-pink-200:not(.light-island *), html.dark .hover\:border-pink-200:hover:not(.light-island *) { border-color: color-mix(in srgb, #ec4899 45%, #172728); }
+html.dark .ring-pink-200:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ec4899 45%, #172728); }
+html.dark .border-pink-300:not(.light-island *), html.dark .hover\:border-pink-300:hover:not(.light-island *) { border-color: color-mix(in srgb, #ec4899 55%, #172728); }
+html.dark .ring-pink-300:not(.light-island *) { --tw-ring-color: color-mix(in srgb, #ec4899 55%, #172728); }
 html.dark .text-pink-600:not(.light-island *), html.dark .hover\:text-pink-600:hover:not(.light-island *) { color: color-mix(in srgb, #ec4899 72%, white); }
 html.dark .text-pink-700:not(.light-island *), html.dark .hover\:text-pink-700:hover:not(.light-island *) { color: color-mix(in srgb, #ec4899 55%, white); }
 html.dark .text-pink-800:not(.light-island *), html.dark .hover\:text-pink-800:hover:not(.light-island *) { color: color-mix(in srgb, #ec4899 45%, white); }
@@ -416,58 +417,58 @@ html.dark .border-\[\#1b74e4\]:not(.light-island *) { border-color: #6ea8ff; }
 
 /* Dark tints as variables too, so opacity variants (bg-emerald-50/60) and inline uses follow. */
 html.dark {
-  --color-emerald-50: color-mix(in srgb, #10b981 14%, #17211f);
-  --color-emerald-100: color-mix(in srgb, #10b981 22%, #17211f);
-  --color-emerald-200: color-mix(in srgb, #10b981 32%, #17211f);
-  --color-amber-50: color-mix(in srgb, #f59e0b 14%, #17211f);
-  --color-amber-100: color-mix(in srgb, #f59e0b 22%, #17211f);
-  --color-amber-200: color-mix(in srgb, #f59e0b 32%, #17211f);
-  --color-violet-50: color-mix(in srgb, #8b5cf6 14%, #17211f);
-  --color-violet-100: color-mix(in srgb, #8b5cf6 22%, #17211f);
-  --color-violet-200: color-mix(in srgb, #8b5cf6 32%, #17211f);
-  --color-indigo-50: color-mix(in srgb, #6366f1 14%, #17211f);
-  --color-indigo-100: color-mix(in srgb, #6366f1 22%, #17211f);
-  --color-indigo-200: color-mix(in srgb, #6366f1 32%, #17211f);
-  --color-red-50: color-mix(in srgb, #ef4444 14%, #17211f);
-  --color-red-100: color-mix(in srgb, #ef4444 22%, #17211f);
-  --color-red-200: color-mix(in srgb, #ef4444 32%, #17211f);
-  --color-rose-50: color-mix(in srgb, #f43f5e 14%, #17211f);
-  --color-rose-100: color-mix(in srgb, #f43f5e 22%, #17211f);
-  --color-rose-200: color-mix(in srgb, #f43f5e 32%, #17211f);
-  --color-sky-50: color-mix(in srgb, #0ea5e9 14%, #17211f);
-  --color-sky-100: color-mix(in srgb, #0ea5e9 22%, #17211f);
-  --color-sky-200: color-mix(in srgb, #0ea5e9 32%, #17211f);
-  --color-pink-50: color-mix(in srgb, #ec4899 14%, #17211f);
-  --color-pink-100: color-mix(in srgb, #ec4899 22%, #17211f);
-  --color-pink-200: color-mix(in srgb, #ec4899 32%, #17211f);
-  --color-iris-50: color-mix(in srgb, #7a68cf 14%, #17211f);
-  --color-iris-100: color-mix(in srgb, #7a68cf 22%, #17211f);
-  --color-iris-200: color-mix(in srgb, #7a68cf 32%, #17211f);
-  --color-coral-50: color-mix(in srgb, #e0573f 14%, #17211f);
-  --color-coral-100: color-mix(in srgb, #e0573f 22%, #17211f);
-  --color-coral-200: color-mix(in srgb, #e0573f 32%, #17211f);
-  --color-jade-50: color-mix(in srgb, var(--p) 14%, #17211f);
-  --color-jade-100: color-mix(in srgb, var(--p) 22%, #17211f);
-  --color-jade-200: color-mix(in srgb, var(--p) 32%, #17211f);
-  --color-gold-50: color-mix(in srgb, var(--a) 14%, #17211f);
-  --color-gold-100: color-mix(in srgb, var(--a) 22%, #17211f);
-  --color-gold-200: color-mix(in srgb, var(--a) 32%, #17211f);
+  --color-emerald-50: color-mix(in srgb, #10b981 14%, #172728);
+  --color-emerald-100: color-mix(in srgb, #10b981 22%, #172728);
+  --color-emerald-200: color-mix(in srgb, #10b981 32%, #172728);
+  --color-amber-50: color-mix(in srgb, #f59e0b 14%, #172728);
+  --color-amber-100: color-mix(in srgb, #f59e0b 22%, #172728);
+  --color-amber-200: color-mix(in srgb, #f59e0b 32%, #172728);
+  --color-violet-50: color-mix(in srgb, #8b5cf6 14%, #172728);
+  --color-violet-100: color-mix(in srgb, #8b5cf6 22%, #172728);
+  --color-violet-200: color-mix(in srgb, #8b5cf6 32%, #172728);
+  --color-indigo-50: color-mix(in srgb, #6366f1 14%, #172728);
+  --color-indigo-100: color-mix(in srgb, #6366f1 22%, #172728);
+  --color-indigo-200: color-mix(in srgb, #6366f1 32%, #172728);
+  --color-red-50: color-mix(in srgb, #ef4444 14%, #172728);
+  --color-red-100: color-mix(in srgb, #ef4444 22%, #172728);
+  --color-red-200: color-mix(in srgb, #ef4444 32%, #172728);
+  --color-rose-50: color-mix(in srgb, #f43f5e 14%, #172728);
+  --color-rose-100: color-mix(in srgb, #f43f5e 22%, #172728);
+  --color-rose-200: color-mix(in srgb, #f43f5e 32%, #172728);
+  --color-sky-50: color-mix(in srgb, #0ea5e9 14%, #172728);
+  --color-sky-100: color-mix(in srgb, #0ea5e9 22%, #172728);
+  --color-sky-200: color-mix(in srgb, #0ea5e9 32%, #172728);
+  --color-pink-50: color-mix(in srgb, #ec4899 14%, #172728);
+  --color-pink-100: color-mix(in srgb, #ec4899 22%, #172728);
+  --color-pink-200: color-mix(in srgb, #ec4899 32%, #172728);
+  --color-iris-50: color-mix(in srgb, #7a68cf 14%, #172728);
+  --color-iris-100: color-mix(in srgb, #7a68cf 22%, #172728);
+  --color-iris-200: color-mix(in srgb, #7a68cf 32%, #172728);
+  --color-coral-50: color-mix(in srgb, #e0573f 14%, #172728);
+  --color-coral-100: color-mix(in srgb, #e0573f 22%, #172728);
+  --color-coral-200: color-mix(in srgb, #e0573f 32%, #172728);
+  --color-jade-50: color-mix(in srgb, var(--p) 14%, #172728);
+  --color-jade-100: color-mix(in srgb, var(--p) 22%, #172728);
+  --color-jade-200: color-mix(in srgb, var(--p) 32%, #172728);
+  --color-gold-50: color-mix(in srgb, var(--a) 14%, #172728);
+  --color-gold-100: color-mix(in srgb, var(--a) 22%, #172728);
+  --color-gold-200: color-mix(in srgb, var(--a) 32%, #172728);
 }
 /* Light text on dark brand surfaces keeps its light colour in dark mode. */
-html.dark .text-jade-50:not(.light-island *) { color: #eef7f5; }html.dark .text-jade-100:not(.light-island *) { color: #d5ecE7; }html.dark .text-jade-200:not(.light-island *) { color: #abd8cf; }html.dark .text-gold-200:not(.light-island *) { color: #f4db9f; }
+html.dark .text-jade-50:not(.light-island *) { color: #eaf6f3; }html.dark .text-jade-100:not(.light-island *) { color: #d7efea; }html.dark .text-jade-200:not(.light-island *) { color: #a9ddd3; }html.dark .text-gold-200:not(.light-island *) { color: #f4db9f; }
 
 /* Light islands: content that is a "page" (the spreadsheet grid, design canvases) keeps light-mode
    colours in dark mode, exactly like light mode, so every fill and text colour keeps its contrast. */
 html.dark .light-island {
   color-scheme: light;
-  color: #243638;
+  color: #14201f;
   --color-white: #ffffff;
   --color-surface: #ffffff;
-  --color-cream: #faf8f3;
-  --color-sand: #f1ede3;
-  --color-line: #e4ded0;
-  --color-ink: #243638;
-  --color-muted: #64748b;
+  --color-cream: #fff9ec;
+  --color-sand: #fbf1d9;
+  --color-line: #ecdfc0;
+  --color-ink: #14201f;
+  --color-muted: #5c6662;
   --color-slate-50: #f8fafc; --color-slate-100: #f1f5f9; --color-slate-200: #e2e8f0; --color-slate-300: #cbd5e1; --color-slate-400: #94a3b8;
   --color-slate-500: #64748b; --color-slate-600: #475569; --color-slate-700: #334155; --color-slate-800: #1e293b; --color-slate-900: #0f172a; --color-slate-950: #020617;
   --color-emerald-50: #ecfdf5; --color-emerald-100: #d1fae5; --color-emerald-200: #a7f3d0;
