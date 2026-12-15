@@ -1,5 +1,6 @@
 // Public portfolio page. Shown only when the learner made their portfolio public; read on the
 // server with the service role and limited to results (no answers, chats or emails).
+import type { AchievementText } from "@/lib/adminConfig";
 import { notFound } from "next/navigation";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import { isSupabaseMode } from "@/lib/mode";
@@ -66,7 +67,7 @@ export default async function PublicPortfolio({ params }: { params: Promise<{ sl
           )}
           <p className="mt-3 text-xs text-muted">Results from SkillSathi practical labs. Businesses and freelance clients are simulated for practice.</p>
         </header>
-        <PortfolioSections d={d} p={p} publicView />
+        <PortfolioSections d={d} p={p} publicView achText={((await admin.from("app_settings").select("value").eq("key", "achievement_text").maybeSingle()).data?.value as AchievementText) ?? {}} />
       </div>
     </main>
   );

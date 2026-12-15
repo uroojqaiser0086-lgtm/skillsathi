@@ -10,7 +10,7 @@ import { SampleSheet } from "./SampleSheet";
 export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
   const { t, p, progress, adminPreview, appSettings } = useApp();
   const { course, module, lesson } = bundle;
-  const state = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false).get(lesson.id) ?? "locked";
+  const state = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false, appSettings.lessonPrereqs).get(lesson.id) ?? "locked";
   const base = `/learn/${course.slug}`;
   const aiCount = lesson.exercises?.filter((e) => e.aiMarked).length ?? 0;
 

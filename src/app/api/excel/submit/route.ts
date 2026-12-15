@@ -2,6 +2,8 @@
 // Re-grades an Excel Lab attempt on the server: rebuilds the exercise from the learner's own
 // seed, cleans the submitted workbook, runs the deterministic checks, stores the attempt and
 // pays XP once per exercise (first pass). The browser's own result is never trusted.
+import { getSetting } from "@/lib/server/settings";
+import { isArchived, passMarkFor, type LabOverrides } from "@/lib/labOverrides";
 import { fingerprint } from "@/lib/lab/random";
 import { dailyOpen, getExercise } from "@content/excel-lab";
 import { isAdminPreview } from "@/lib/server/preview";
@@ -42,6 +44,10 @@ export async function POST(req: Request) {
   if (ctx.demo) return json<SubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
 
   if (await isAdminPreview(req, ctx.admin, ctx.userId)) return json<SubmitResponse>({ ok: true, preview: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
+  // Admin console → Simulations: archived exercises and pass-mark changes apply to learners.
+  const ov = await getSetting<LabOverrides>(ctx.admin, "lab_overrides", {});
+  if (isArchived(ex.id, ov)) return json<SubmitResponse>({ ok: false, code: "archived", message: { en: "This exercise has been retired and is no longer available.", ur: "Yeh exercise band kar di gayi hai aur ab dastiyab nahi." } }, 410);
+  if (ov[ex.id]?.passMark) g = { ...g, passed: g.percent >= passMarkFor(ex.id, 0, ov) };
   const { data: prev } = await ctx.admin.from("practice_attempts").select("percent").eq("user_id", ctx.userId).eq("lab", "excel").eq("exercise_id", ex.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data, error } = await ctx.admin.rpc("record_practice_attempt", {
     p_user_id: ctx.userId,

@@ -141,7 +141,7 @@ export function ProfileSetup({ onDone }: { onDone?: () => void }) {
               </div>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label={p({ en: "Hourly rate (USD)", ur: "Hourly rate (USD)" })} htmlFor="fl-rate" hint={p({ en: "New freelancers often start at $5 to $15 an hour.", ur: "Naye freelancers aksar $5 se $15 fi ghanta se shuru karte hain." })}>
+              <Field label={p({ en: "Hourly rate (USD)", ur: "Ghante ka rate (USD)" })} htmlFor="fl-rate" hint={p({ en: "New freelancers often start at $5 to $15 an hour.", ur: "Naye freelancers aksar $5 se $15 fi ghanta se shuru karte hain." })}>
                 <div className="relative">
                   <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
                   <input id="fl-rate" type="number" min={3} max={200} inputMode="numeric" className={cx(inputCls(), "pl-7 pr-12")} value={d.hourlyRate || ""} onChange={(e) => set({ hourlyRate: Math.max(0, Math.min(200, Number(e.target.value) || 0)) })} data-testid="setup-rate" />

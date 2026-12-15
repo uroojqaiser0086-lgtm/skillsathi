@@ -64,7 +64,7 @@ export function GigPage({ gig, profile, banner, actions }: { gig: FlGig; profile
       {banner}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0">
-          <nav className="mb-3 text-sm text-slate-500" aria-label="Breadcrumb">
+          <nav className="mb-3 text-sm text-slate-500" aria-label={p({ en: "Breadcrumb", ur: "Breadcrumb" })}>
             {cat ? p(cat.name) : "-"} <ChevronRight className="inline h-3.5 w-3.5" aria-hidden /> <span className="text-slate-700">{sub ? p(sub.name) : "-"}</span>
           </nav>
           <h1 className="text-2xl font-bold leading-snug text-slate-900 sm:text-[28px]" data-testid="gig-title">
@@ -89,10 +89,10 @@ export function GigPage({ gig, profile, banner, actions }: { gig: FlGig; profile
               {gig.gallery[img] ? <SampleArt id={gig.gallery[img]} className="block aspect-[3/2] w-full" /> : <div className="flex aspect-[3/2] items-center justify-center text-slate-400">{p({ en: "No images yet", ur: "Abhi images nahi" })}</div>}
               {gig.gallery.length > 1 && (
                 <>
-                  <button type="button" onClick={() => setImg((i) => (i - 1 + gig.gallery.length) % gig.gallery.length)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/95 p-2 shadow-md hover:bg-white" aria-label="Previous image">
+                  <button type="button" onClick={() => setImg((i) => (i - 1 + gig.gallery.length) % gig.gallery.length)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/95 p-2 shadow-md hover:bg-white" aria-label={p({ en: "Previous image", ur: "Pichhli tasveer" })}>
                     <ChevronLeft className="h-5 w-5" aria-hidden />
                   </button>
-                  <button type="button" onClick={() => setImg((i) => (i + 1) % gig.gallery.length)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/95 p-2 shadow-md hover:bg-white" aria-label="Next image">
+                  <button type="button" onClick={() => setImg((i) => (i + 1) % gig.gallery.length)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/95 p-2 shadow-md hover:bg-white" aria-label={p({ en: "Next image", ur: "Agli tasveer" })}>
                     <ChevronRight className="h-5 w-5" aria-hidden />
                   </button>
                 </>
@@ -148,7 +148,7 @@ export function GigPage({ gig, profile, banner, actions }: { gig: FlGig; profile
                       <td className="p-4 text-slate-700">{f}</td>
                       {PACKAGE_IDS.map((id) => (
                         <td key={id} className="p-4">
-                          {gig.packages[id].features.includes(f) ? <Check className="h-5 w-5 text-slate-900" aria-label="Included" /> : <span className="text-slate-300">-</span>}
+                          {gig.packages[id].features.includes(f) ? <Check className="h-5 w-5 text-slate-900" aria-label={p({ en: "Included", ur: "Shamil" })} /> : <span className="text-slate-300">-</span>}
                         </td>
                       ))}
                     </tr>

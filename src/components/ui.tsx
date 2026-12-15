@@ -1,4 +1,5 @@
 // Small presentational components: progress bar, ring, stat card, verdict badge.
+import { Sathi, type SathiCourse, type SathiPose } from "./brand/Sathi";
 import type { ReactNode } from "react";
 import type { Verdict } from "@/lib/types";
 
@@ -59,11 +60,17 @@ export const VERDICT_STYLE: Record<Verdict, { box: string; text: string; chip: s
   unsure: { box: "border-iris-100 bg-iris-50", text: "text-iris-700", chip: "bg-iris-100 text-iris-700" },
 };
 
-export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
+/** Page header used across the app: an icon tile, the title, a one-line description and an optional mascot. */
+export function PageTitle({ children, sub, icon, mascot, course = null }: { children: ReactNode; sub?: ReactNode; icon?: ReactNode; mascot?: SathiPose; course?: SathiCourse }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-3xl font-extrabold sm:text-4xl">{children}</h1>
-      {sub && <p className="mt-1 text-muted">{sub}</p>}
-    </div>
+    <header className="card relative mb-6 flex items-center gap-4 overflow-hidden p-5 sm:p-6">
+      <span className="jaali pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-jade-600" aria-hidden />
+      {icon && <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-jade-50 text-jade-700 [&>svg]:h-6 [&>svg]:w-6" aria-hidden>{icon}</span>}
+      <div className="min-w-0 flex-1">
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{children}</h1>
+        {sub && <p className="mt-1 text-muted">{sub}</p>}
+      </div>
+      {mascot && <Sathi pose={mascot} course={course} size={72} className="hidden shrink-0 sm:block" aria-hidden title="" />}
+    </header>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 // Weekly league: learners ranked by XP earned since Monday (Pakistan time).
+import { EmptyIllustration } from "@/components/brand/EmptyIllustration";
 import Link from "next/link";
 import { Avatar } from "./brand/Avatar";
 import { useEffect, useState } from "react";
@@ -58,7 +59,7 @@ export function Leaderboard() {
 
   return (
     <div className="mx-auto max-w-3xl" data-testid="league-page">
-      <PageTitle sub={p({ en: "Earn XP this week to climb. The table resets every Monday.", ur: "Is hafte XP kamayein aur upar jayein. Table har Monday reset hota hai." })}>
+      <PageTitle icon={<Trophy />} mascot="cheer" sub={p({ en: "Earn XP this week to climb. The table resets every Monday.", ur: "Is hafte XP kamayein aur upar jayein. Table har Monday reset hota hai." })}>
         <span className="inline-flex items-center gap-2">
           <Trophy className="h-8 w-8 text-gold-500" aria-hidden /> {p({ en: "Weekly league", ur: "Haftawar league" })}
         </span>
@@ -93,10 +94,7 @@ export function Leaderboard() {
         {!rows ? (
           <p className="flex items-center gap-2 text-muted"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {p({ en: "Loading…", ur: "Load ho raha hai…" })}</p>
         ) : top.length === 0 ? (
-          <div className="text-center">
-            <p className="text-muted">{p({ en: "Nobody has earned XP this week yet. Be the first!", ur: "Is hafte abhi kisi ne XP nahi kamaya. Pehle aap banein!" })}</p>
-            <Link href="/learn" className="btn btn-primary mt-4">{p({ en: "Start a lesson", ur: "Lesson shuru karein" })}</Link>
-          </div>
+          <EmptyIllustration pose="cheer" title={p({ en: "Nobody has earned XP this week yet", ur: "Is hafte abhi kisi ne XP nahi kamaya" })} body={p({ en: "Be the first on this week's league!", ur: "Is hafte ki league mein pehle aap banein!" })} action={<Link href="/learn" className="btn btn-primary">{p({ en: "Start a lesson", ur: "Lesson shuru karein" })}</Link>} />
         ) : (
           <ol className="divide-y divide-line" data-testid="league-list">
             {(me && me.rank > 20 ? [...top, me] : top).map((r) => {

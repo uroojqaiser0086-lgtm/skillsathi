@@ -3,6 +3,8 @@
 // Sathi Excel Mentor on demand. "Check" runs the deterministic checks instantly in the browser;
 // "Submit" sends the workbook to the server, which re-grades it, stores the attempt and pays XP
 // once. Work autosaves in this browser; "New dataset" gives a fresh, different dataset.
+import { Archived } from "../lab/Archived";
+import { isArchived } from "@/lib/labOverrides";
 import { AiText } from "../AiText";
 import { fingerprint } from "@/lib/lab/random";
 import Link from "next/link";
@@ -26,8 +28,9 @@ import { useExcelState } from "./useExcelState";
 type Msg = { role: "you" | "mentor"; text: string };
 
 export function ExerciseWorkspace({ id }: { id: string }) {
-  const { p } = useApp();
+  const { p, appSettings, adminPreview } = useApp();
   const ex = getExercise(id);
+  if (ex && isArchived(ex.id, appSettings.labOverrides) && !adminPreview) return <Archived back="/excel-lab" />;
   if (!ex) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">

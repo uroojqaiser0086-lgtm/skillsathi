@@ -206,7 +206,7 @@ export function AdsManager({ courseSlug }: { courseSlug: string }) {
             </ol>
           </nav>
 
-          <main className="min-w-0 p-3 sm:p-5">
+          <section className="min-w-0 p-3 sm:p-5">
             {step === "business" && <BusinessStep business={business} challenge={challenge} onPick={pick} canPick={!challenge.businessSlug} />}
             {config && business && step === "campaign" && <CampaignStep config={config} update={update} business={business} challenge={challenge} issues={issues} />}
             {config && business && step === "adset" && <AdSetStep config={config} update={update} business={business} challenge={challenge} issues={issues} />}
@@ -266,7 +266,7 @@ export function AdsManager({ courseSlug }: { courseSlug: string }) {
                 )}
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
 

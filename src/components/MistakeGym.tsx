@@ -74,7 +74,7 @@ export function MistakeGym({ courses }: { courses: PublicCourse[] }) {
 
   return (
     <div className="mx-auto max-w-4xl" data-testid="gym-page">
-      <PageTitle sub={p({ en: "Short workouts made only from questions you got wrong. Fix them, get stronger.", ur: "Sirf un sawalon se bana workout jo aap se ghalat hue. Theek karein, mazboot banein." })}>
+      <PageTitle icon={<Dumbbell />} mascot="support" sub={p({ en: "Short workouts made only from questions you got wrong. Fix them, get stronger.", ur: "Sirf un sawalon se bana workout jo aap se ghalat hue. Theek karein, mazboot banein." })}>
         <span className="inline-flex items-center gap-2">
           <Dumbbell className="h-8 w-8 text-coral-500" aria-hidden /> Mistake Gym
         </span>
@@ -97,7 +97,7 @@ export function MistakeGym({ courses }: { courses: PublicCourse[] }) {
         </div>
       </div>
 
-      <section className="jaali mt-5 overflow-hidden rounded-[1.5rem] bg-coral-500 p-6 text-white">
+      <section className="jaali mt-5 overflow-hidden rounded-[1.5rem] bg-coral-700 p-6 text-white">
         {!subs ? (
           <p className="flex items-center gap-2 font-semibold"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {p({ en: "Loading your answers…", ur: "Aap ke jawab load ho rahe hain…" })}</p>
         ) : missed.length === 0 ? (

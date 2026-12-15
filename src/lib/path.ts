@@ -4,13 +4,21 @@ import type { LessonProgress, PublicCourse, PublicLesson, PublicModule, Submissi
 export type LessonState = "locked" | "available" | "completed";
 
 /** A lesson is available when it is the first in its course or the one before it is completed. */
-export function lessonStates(course: PublicCourse, progress: Record<string, LessonProgress>, unlockAll = false): Map<string, LessonState> {
+/**
+ * Lesson unlocking. By default a lesson opens when the one before it is complete. An admin can set
+ * prerequisites for a lesson (Admin console → Access & Difficulty); then it opens when all of those
+ * are complete instead. unlockAll (Admin Preview or "Sequential: OFF") opens everything.
+ */
+export function lessonStates(course: PublicCourse, progress: Record<string, LessonProgress>, unlockAll = false, prereqs: Record<string, string[]> = {}): Map<string, LessonState> {
   const out = new Map<string, LessonState>();
   let prevDone = true;
+  const isDone = (id: string) => progress[id]?.status === "completed";
   for (const m of course.modules)
     for (const l of m.lessons) {
-      const done = progress[l.id]?.status === "completed";
-      out.set(l.id, done ? "completed" : prevDone || unlockAll ? "available" : "locked");
+      const done = isDone(l.id);
+      const custom = prereqs[l.id];
+      const open = custom ? custom.every(isDone) : prevDone;
+      out.set(l.id, done ? "completed" : open || unlockAll ? "available" : "locked");
       prevDone = done;
     }
   return out;
@@ -20,8 +28,8 @@ export function flatLessons(course: PublicCourse): { module: PublicModule; lesso
   return course.modules.flatMap((module) => module.lessons.map((lesson) => ({ module, lesson })));
 }
 
-export function nextLesson(course: PublicCourse, progress: Record<string, LessonProgress>) {
-  const states = lessonStates(course, progress);
+export function nextLesson(course: PublicCourse, progress: Record<string, LessonProgress>, prereqs: Record<string, string[]> = {}) {
+  const states = lessonStates(course, progress, false, prereqs);
   return flatLessons(course).find(({ lesson }) => states.get(lesson.id) === "available") ?? null;
 }
 

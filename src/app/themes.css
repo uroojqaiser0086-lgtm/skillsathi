@@ -190,6 +190,8 @@ html.dark {
   --color-black: #000;
 }
 html.dark .text-white:not(.light-island *), html.dark .hover\:text-white:hover:not(.light-island *), html.dark .group:hover .group-hover\:text-white:not(.light-island *) { color: #fff; }
+html.dark .text-white\/80:not(.light-island *) { color: rgb(255 255 255 / 0.85); }
+html.dark .text-white\/90:not(.light-island *) { color: rgb(255 255 255 / 0.92); }
 html.dark .bg-ink:not(.light-island *), html.dark .bg-slate-900:not(.light-island *), html.dark .bg-slate-800:not(.light-island *), html.dark .bg-slate-700:not(.light-island *) { background-color: #2b3c3a; }
 html.dark .hover\:bg-slate-800:hover:not(.light-island *), html.dark .hover\:bg-slate-700:hover:not(.light-island *) { background-color: #34474a; }
 html.dark .text-ink.bg-white:not(.light-island *), html.dark .btn-gold:not(.light-island *) { color: #1b1b1b; }
@@ -481,3 +483,7 @@ html.dark .light-island {
   --color-jade-50: color-mix(in srgb, var(--p) 8%, white); --color-jade-100: color-mix(in srgb, var(--p) 16%, white); --color-jade-200: color-mix(in srgb, var(--p) 30%, white);
   --color-gold-50: color-mix(in srgb, var(--a) 8%, white); --color-gold-100: color-mix(in srgb, var(--a) 16%, white); --color-gold-200: color-mix(in srgb, var(--a) 30%, white);
 }
+
+/* Dark text stays dark on bright gold surfaces (badges, buttons) in dark mode. */
+html.dark :is(.bg-gold-300, .bg-gold-400, .btn-gold).text-ink:not(.light-island *),
+html.dark :is(.bg-gold-300, .bg-gold-400, .btn-gold) .text-ink:not(.light-island *) { color: #1d2b2d; }

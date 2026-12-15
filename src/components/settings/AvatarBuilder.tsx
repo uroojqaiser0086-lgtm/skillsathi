@@ -11,7 +11,8 @@ import { useApp } from "../AppProvider";
 import { AVATAR_PARTS, Avatar, DEFAULT_AVATAR, earnedUnlocks, sanitizeAvatar, type AvatarConfig } from "../brand/Avatar";
 
 export function AvatarBuilder() {
-  const { p, profile, stats, savePreferences } = useApp();
+  const { p, profile, stats, savePreferences, appSettings } = useApp();
+  const disabled = new Set(appSettings.avatarDisabled);
   const [cfg, setCfg] = useState<AvatarConfig>(sanitizeAvatar(profile?.preferences?.avatar));
   const [tab, setTab] = useState<keyof AvatarConfig>("skin");
   const [earned, setEarned] = useState<Set<string>>(new Set((profile?.preferences as { avatarUnlocked?: string[] } | undefined)?.avatarUnlocked ?? []));
@@ -64,7 +65,7 @@ export function AvatarBuilder() {
           ))}
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          {part.options.map((o) => {
+          {part.options.filter((o) => !disabled.has(`${String(part.key)}:${o.id}`) || cfg[part.key] === o.id).map((o) => {
             const locked = o.unlock && !earned.has(o.unlock.key);
             const on = (cfg as Record<string, string>)[part.key] === o.id;
             return (

@@ -27,7 +27,7 @@ export function PricingPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PublicNav />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:px-6">
         <h1 className="text-center text-4xl font-extrabold">{t("pricingTitle")}</h1>
         <p className="mt-2 text-center text-muted">{t("pricingBody")}</p>
         {usage && (

@@ -106,7 +106,7 @@ export function Results(props: Props) {
                 <th className="py-2 pr-3 font-semibold">{p({ en: "Campaign", ur: "Campaign" })}</th>
                 <th className="py-2 pr-3 font-semibold">{p({ en: "Delivery", ur: "Delivery" })}</th>
                 <th className="py-2 pr-3 text-right font-semibold">{p({ en: "Results", ur: "Results" })}</th>
-                <th className="py-2 pr-3 text-right font-semibold">{p({ en: "Cost per result", ur: "Cost per result" })}</th>
+                <th className="py-2 pr-3 text-right font-semibold">{p({ en: "Cost per result", ur: "Har nateeje ki laagat" })}</th>
                 <th className="py-2 pr-3 text-right font-semibold">{p({ en: "Amount spent", ur: "Kharch" })}</th>
                 <th className="py-2 text-right font-semibold">{p({ en: "Ends", ur: "Khatam" })}</th>
               </tr>

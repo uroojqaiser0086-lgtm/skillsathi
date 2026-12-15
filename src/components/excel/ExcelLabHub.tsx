@@ -1,6 +1,7 @@
 "use client";
 // Excel Analytics Lab home: three levels (Learn, Practise, Apply), challenge mode, the capstone
 // and a free sandbox. Each card shows difficulty, prerequisites, time, objectives and progress.
+import { isArchived } from "@/lib/labOverrides";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock, FileSpreadsheet, Flag, Lock, Trophy, Upload, CalendarDays } from "lucide-react";
 import { EXCEL_EXERCISES, LEVELS, RUBRIC, getExercise } from "@content/excel-lab";
@@ -10,7 +11,8 @@ import { useExcelState } from "./useExcelState";
 import type { XlProgress } from "@/services/excelService";
 
 function Card({ ex, progress }: { ex: Exercise; progress: XlProgress }) {
-  const { p } = useApp();
+  const { p, appSettings, adminPreview } = useApp();
+  if (isArchived(ex.id, appSettings.labOverrides) && !adminPreview) return null;
   const pr = progress[ex.id];
   const missing = ex.prereq.filter((id) => !progress[id]?.passed);
   const levelTone = ex.level === "beginner" ? "bg-sky-50 text-sky-800" : ex.level === "intermediate" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-800";

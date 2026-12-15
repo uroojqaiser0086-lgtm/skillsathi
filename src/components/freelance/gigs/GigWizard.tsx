@@ -118,7 +118,7 @@ export function GigWizard({ id }: { id?: string }) {
     <div>
       {/* Progress */}
       <div className="-mx-4 mb-6 border-b border-slate-200 bg-white px-4 sm:-mx-6 sm:px-6">
-        <ol className="mx-auto flex max-w-[1320px] gap-1 overflow-x-auto py-3" aria-label="Gig steps">
+        <ol className="mx-auto flex max-w-[1320px] gap-1 overflow-x-auto py-3" aria-label={p({ en: "Gig steps", ur: "Gig ke marahil" })}>
           {GIG_STEPS.map((s, i) => {
             const done = i < idx || (i !== idx && stepErrors(report, s).length === 0 && s !== "publish" && i < idx);
             return (
@@ -145,7 +145,7 @@ export function GigWizard({ id }: { id?: string }) {
               </Row>
               <Row title={p({ en: "Category", ur: "Category" })} hint={p({ en: "Choose the category and subcategory most suitable for your gig.", ur: "Apni gig ke liye sab se munasib category aur subcategory chunein." })}>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <select className={inputCls(!!fieldErr("overview", "category"))} value={gig.category} onChange={(e) => set({ category: e.target.value, subcategory: "", tags: [] })} aria-label="Category" data-testid="g-cat">
+                  <select className={inputCls(!!fieldErr("overview", "category"))} value={gig.category} onChange={(e) => set({ category: e.target.value, subcategory: "", tags: [] })} aria-label={p({ en: "Category", ur: "Category" })} data-testid="g-cat">
                     <option value="">{p({ en: "Select a category", ur: "Category chunein" })}</option>
                     {CATEGORIES.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -153,7 +153,7 @@ export function GigWizard({ id }: { id?: string }) {
                       </option>
                     ))}
                   </select>
-                  <select className={inputCls(!!fieldErr("overview", "category"))} value={gig.subcategory} onChange={(e) => set({ subcategory: e.target.value })} disabled={!gig.category} aria-label="Subcategory" data-testid="g-sub">
+                  <select className={inputCls(!!fieldErr("overview", "category"))} value={gig.subcategory} onChange={(e) => set({ subcategory: e.target.value })} disabled={!gig.category} aria-label={p({ en: "Subcategory", ur: "Subcategory" })} data-testid="g-sub">
                     <option value="">{p({ en: "Select a subcategory", ur: "Subcategory chunein" })}</option>
                     {getCategory(gig.category)?.subcategories.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -191,7 +191,7 @@ export function GigWizard({ id }: { id?: string }) {
                       {a ? <SampleArt id={a} className="block aspect-[3/2] w-full" /> : <div className="flex aspect-[3/2] items-center justify-center text-xs text-slate-400">{i === 0 ? p({ en: "Cover image", ur: "Cover image" }) : p({ en: "Empty", ur: "Khali" })}</div>}
                       {i === 0 && a && <span className="absolute left-2 top-2 rounded bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">{p({ en: "Cover", ur: "Cover" })}</span>}
                       {a && (
-                        <button type="button" onClick={() => set({ gallery: gig.gallery.filter((x) => x !== a) })} className="absolute right-2 top-2 rounded-full bg-white/95 p-1 shadow" aria-label="Remove image">
+                        <button type="button" onClick={() => set({ gallery: gig.gallery.filter((x) => x !== a) })} className="absolute right-2 top-2 rounded-full bg-white/95 p-1 shadow" aria-label={p({ en: "Remove image", ur: "Tasveer hatayein" })}>
                           <X className="h-3.5 w-3.5" aria-hidden />
                         </button>
                       )}
@@ -548,7 +548,7 @@ function Pricing({ gig, set, errs }: { gig: FlGig; set: (p: Partial<FlGig>) => v
           setCustom("");
         }}
       >
-        <input className={cx(inputCls(), "max-w-sm text-sm")} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={p({ en: "Add your own deliverable (e.g. 24-hour delivery)", ur: "Apni deliverable likhein (maslan 24 ghante delivery)" })} aria-label="Custom deliverable" />
+        <input className={cx(inputCls(), "max-w-sm text-sm")} value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={p({ en: "Add your own deliverable (e.g. 24-hour delivery)", ur: "Apni deliverable likhein (maslan 24 ghante delivery)" })} aria-label={p({ en: "Custom deliverable", ur: "Apni deliverable" })} />
         <Button type="submit" variant="secondary">
           <Plus className="h-4 w-4" aria-hidden /> {p({ en: "Add", ur: "Shamil" })}
         </Button>
@@ -568,8 +568,8 @@ function Extras({ gig, set, errs }: { gig: FlGig; set: (p: Partial<FlGig>) => vo
           {gig.faqs.map((f, i) => (
             <div key={f.id} className="rounded-xl border border-slate-200 p-4">
               <div className="flex gap-2">
-                <input className={inputCls(errs.length > 0 && !f.q.trim())} placeholder={p({ en: "Question, e.g. What do you need from me?", ur: "Sawal, maslan Aap ko mujh se kya chahiye?" })} maxLength={LIMITS.faqQ} value={f.q} onChange={(e) => set({ faqs: gig.faqs.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)) })} aria-label="Question" data-testid={`faq-q-${i}`} />
-                <button type="button" onClick={() => set({ faqs: gig.faqs.filter((_, j) => j !== i) })} className="rounded-lg px-2 text-slate-500 hover:bg-slate-100" aria-label="Remove FAQ">
+                <input className={inputCls(errs.length > 0 && !f.q.trim())} placeholder={p({ en: "Question, e.g. What do you need from me?", ur: "Sawal, maslan Aap ko mujh se kya chahiye?" })} maxLength={LIMITS.faqQ} value={f.q} onChange={(e) => set({ faqs: gig.faqs.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)) })} aria-label={p({ en: "Question", ur: "Sawal" })} data-testid={`faq-q-${i}`} />
+                <button type="button" onClick={() => set({ faqs: gig.faqs.filter((_, j) => j !== i) })} className="rounded-lg px-2 text-slate-500 hover:bg-slate-100" aria-label={p({ en: "Remove FAQ", ur: "FAQ hatayein" })}>
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </button>
               </div>
@@ -592,12 +592,12 @@ function Extras({ gig, set, errs }: { gig: FlGig; set: (p: Partial<FlGig>) => vo
             <div key={r.id} className="flex items-start gap-2">
               <span className="mt-2.5 w-6 text-sm font-bold text-slate-400">{i + 1}.</span>
               <div className="flex-1">
-                <textarea rows={2} className={cx(inputCls(), "resize-none")} placeholder={p({ en: "e.g. Please share your logo, brand colours and 2 accounts whose style you like.", ur: "maslan Apna logo, brand colours aur 2 pasandeeda accounts share karein." })} maxLength={LIMITS.reqQ} value={r.q} onChange={(e) => set({ requirements: gig.requirements.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)) })} aria-label="Requirement" data-testid={`req-${i}`} />
+                <textarea rows={2} className={cx(inputCls(), "resize-none")} placeholder={p({ en: "e.g. Please share your logo, brand colours and 2 accounts whose style you like.", ur: "maslan Apna logo, brand colours aur 2 pasandeeda accounts share karein." })} maxLength={LIMITS.reqQ} value={r.q} onChange={(e) => set({ requirements: gig.requirements.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)) })} aria-label={p({ en: "Requirement", ur: "Zaroorat" })} data-testid={`req-${i}`} />
                 <label className="mt-1 flex items-center gap-2 text-xs text-slate-600">
                   <input type="checkbox" className="accent-jade-600" checked={r.required} onChange={(e) => set({ requirements: gig.requirements.map((x, j) => (j === i ? { ...x, required: e.target.checked } : x)) })} /> {p({ en: "Answer is required", ur: "Jawab zaroori hai" })}
                 </label>
               </div>
-              <button type="button" onClick={() => set({ requirements: gig.requirements.filter((_, j) => j !== i) })} className="mt-2 rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Remove requirement">
+              <button type="button" onClick={() => set({ requirements: gig.requirements.filter((_, j) => j !== i) })} className="mt-2 rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={p({ en: "Remove requirement", ur: "Zaroorat hatayein" })}>
                 <Trash2 className="h-4 w-4" aria-hidden />
               </button>
             </div>

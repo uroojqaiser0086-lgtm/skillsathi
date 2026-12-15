@@ -94,7 +94,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
               <Zap className="h-4 w-4" aria-hidden /> {stats?.totalXp ?? 0}
             </span>
             <div className="relative" ref={menuRef}>
-              <button type="button" onClick={() => setMenu((m) => !m)} className="flex items-center gap-1 rounded-full p-0.5 hover:bg-slate-100" aria-haspopup="menu" aria-expanded={menu} data-testid="fl-account">
+              <button type="button" onClick={() => setMenu((m) => !m)} aria-label={p({ en: "Account menu", ur: "Account menu" })} className="flex items-center gap-1 rounded-full p-0.5 hover:bg-slate-100" aria-haspopup="menu" aria-expanded={menu} data-testid="fl-account">
                 <Avatar choice={state?.profile?.avatar} name={name} size={36} online />
                 <ChevronDown className="hidden h-4 w-4 text-slate-500 sm:block" aria-hidden />
               </button>
@@ -156,7 +156,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
           })}
         </p>
       </div>
-      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
       <SathiPanel />
       <GlobalSathiPanel />
       <Toaster />

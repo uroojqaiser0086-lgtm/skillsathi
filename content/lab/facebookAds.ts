@@ -143,7 +143,7 @@ export const PLACEMENTS: { id: Placement; name: Bi; vertical: boolean; weight: n
 export const CTAS: { id: Cta; name: Bi }[] = [
   { id: "shop_now", name: { en: "Shop now", ur: "Shop now" } },
   { id: "order_now", name: { en: "Order now", ur: "Order now" } },
-  { id: "send_whatsapp", name: { en: "Send WhatsApp message", ur: "Send WhatsApp message" } },
+  { id: "send_whatsapp", name: { en: "Send WhatsApp message", ur: "WhatsApp message bhejein" } },
   { id: "learn_more", name: { en: "Learn more", ur: "Learn more" } },
   { id: "sign_up", name: { en: "Sign up", ur: "Sign up" } },
   { id: "register", name: { en: "Register", ur: "Register" } },

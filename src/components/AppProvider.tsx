@@ -1,5 +1,7 @@
 "use client";
 // App-wide state: language, signed-in user, profile, stats, lesson progress and usage.
+import type { AchievementText, CourseResources } from "@/lib/adminConfig";
+import type { LabOverrides } from "@/lib/labOverrides";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LEARN_BASE, mergeLearn, setLearnCatalog, type LessonRow, type ModuleRow } from "@content/learn";
 import { isSupabaseMode } from "@/lib/mode";
@@ -39,8 +41,8 @@ type AppState = {
   learnReady: boolean;
 };
 
-export type AppSettings = { sequentialLessons: Record<string, boolean>; defaultTheme: string; askSathi: boolean };
-const DEFAULT_SETTINGS: AppSettings = { sequentialLessons: {}, defaultTheme: "original", askSathi: true };
+export type AppSettings = { sequentialLessons: Record<string, boolean>; defaultTheme: string; askSathi: boolean; lessonPrereqs: Record<string, string[]>; features: Record<string, boolean>; avatarDisabled: string[]; labOverrides: LabOverrides; courseResources: CourseResources; achievementText: AchievementText };
+const DEFAULT_SETTINGS: AppSettings = { sequentialLessons: {}, defaultTheme: "original", askSathi: true, lessonPrereqs: {}, features: {}, avatarDisabled: [], labOverrides: {}, courseResources: {}, achievementText: {} };
 
 const Ctx = createContext<AppState | null>(null);
 const LANG_KEY = "skillsathi-lang";
@@ -94,6 +96,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
             sequentialLessons: (m.get("sequential_lessons") as Record<string, boolean>) ?? {},
             defaultTheme,
             askSathi: m.get("ask_sathi_enabled") !== false,
+            lessonPrereqs: (m.get("lesson_prereqs") as Record<string, string[]>) ?? {},
+            features: (m.get("features") as Record<string, boolean>) ?? {},
+            avatarDisabled: (m.get("avatar_disabled") as string[]) ?? [],
+            labOverrides: (m.get("lab_overrides") as LabOverrides) ?? {},
+            courseResources: (m.get("course_resources") as CourseResources) ?? {},
+            achievementText: (m.get("achievement_text") as AchievementText) ?? {},
           });
         }
         let hasLocal = false;

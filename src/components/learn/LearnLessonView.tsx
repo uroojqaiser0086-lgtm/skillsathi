@@ -64,7 +64,7 @@ export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; 
 
   return (
     <article className="mx-auto max-w-3xl space-y-5" data-testid="learn-lesson">
-      <nav className="text-sm text-muted" aria-label="Breadcrumb">
+      <nav className="text-sm text-muted" aria-label={p({ en: "Breadcrumb", ur: "Breadcrumb" })}>
         <Link href={`/learn/${courseSlug}`} className="font-semibold hover:text-ink">{p({ en: "Course", ur: "Course" })}</Link> › {p(cur.m.title)}
       </nav>
       <header className="card p-6">

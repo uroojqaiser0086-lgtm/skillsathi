@@ -1,6 +1,7 @@
 "use client";
 // Design Studio home: today's brief, three levels, What's Wrong With This Design, challenges,
 // the branding capstone and a free studio.
+import { isArchived } from "@/lib/labOverrides";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, CheckCircle2, Clock, Flag, Lock, PenTool, Trophy } from "lucide-react";
 import { DESIGN_EXERCISES, DESIGN_LEVELS, dailyExercise, getDesignExercise, pkDayIndex } from "@content/design-lab";
@@ -11,7 +12,8 @@ import { useDesignState } from "./useDesignState";
 import type { DsProgress } from "@/services/designService";
 
 function Card({ ex, progress }: { ex: DExercise; progress: DsProgress }) {
-  const { p } = useApp();
+  const { p, appSettings, adminPreview } = useApp();
+  if (isArchived(ex.id, appSettings.labOverrides) && !adminPreview) return null;
   const pr = progress[ex.id];
   const missing = ex.prereq.filter((id) => !progress[id]?.passed);
   const preview = ex.make(7).project.pages[0];

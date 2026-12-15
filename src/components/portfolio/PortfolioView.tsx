@@ -16,7 +16,7 @@ import { useApp } from "../AppProvider";
 import { PortfolioSections, type PortfolioData } from "./PortfolioSections";
 
 export function PortfolioView() {
-  const { p, profile } = useApp();
+  const { p, profile, appSettings } = useApp();
   const [d, setD] = useState<PortfolioData | null>(null);
   const [s, setS] = useState<PortfolioSettings | null>(null);
   const [form, setForm] = useState({ headline: "", bio: "", slug: "" });
@@ -64,18 +64,34 @@ export function PortfolioView() {
 
   if (err) return <p className="card p-6">{p({ en: "Couldn't load your portfolio. Refresh to try again.", ur: "Portfolio load nahi hua. Dobara refresh karein." })}</p>;
   if (!d) return <div className="card h-40 animate-pulse" />;
+  const passedCount = Object.values(d.best).filter((b) => b.passed).length;
   const url = s?.slug && typeof window !== "undefined" ? `${window.location.origin}/p/${s.slug}` : "";
   return (
-    <div className="mx-auto max-w-5xl space-y-6" data-testid="portfolio-page">
-      <div className="card p-6">
-        <div className="flex items-center gap-4">
-          <Avatar config={profile?.preferences?.avatar} size={64} label={p({ en: "Your avatar", ur: "Aap ka avatar" })} />
-          <div>
-            <h1 className="text-3xl font-extrabold">{p({ en: "My Portfolio", ur: "Mera Portfolio" })}</h1>
-            <p className="mt-1 text-muted">{profile?.fullName}</p>
+    <div className="mx-auto max-w-6xl space-y-6" data-testid="portfolio-page">
+      <h1 className="sr-only">{p({ en: "My Portfolio", ur: "Mera Portfolio" })}</h1>
+      <section className="card overflow-hidden" aria-label={p({ en: "How your portfolio looks", ur: "Aap ka portfolio kaisa dikhta hai" })}>
+        <div className="jaali h-24 bg-jade-700 sm:h-28" aria-hidden />
+        <div className="-mt-12 flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end">
+          <span className="inline-flex rounded-full border-4 border-[var(--color-white)] bg-[var(--color-white)]"><Avatar config={profile?.preferences?.avatar} size={96} label={p({ en: "Your avatar", ur: "Aap ka avatar" })} /></span>
+          <div className="min-w-0 flex-1 sm:pt-12">
+            <p className="text-sm font-semibold text-muted">{p({ en: "My Portfolio", ur: "Mera Portfolio" })}</p>
+            <p className="text-2xl font-extrabold sm:text-3xl">{profile?.fullName}</p>
+            <p className="mt-1 text-muted">{form.headline || p({ en: "Add a headline so visitors know what you do.", ur: "Headline likhein taake log jaanein aap kya karte hain." })}</p>
           </div>
+          <ul className="flex flex-wrap gap-2 text-sm" aria-label={p({ en: "Highlights", ur: "Khaas baatein" })}>
+            <li className="rounded-full bg-gold-50 px-3 py-1 font-semibold text-gold-700">{passedCount} {p({ en: passedCount === 1 ? "lab exercise passed" : "lab exercises passed", ur: "lab exercises paas" })}</li>
+            <li className={`rounded-full px-3 py-1 font-semibold ${s?.isPublic ? "bg-jade-100 text-jade-800" : "bg-sand text-muted"}`}>{s?.isPublic ? p({ en: "Public", ur: "Public" }) : p({ en: "Private", ur: "Private" })}</li>
+          </ul>
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      </section>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          <PortfolioSections d={d} p={p} achText={appSettings.achievementText} onToggleHide={(id) => save({ hidden: d.hidden.includes(id) ? d.hidden.filter((x) => x !== id) : [...d.hidden, id] })} />
+        </div>
+        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
+      <div className="card p-5" data-testid="pf-settings">
+        <h2 className="text-lg font-extrabold">{p({ en: "Profile and sharing", ur: "Profile aur sharing" })}</h2>
+        <div className="mt-3 grid gap-3">
           <label className="block text-sm font-semibold">
             {p({ en: "Headline", ur: "Headline" })}
             <input className="input mt-1 w-full" maxLength={120} value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={p({ en: "e.g. Excel dashboards and Canva posts for small businesses", ur: "maslan: chhote businesses ke liye Excel dashboards aur Canva posts" })} />
@@ -84,7 +100,7 @@ export function PortfolioView() {
             {p({ en: "Public link name", ur: "Public link ka naam" })}
             <input className="input mt-1 w-full" maxLength={40} value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="ayesha-khan" />
           </label>
-          <label className="block text-sm font-semibold sm:col-span-2">
+          <label className="block text-sm font-semibold">
             {p({ en: "Short bio", ur: "Mukhtasar taaruf" })}
             <textarea className="input mt-1 min-h-[72px] w-full" maxLength={600} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
           </label>
@@ -106,8 +122,9 @@ export function PortfolioView() {
         )}
         <p className="mt-2 text-xs text-muted">{p({ en: "The public page shows your name, headline, bio, results, achievements and certificates. It never shows your answers, chats or email.", ur: "Public page par naam, headline, taaruf, nataij, kamyabiyan aur certificates. Aap ke jawab, chats ya email kabhi nahi." })}</p>
       </div>
-      <CvPanel />
-      <PortfolioSections d={d} p={p} onToggleHide={(id) => save({ hidden: d.hidden.includes(id) ? d.hidden.filter((x) => x !== id) : [...d.hidden, id] })} />
+          <CvPanel />
+        </aside>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,9 @@
 // The body of a portfolio (used by My Portfolio and the public page). No hooks, so the public
 // page can render it on the server. Shows results only: never answers, chats or emails.
+import { EmptyIllustration } from "@/components/brand/EmptyIllustration";
+import { AchievementBadge } from "@/components/brand/AchievementBadge";
+import type { AchievementText } from "@/lib/adminConfig";
+import { withAchievementText } from "@/lib/achievements";
 import Link from "next/link";
 import { Award, BadgeCheck, Briefcase, Lock, Star } from "lucide-react";
 import type { Bi } from "@content/types";
@@ -17,8 +21,8 @@ export type PortfolioData = {
 
 const BAND_CLS = { strong: "bg-emerald-100 text-emerald-800", competent: "bg-sky-100 text-sky-800", developing: "bg-amber-100 text-amber-800", not_started: "bg-slate-100 text-slate-500" };
 
-export function PortfolioSections({ d, p, publicView, onToggleHide }: { d: PortfolioData; p: (b: Bi) => string; publicView?: boolean; onToggleHide?: (id: string) => void }) {
-  const ach = achievements(d.best, { freelanceReady: d.freelanceReady, fiveStars: d.contracts.filter((c) => (c.rating ?? 0) >= 5).length, weeklies: Object.values(d.best).filter((b) => b.id.startsWith("wk-") && b.passed).length || d.weeklies });
+export function PortfolioSections({ d, p, publicView, onToggleHide, achText }: { d: PortfolioData; p: (b: Bi) => string; publicView?: boolean; onToggleHide?: (id: string) => void; achText?: AchievementText }) {
+  const ach = withAchievementText(achievements(d.best, { freelanceReady: d.freelanceReady, fiveStars: d.contracts.filter((c) => (c.rating ?? 0) >= 5).length, weeklies: Object.values(d.best).filter((b) => b.id.startsWith("wk-") && b.passed).length || d.weeklies }), achText);
   const work = CATALOG.filter((c) => (c.kind === "challenge" || c.kind === "capstone") && d.best[c.id]?.passed).filter((c) => !publicView || !d.hidden.includes(c.id));
   const comp = competencies(d.best).filter((c) => c.done > 0);
   const labs = (Object.keys(LAB_META) as Lab[]).map((lab) => {
@@ -32,12 +36,15 @@ export function PortfolioSections({ d, p, publicView, onToggleHide }: { d: Portf
         <h2 className="flex items-center gap-2 text-xl font-extrabold"><Award className="h-5 w-5 text-gold-600" aria-hidden /> {p({ en: "Achievements", ur: "Kamyabiyan" })}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ach.filter((a) => !publicView || a.earned).map((a) => (
-            <div key={a.id} className={`rounded-xl border p-3 ${a.earned ? "border-gold-300 bg-gold-50" : "border-slate-200 opacity-60"}`} data-testid={`ach-${a.id}`}>
-              <p className="flex items-center gap-1.5 font-bold">{a.earned ? <BadgeCheck className="h-4 w-4 text-jade-600" aria-hidden /> : <Lock className="h-4 w-4 text-slate-400" aria-hidden />} {p(a.title)}</p>
-              <p className="mt-1 text-sm text-muted">{p(a.body)}</p>
+            <div key={a.id} className={`flex items-start gap-3 rounded-xl border p-3 ${a.earned ? "border-gold-300 bg-gold-50" : "border-line"}`} data-testid={`ach-${a.id}`}>
+              <AchievementBadge id={a.id} earned={a.earned} size={44} />
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 font-bold">{p(a.title)} <span className="sr-only">{a.earned ? p({ en: "(earned)", ur: "(hasil)" }) : p({ en: "(not yet earned)", ur: "(abhi nahi mila)" })}</span>{a.earned ? <BadgeCheck className="h-4 w-4 shrink-0 text-jade-600" aria-hidden /> : null}</p>
+                <p className="mt-0.5 text-sm text-muted">{p(a.body)}</p>
+              </div>
             </div>
           ))}
-          {publicView && !ach.some((a) => a.earned) && <p className="text-sm text-muted">{p({ en: "No achievements yet.", ur: "Abhi koi kamyabi nahi." })}</p>}
+          {publicView && !ach.some((a) => a.earned) && <div className="sm:col-span-2 lg:col-span-3"><EmptyIllustration compact pose="think" title={p({ en: "No achievements yet", ur: "Abhi koi kamyabi nahi" })} /></div>}
         </div>
       </section>
 

@@ -186,7 +186,7 @@ export function JobDetail({ slug }: { slug: string }) {
             <div className="mt-3 space-y-2.5 text-sm text-slate-700">
               {c.paymentVerified ? (
                 <p className="flex items-center gap-1.5 font-medium">
-                  <BadgeCheck className="h-4 w-4 text-jade-600" aria-hidden /> {p({ en: "Payment method verified", ur: "Payment method verified" })}
+                  <BadgeCheck className="h-4 w-4 text-jade-600" aria-hidden /> {p({ en: "Payment method verified", ur: "Payment ka tareeqa verified" })}
                 </p>
               ) : (
                 <p className="flex items-center gap-1.5 text-slate-500">

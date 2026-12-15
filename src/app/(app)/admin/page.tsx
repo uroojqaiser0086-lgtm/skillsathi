@@ -16,6 +16,8 @@ import { resolveReview } from "./actions";
 import { AdminAccess, CourseMonitor, CoursesAdmin, StudentDetail } from "./course-admin";
 import { SubmissionDetail, SubmissionsList } from "./grading-admin";
 import { ContentEditor } from "./content-admin";
+import { CustomisationAdmin, LearningToolsAdmin, SimulationsAdmin } from "./manage-admin";
+import { FilteredAnalytics, OverviewCharts, PrereqEditor, RubricEditor, RubricList } from "./insights-admin";
 import { InviteUserForm } from "@/components/admin/UserManageForms";
 import { createAnnouncement, deleteAnnouncement, setAnnouncementActive, setCourseDifficulty, setDefaultTheme, setSequential, setSwitch, setUserAdmin, setUserPlan, setUserSuspended } from "./console-actions";
 
@@ -69,7 +71,7 @@ const Stat = ({ k, v }: { k: string; v: string | number }) => (
 );
 const Sel = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className="rounded-lg border-2 border-line bg-white p-1.5 text-sm text-ink" />;
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; u?: string; c?: string; sub?: string; verdict?: string; f?: string; edit?: string; lesson?: string; module?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; u?: string; c?: string; sub?: string; verdict?: string; f?: string; edit?: string; lesson?: string; module?: string; course?: string; days?: string; rubric?: string; lab?: string; ex?: string }> }) {
   if (!isSupabaseMode) return <Denied text="The admin console needs Supabase. It is not available in demo mode." />;
   const ctx = await requireAdmin();
   if (!ctx) return <Denied text="Your account does not have admin access." />;
@@ -91,16 +93,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </aside>
       <main className="min-w-0 flex-1 space-y-6">
         <h1 className="text-3xl font-extrabold">{SECTIONS.find(([k]) => k === s)![1]}</h1>
-        {s === "overview" && <Overview ctx={ctx} />}
+        {s === "overview" && <><Overview ctx={ctx} /><OverviewCharts ctx={ctx} /></>}
         {s === "users" && (sp.u ? <StudentDetail ctx={ctx} id={sp.u} /> : <Users ctx={ctx} q={sp.q ?? ""} f={sp.f ?? ""} />)}
         {s === "admins" && <AdminAccess ctx={ctx} />}
         {s === "courses" && (sp.c ? (sp.edit ? <ContentEditor ctx={ctx} slug={sp.c} lessonId={sp.lesson} moduleId={sp.module} /> : <CourseMonitor ctx={ctx} slug={sp.c} />) : <CoursesAdmin ctx={ctx} />)}
-        {s === "access" && <Access ctx={ctx} />}
-        {s === "analytics" && <Analytics ctx={ctx} />}
-        {s === "grading" && (sp.sub ? <SubmissionDetail ctx={ctx} id={sp.sub} /> : <><Grading ctx={ctx} /><SubmissionsList ctx={ctx} verdict={sp.verdict} q={sp.q} /></>)}
-        {s === "simulations" && <LabMetrics sb={ctx.db} />}
-        {s === "tools" && <Tools ctx={ctx} />}
-        {s === "custom" && <Custom ctx={ctx} />}
+        {s === "access" && <><Access ctx={ctx} /><PrereqEditor ctx={ctx} /></>}
+        {s === "analytics" && <><FilteredAnalytics ctx={ctx} course={sp.course ?? ""} days={sp.days ?? "30"} /><Analytics ctx={ctx} /></>}
+        {s === "grading" && (sp.rubric ? <RubricEditor ctx={ctx} slug={sp.rubric} /> : sp.sub ? <SubmissionDetail ctx={ctx} id={sp.sub} /> : <><Grading ctx={ctx} /><RubricList ctx={ctx} /><SubmissionsList ctx={ctx} verdict={sp.verdict} q={sp.q} /></>)}
+        {s === "simulations" && <><SimulationsAdmin ctx={ctx} lab={sp.lab ?? "excel"} ex={sp.ex} /><LabMetrics sb={ctx.db} /></>}
+        {s === "tools" && <><Tools ctx={ctx} /><LearningToolsAdmin ctx={ctx} /></>}
+        {s === "custom" && <><Custom ctx={ctx} /><CustomisationAdmin ctx={ctx} /></>}
         {s === "announcements" && <Announcements ctx={ctx} />}
         {s === "security" && <Security ctx={ctx} />}
         {s === "preview" && (
@@ -304,7 +306,7 @@ async function Analytics({ ctx }: { ctx: AdminCtx }) {
   const verdicts = ["correct", "partly", "incorrect", "unsure"].map((v) => [v, (subs.data ?? []).filter((s) => s.verdict === v).length] as const);
   return (
     <>
-      <Card title="Learn lessons" sub="Lesson completion (reading + knowledge checks). This is not mastery; mastery comes from graded practice and labs." id="admin-analytics">
+      <Card title="Learn lessons (all time)" sub="Lesson completion (reading + knowledge checks). This is not mastery; mastery comes from graded practice and labs." id="admin-learn-analytics">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead><tr className="border-b-2 border-line text-left text-muted"><th className="py-2">Course</th><th className="text-right">Learners picked</th><th className="text-right">Learners started</th><th className="text-right">Lessons completed</th><th>Most completed lesson</th></tr></thead>
@@ -331,7 +333,6 @@ async function Analytics({ ctx }: { ctx: AdminCtx }) {
       <Card title="Graded practice, last 30 days">
         <div className="grid gap-3 sm:grid-cols-4">{verdicts.map(([v, n]) => <Stat key={v} k={v} v={n} />)}</div>
       </Card>
-      <LabMetrics sb={db} />
     </>
   );
 }

@@ -79,7 +79,7 @@ export function CvPanel() {
       <h2 id="cv-h" className="flex items-center gap-2 text-xl font-extrabold"><FileText className="h-5 w-5 text-jade-600" aria-hidden /> {p({ en: "My CV", ur: "Mera CV" })}</h2>
       <p className="mt-1 text-sm text-muted">{p({ en: "PDF or Word (.docx), up to 5 MB. Private by default; SkillSathi's AI never reads it.", ur: "PDF ya Word (.docx), 5 MB tak. Shuru se private; SkillSathi ka AI ise kabhi nahi parhta." })}</p>
       {!isSupabaseMode && <p className="mt-3 rounded-xl bg-sand p-3 text-sm">{p({ en: "CV upload works when signed in to a real account (not in demo mode).", ur: "CV upload asal account mein chalta hai (demo mein nahi)." })}</p>}
-      <input ref={input} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" id="cv-file" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} disabled={!isSupabaseMode || Boolean(busy)} data-testid="cv-input" />
+      <input ref={input} type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="sr-only" id="cv-file" aria-label="Upload your CV (PDF or Word)" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} disabled={!isSupabaseMode || Boolean(busy)} data-testid="cv-input" />
       {cv === undefined ? (
         <div className="mt-4 h-12 animate-pulse rounded-xl bg-sand" />
       ) : cv ? (

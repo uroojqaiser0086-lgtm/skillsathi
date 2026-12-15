@@ -141,7 +141,7 @@ export function ProfileEditor({ section, item, onClose }: { section: Section; it
               </button>
             ))}
           </div>
-          <Field label={p({ en: "Hourly rate (USD)", ur: "Hourly rate (USD)" })} htmlFor="ed-rate">
+          <Field label={p({ en: "Hourly rate (USD)", ur: "Ghante ka rate (USD)" })} htmlFor="ed-rate">
             <div className="relative max-w-xs">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">$</span>
               <input id="ed-rate" type="number" min={3} max={200} className={cx(inputCls(), "pl-7 pr-12")} value={d.hourlyRate || ""} onChange={(e) => set({ hourlyRate: Math.max(0, Math.min(200, Number(e.target.value) || 0)) })} />
@@ -161,7 +161,7 @@ export function ProfileEditor({ section, item, onClose }: { section: Section; it
         <div className="space-y-3">
           {d.languages.map((l, i) => (
             <div key={i} className="flex items-center gap-2">
-              <select className={inputCls()} value={l.name} onChange={(e) => set({ languages: d.languages.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} aria-label="Language">
+              <select className={inputCls()} value={l.name} onChange={(e) => set({ languages: d.languages.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} aria-label={p({ en: "Language", ur: "Zubaan" })}>
                 {LANGUAGES.map((x) => (
                   <option key={x} disabled={x !== l.name && d.languages.some((y) => y.name === x)}>
                     {x}
@@ -331,8 +331,8 @@ function EducationEditor({ d, set }: { d: FlProfile; set: (p: Partial<FlProfile>
           <input className={inputCls()} placeholder={p({ en: "Degree (e.g. BSc)", ur: "Degree (maslan BSc)" })} value={e.degree} maxLength={LIMITS.text} onChange={(ev) => upd(i, { degree: ev.target.value })} aria-label="Degree" />
           <input className={inputCls()} placeholder={p({ en: "Field of study", ur: "Mazmoon" })} value={e.field} maxLength={LIMITS.text} onChange={(ev) => upd(i, { field: ev.target.value })} aria-label="Field" />
           <div className="flex gap-2">
-            <input type="number" className={inputCls()} placeholder="From" value={e.from ?? ""} onChange={(ev) => upd(i, { from: Number(ev.target.value) || null })} aria-label="From year" />
-            <input type="number" className={inputCls()} placeholder="To" value={e.to ?? ""} onChange={(ev) => upd(i, { to: Number(ev.target.value) || null })} aria-label="To year" />
+            <input type="number" className={inputCls()} placeholder="From" value={e.from ?? ""} onChange={(ev) => upd(i, { from: Number(ev.target.value) || null })} aria-label={p({ en: "From year", ur: "Saal se" })} />
+            <input type="number" className={inputCls()} placeholder="To" value={e.to ?? ""} onChange={(ev) => upd(i, { to: Number(ev.target.value) || null })} aria-label={p({ en: "To year", ur: "Saal tak" })} />
             <button type="button" onClick={() => set({ education: d.education.filter((_, j) => j !== i) })} className="rounded-lg px-2 text-slate-500 hover:bg-slate-100" aria-label="Remove">
               <Trash2 className="h-4 w-4" aria-hidden />
             </button>
@@ -355,7 +355,7 @@ function CertEditor({ d, set }: { d: FlProfile; set: (p: Partial<FlProfile>) => 
     <div className="space-y-4">
       {d.certifications.map((c, i) => (
         <div key={c.id} className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-[1fr_1fr_110px_auto]">
-          <input className={inputCls()} placeholder={p({ en: "Certificate", ur: "Certificate" })} value={c.name} maxLength={LIMITS.text} onChange={(ev) => upd(i, { name: ev.target.value })} aria-label="Certificate" />
+          <input className={inputCls()} placeholder={p({ en: "Certificate", ur: "Certificate" })} value={c.name} maxLength={LIMITS.text} onChange={(ev) => upd(i, { name: ev.target.value })} aria-label={p({ en: "Certificate", ur: "Certificate" })} />
           <input className={inputCls()} placeholder={p({ en: "Issued by", ur: "Jaari karne wala" })} value={c.issuer} maxLength={LIMITS.text} onChange={(ev) => upd(i, { issuer: ev.target.value })} aria-label="Issuer" />
           <input type="number" className={inputCls()} placeholder="Year" value={c.year ?? ""} onChange={(ev) => upd(i, { year: Number(ev.target.value) || null })} aria-label="Year" />
           <button type="button" onClick={() => set({ certifications: d.certifications.filter((_, j) => j !== i) })} className="rounded-lg px-2 text-slate-500 hover:bg-slate-100" aria-label="Remove">

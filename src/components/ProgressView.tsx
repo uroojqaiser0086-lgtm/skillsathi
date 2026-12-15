@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Crown, Flame, Trophy, Zap } from "lucide-react";
+import { Crown, Flame, Trophy, Zap, BarChart3 } from "lucide-react";
 import { addDays, liveStreak, pkDate } from "@/lib/dates";
 import { masteryByModule } from "@/lib/path";
 import type { PublicCourse, Submission, Verdict } from "@/lib/types";
@@ -66,7 +66,7 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageTitle>{t("progressTitle")}</PageTitle>
+      <PageTitle icon={<BarChart3 />} sub={p({ en: "XP, streaks and how your scores are improving.", ur: "XP, streak aur aap ke score kaise behtar ho rahe hain." })}>{t("progressTitle")}</PageTitle>
       {error && <p className="mb-4 rounded-xl bg-coral-50 p-3 text-sm text-coral-700">{error}</p>}
       {isSample && (
         <p className="mb-5 rounded-2xl border-2 border-dashed border-gold-300 bg-gold-50 p-4 text-sm font-semibold text-gold-700" data-testid="sample-note">

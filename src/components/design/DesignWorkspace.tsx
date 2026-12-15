@@ -2,6 +2,8 @@
 // One Design Studio exercise: brief, tasks and checks on the left, the editor on the right,
 // Sathi Design Mentor on demand. "Check" runs the rule-based checks instantly; "Submit" sends
 // the design to the server, which re-checks it, stores the attempt and pays XP once.
+import { Archived } from "../lab/Archived";
+import { isArchived } from "@/lib/labOverrides";
 import { readStart, secondsLeft, timerKey } from "@/lib/design/timer";
 import { AiText } from "../AiText";
 import Link from "next/link";
@@ -25,8 +27,9 @@ import { pageJpeg } from "./exportDesign";
 type Msg = { role: "you" | "mentor"; text: string; saw?: "image" | "description" };
 
 export function DesignWorkspace({ id }: { id: string }) {
-  const { p } = useApp();
+  const { p, appSettings, adminPreview } = useApp();
   const ex = getDesignExercise(id);
+  if (ex && isArchived(ex.id, appSettings.labOverrides) && !adminPreview) return <Archived back="/design-lab" />;
   if (!ex) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
@@ -187,7 +190,7 @@ function Workspace({ ex }: { ex: DExercise }) {
       {restored && (
         <div className="flex items-center gap-2 rounded-lg bg-sky-50 px-3 py-2 text-[13px] text-sky-900">
           {p({ en: "Your saved design was restored.", ur: "Aap ka save kiya design wapas aa gaya." })}
-          <button aria-label="Dismiss" className="ml-auto" onClick={() => setRestored(false)}><X className="h-4 w-4" /></button>
+          <button aria-label={p({ en: "Dismiss", ur: "Band karein" })} className="ml-auto" onClick={() => setRestored(false)}><X className="h-4 w-4" /></button>
         </div>
       )}
       <div className="grid gap-3 xl:grid-cols-[330px_minmax(0,1fr)]">
@@ -333,7 +336,7 @@ function MentorDrawer(props: { ex: DExercise; variant: number; api: ReturnType<t
     setQ("");
   };
   return (
-    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl" role="dialog" aria-label="Sathi Design Mentor">
+    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl" role="dialog" aria-label={p({ en: "Sathi Design Mentor", ur: "Sathi Design Mentor" })}>
       <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
         <Sparkles className="h-5 w-5 text-violet-600" aria-hidden />
         <div className="min-w-0 flex-1">

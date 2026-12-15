@@ -1,6 +1,7 @@
 "use client";
 // Profile: every certificate the learner has earned (courses and lab capstones), with view,
 // share and PDF download links.
+import { EmptyIllustration } from "@/components/brand/EmptyIllustration";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Award, Download } from "lucide-react";
@@ -38,7 +39,7 @@ export function MyCertificates() {
     <section className="card mt-5 p-6" data-testid="my-certificates" aria-labelledby="mycert-h">
       <h2 id="mycert-h" className="flex items-center gap-2 text-xl font-extrabold"><Award className="h-5 w-5 text-gold-500" aria-hidden /> {p({ en: "My certificates", ur: "Mere certificates" })}</h2>
       {items === null ? <div className="mt-3 h-10 animate-pulse rounded-xl bg-sand" /> : items.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">{p({ en: "Finish a course or a lab capstone to earn your first certificate.", ur: "Pehla certificate lene ke liye koi course ya lab capstone mukammal karein." })}</p>
+        <EmptyIllustration compact pose="celebrate" title={p({ en: "No certificates yet", ur: "Abhi koi certificate nahi" })} body={p({ en: "Finish a course or a lab capstone to earn your first certificate.", ur: "Pehla certificate lene ke liye koi course ya lab capstone mukammal karein." })} />
       ) : (
         <ul className="mt-3 divide-y divide-line">
           {items.map((c) => {

@@ -1,4 +1,5 @@
 "use client";
+import { CourseResources } from "./CourseResources";
 import { countText } from "@/lib/plural";
 import Link from "next/link";
 import { Check, Lock, Play, Sparkles } from "lucide-react";
@@ -15,7 +16,7 @@ import { learnFor } from "@content/learn";
 /** The course path, drawn as a route with stations (lessons). */
 export function LearningPath({ course }: { course: PublicCourse }) {
   const { t, p, progress, adminPreview, appSettings } = useApp();
-  const states = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false);
+  const states = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false, appSettings.lessonPrereqs);
   const cc = courseCompletion(course, progress);
 
   const hasLearn = Boolean(learnFor(course.slug));
@@ -36,6 +37,7 @@ export function LearningPath({ course }: { course: PublicCourse }) {
         </div>
       </div>
       <CertificateCard course={course} />
+      <CourseResources slug={course.slug} />
       <CourseLevels courseSlug={course.slug} lessonPct={cc.pct} />
 
       <div className="mt-8 space-y-10">

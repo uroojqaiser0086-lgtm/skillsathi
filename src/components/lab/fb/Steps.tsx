@@ -298,7 +298,7 @@ export function AdSetStep({ config, update, business, challenge, issues }: StepP
             ))}
           </div>
           <Field
-            label={s.budgetType === "daily" ? p({ en: "Daily budget (PKR)", ur: "Rozana budget (PKR)" }) : p({ en: "Lifetime budget (PKR)", ur: "Lifetime budget (PKR)" })}
+            label={s.budgetType === "daily" ? p({ en: "Daily budget (PKR)", ur: "Rozana budget (PKR)" }) : p({ en: "Lifetime budget (PKR)", ur: "Poori muddat ka budget (PKR)" })}
             htmlFor="budget-amount"
             hint={
               s.budgetType === "daily"
@@ -397,7 +397,7 @@ export function AdSetStep({ config, update, business, challenge, issues }: StepP
             </Field>
           </div>
           <Field
-            label={p({ en: "Detailed targeting: interests", ur: "Detailed targeting: interests" })}
+            label={p({ en: "Detailed targeting: interests", ur: "Tafseeli targeting: interests" })}
             hint={p({ en: "People who match ANY interest you pick. Leave empty for a broad audience.", ur: "Woh log jo aap ke chune hue KISI BHI interest se milte hain. Wasee audience ke liye khali chhor dein." })}
           >
             <div className="relative mb-2">
@@ -587,7 +587,7 @@ export function AdStep({ config, update, business, issues, onAskMentor }: StepPr
               <strong>{landing ? p(landing.label) : "Instant form"}</strong>. {p({ en: "No website link needed: the form opens inside Facebook.", ur: "Website link ki zaroorat nahi: form Facebook ke andar khulta hai." })}
             </Tip>
           ) : (
-            <Field label={p({ en: "Destination link (URL)", ur: "Destination link (URL)" })} htmlFor="url" hint={p({ en: "Fictional addresses (.example) are used in this simulation.", ur: "Is simulation mein farzi addresses (.example) use hote hain." })}>
+            <Field label={p({ en: "Destination link (URL)", ur: "Manzil ka link (URL)" })} htmlFor="url" hint={p({ en: "Fictional addresses (.example) are used in this simulation.", ur: "Is simulation mein farzi addresses (.example) use hote hain." })}>
               <input id="url" className={fbInput} value={a.url} maxLength={300} onChange={(e) => update((c) => void (c.ad.url = e.target.value.trim()))} data-testid="url" />
               <div className="mt-2 flex flex-wrap gap-2">
                 {business.landing

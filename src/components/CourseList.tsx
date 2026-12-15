@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { courseOutline } from "@content/learn";
 import { countText } from "@/lib/plural";
 import { courseMeta } from "@/lib/courseMeta";
@@ -14,7 +14,7 @@ export function CourseList({ courses }: { courses: PublicCourse[] }) {
   const { t, p, progress } = useApp();
   return (
     <div className="mx-auto max-w-5xl">
-      <PageTitle sub={t("tagline")}>{t("paths")}</PageTitle>
+      <PageTitle sub={t("tagline")} icon={<BookOpen />} mascot="wave">{t("paths")}</PageTitle>
       <div className="grid gap-5 md:grid-cols-2">
         {courses.map((c) => {
           const cc = courseCompletion(c, progress);

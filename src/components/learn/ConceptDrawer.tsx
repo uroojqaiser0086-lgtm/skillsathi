@@ -2,6 +2,7 @@
 // "Learn this concept": a floating button on practical activities that opens a reference drawer
 // with the matching Learn lesson(s). The drawer sits on top of the workspace, so nothing the
 // learner has typed is lost; the full lesson opens in a new tab.
+import { FeatureGate } from "../FeatureGate";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, ExternalLink, X } from "lucide-react";
@@ -56,7 +57,11 @@ export function lessonsForExercise(exerciseId: string, extraTags: string[] = [])
   return lessonsForTags([...exerciseId.split("-"), ...extraTags], course, 3);
 }
 
-export function ConceptDrawer({ exerciseId, tags = [] }: { exerciseId: string; tags?: string[] }) {
+export function ConceptDrawer(props: { exerciseId: string; tags?: string[] }) {
+  return <FeatureGate feature="concept_drawer" quiet><ConceptDrawerInner {...props} /></FeatureGate>;
+}
+
+function ConceptDrawerInner({ exerciseId, tags = [] }: { exerciseId: string; tags?: string[] }) {
   const { p, learnVersion } = useApp();
   const [focus, setFocus] = useState<ReturnType<typeof lessonsForMistakes>>([]);
   useEffect(() => {

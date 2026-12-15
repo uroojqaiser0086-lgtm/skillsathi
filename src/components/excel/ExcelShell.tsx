@@ -30,7 +30,7 @@ export function ExcelShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </div>
-      <main className="mx-auto max-w-[1500px] px-3 py-4 sm:px-5">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1500px] px-3 py-4 sm:px-5">{children}</main>
       <SathiPanel />
     </div>
   );

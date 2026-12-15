@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MyCertificates } from "./cert/MyCertificates";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Crown, Loader2, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { Crown, Loader2, LogOut, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { DAILY_GOAL_OPTIONS } from "@/config/scoring";
 import { formatDate } from "@/lib/dates";
 import { GOALS, LEVELS } from "@/lib/goals";
@@ -54,7 +54,7 @@ export function ProfileView() {
   if (!profile) return null;
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle>{t("profileTitle")}</PageTitle>
+      <PageTitle icon={<UserRound />} sub={p({ en: "Your details, goals and certificates.", ur: "Aap ki maloomat, goals aur certificates." })}>{t("profileTitle")}</PageTitle>
 
       <section className="card p-6">
         <div className="flex items-center gap-4">

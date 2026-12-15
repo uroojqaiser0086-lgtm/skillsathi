@@ -1,6 +1,7 @@
 "use server";
 // Admin console actions. Each one re-checks admin rights on the server, validates input,
 // writes with the service role and records an audit log entry.
+import { xpFor, type XpValues } from "@/lib/adminConfig";
 import { revalidatePath } from "next/cache";
 import { audit, requireAdmin } from "@/lib/server/adminGuard";
 import { clearSettingsCache } from "@/lib/server/settings";
@@ -139,6 +140,6 @@ export async function overrideGrade(fd: FormData) {
   const reason = str(fd, "reason", 1000);
   if (!ctx || !UUID.test(id) || !(verdict in XP_BY_VERDICT) || reason.length < 3) return;
   // The database function keeps the original verdict, pays XP once and writes the audit entry.
-  await ctx.db.rpc("admin_override_grade", { p_submission_id: id, p_verdict: verdict, p_score: SCORE_BY_VERDICT[verdict as Verdict], p_verdict_xp: XP_BY_VERDICT[verdict as Verdict], p_reason: reason, p_admin_id: ctx.adminId });
+  await ctx.db.rpc("admin_override_grade", { p_submission_id: id, p_verdict: verdict, p_score: SCORE_BY_VERDICT[verdict as Verdict], p_verdict_xp: xpFor(verdict as Verdict, ((await ctx.db.from("app_settings").select("value").eq("key", "xp_values").maybeSingle()).data?.value as XpValues) ?? {}, XP_BY_VERDICT), p_reason: reason, p_admin_id: ctx.adminId });
   done();
 }

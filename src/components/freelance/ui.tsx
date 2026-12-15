@@ -1,6 +1,7 @@
 "use client";
 // Freelancing Lab design kit: a clean, professional marketplace look (white surfaces, slate
 // text, SkillSathi jade as the accent), shared by every Lab page for one consistent language.
+import { Sathi } from "../brand/Sathi";
 import Link from "next/link";
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, Lightbulb, Loader2, Star, X, Zap } from "lucide-react";
@@ -271,7 +272,7 @@ export function TipList({ tips, empty, testId }: { tips: Pick<Tip, "kind" | "tex
           {t.kind === "good" ? (
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-jade-600" aria-label="Good" />
           ) : t.kind === "fix" ? (
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-label="Improve" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" aria-label={p({ en: "Improve", ur: "Behtar karein" })} />
           ) : (
             <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-iris-500" aria-label="Idea" />
           )}
@@ -346,7 +347,10 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 export function EmptyState({ icon, title, body, action }: { icon: ReactNode; title: ReactNode; body?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-jade-50 text-jade-600">{icon}</span>
+      <span className="relative inline-flex">
+        <Sathi pose="think" course="freelance" size={72} aria-hidden title="" />
+        <span className="absolute -bottom-1 -right-2 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-jade-50 text-jade-600 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>
+      </span>
       <h3 className="mt-4 text-lg font-bold text-slate-900">{title}</h3>
       {body && <p className="mt-1 max-w-md text-sm text-slate-500">{body}</p>}
       {action && <div className="mt-5">{action}</div>}

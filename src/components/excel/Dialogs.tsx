@@ -129,7 +129,7 @@ export function FindDialog({ api, onClose, onDone }: { api: WorkbookApi; onClose
   const n = norm(api.sel);
   const multi = n.r1 !== n.r2 || n.c1 !== n.c2;
   return (
-    <Modal title={p({ en: "Find and replace", ur: "Find and replace" })} onClose={onClose} footer={<><button className={ghost} onClick={onClose}>{p({ en: "Close", ur: "Band" })}</button><button className={primary} disabled={!find} onClick={() => onDone(api.findReplace(find, rep, { whole, caseSensitive: cs, range: inSel ? api.sel : undefined }))}>{p({ en: "Replace all", ur: "Sab badlein" })}</button></>}>
+    <Modal title={p({ en: "Find and replace", ur: "Dhoondein aur badlein" })} onClose={onClose} footer={<><button className={ghost} onClick={onClose}>{p({ en: "Close", ur: "Band" })}</button><button className={primary} disabled={!find} onClick={() => onDone(api.findReplace(find, rep, { whole, caseSensitive: cs, range: inSel ? api.sel : undefined }))}>{p({ en: "Replace all", ur: "Sab badlein" })}</button></>}>
       <label className="block">{p({ en: "Find", ur: "Dhoondein" })}<input autoFocus className={input} value={find} onChange={(e) => setFind(e.target.value)} /></label>
       <label className="block">{p({ en: "Replace with", ur: "Is se badlein" })}<input className={input} value={rep} onChange={(e) => setRep(e.target.value)} /></label>
       <label className="flex items-center gap-2"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} /> {p({ en: "Match entire cell (safer: 'Lahore' won't change 'Lahore Cantt')", ur: "Poora cell mile (mehfooz: 'Lahore' se 'Lahore Cantt' nahi badlega)" })}</label>

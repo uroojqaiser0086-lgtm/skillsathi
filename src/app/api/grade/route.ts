@@ -6,6 +6,8 @@
 // AI marking is guarded by src/lib/server/aiGuard.ts: a reservation is taken before n8n is
 // called, released on any failure, and committed by record_submission on success.
 // requestId (a UUID chosen by the browser) makes a double submit safe.
+import { xpFor, type XpValues } from "@/lib/adminConfig";
+import { getSetting } from "@/lib/server/settings";
 import { NextResponse } from "next/server";
 import { isAdminPreview } from "@/lib/server/preview";
 import { isAiMarked } from "@/config/marking";
@@ -181,8 +183,9 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
     p_answer: answer,
     p_verdict: r.verdict,
     p_score: SCORE_BY_VERDICT[r.verdict],
-    p_verdict_xp: XP_BY_VERDICT[r.verdict],
-    p_feedback: { shown: r.shown, fix: r.fix, follow: r.follow },
+    p_verdict_xp: xpFor(r.verdict, await getSetting<XpValues>(admin, "xp_values", {}), XP_BY_VERDICT),
+    // The rubric version this answer was marked with, so later rubric edits never rewrite history.
+    p_feedback: { shown: r.shown, fix: r.fix, follow: r.follow, rubric_version: source === "demo" ? ((ex.evaluation_criteria as { version?: number } | null)?.version ?? 1) : null },
     p_mistakes: r.shown,
     p_confidence: Math.round(r.confidence * 1000) / 1000,
     p_source: source,

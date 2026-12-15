@@ -1,5 +1,6 @@
 "use client";
 // A hub for a set of practice activities, grouped, with challenges and a capstone.
+import { isArchived } from "@/lib/labOverrides";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, CheckCircle2, Clock, Flag, Lock, Trophy } from "lucide-react";
@@ -10,7 +11,8 @@ import { useApp } from "../AppProvider";
 import { useActivityState } from "./useActivityState";
 
 export function ActivityCard({ a, base, progress }: { a: Activity; base: string; progress: Record<string, { best: number; passed: boolean }> }) {
-  const { p } = useApp();
+  const { p, appSettings, adminPreview } = useApp();
+  if (isArchived(a.id, appSettings.labOverrides) && !adminPreview) return null;
   const pr = progress[a.id];
   const missing = a.prereq.filter((id) => !progress[id]?.passed);
   const tone = a.level === "beginner" ? "bg-sky-50 text-sky-800" : a.level === "intermediate" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-800";

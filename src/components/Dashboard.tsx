@@ -1,6 +1,7 @@
 "use client";
 // Personalised home, kept to six sections: welcome + Continue, My Courses, Practical Labs,
 // Ask Sathi, a compact progress row and one or two recommendations.
+import { featureOn } from "@/lib/adminConfig";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Briefcase, CalendarClock, Dumbbell, Flame, Megaphone, Palette, Rocket, Send, Settings2, Sheet, Sparkles, Target, Zap } from "lucide-react";
@@ -32,7 +33,7 @@ const LABS = [
 ];
 
 export function Dashboard({ courses }: { courses: PublicCourse[] }) {
-  const { t, p, profile, stats, progress, usage } = useApp();
+  const { t, p, profile, stats, progress, usage, appSettings } = useApp();
   const { subs } = useSubmissions();
   const { runs: labRuns } = useLabRuns();
   const flXp = useFreelanceXp();
@@ -71,7 +72,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const lastLessonId = subs?.[0]?.lessonId;
   const current = mine.find((c) => c.modules.some((m) => m.lessons.some((l) => l.id === lastLessonId))) ?? mine[0];
   const curLearn = current ? learnStats(current.slug) : null;
-  const graded = current ? nextLesson(current, progress) : null;
+  const graded = current ? nextLesson(current, progress, appSettings.lessonPrereqs) : null;
   const cont = curLearn?.next
     ? { href: learnHref(current!.slug, curLearn.next.id), title: curLearn.next.title, kind: { en: "Next lesson", ur: "Agla lesson" }, minutes: curLearn.next.minutes }
     : graded
@@ -92,8 +93,9 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
     else if (conf === "intermediate" && meta.lab) recs.push({ href: meta.lab.href, icon: Rocket, id: "dash-rec-lab", title: p({ en: `Practise in ${meta.lab.label.en}`, ur: `${meta.lab.label.ur} mein practice karein` }), body: p({ en: "You know the basics: build speed with realistic exercises.", ur: "Bunyad aap jaante hain: asal jaisi mashqon se raftaar barhayein." }) });
     else if (conf === "advanced" && meta.project) recs.push({ href: meta.project.href, icon: Target, id: "dash-rec-final", title: p({ en: "Take on the final project", ur: "Final project karein" }), body: p({ en: `You're confident: prove it with "${meta.project.label.en}".`, ur: `Aap ko aitmaad hai: "${meta.project.label.ur}" se sabit karein.` }) });
   }
-  if (gym && gym.missed.length > 0) recs.push({ href: "/gym", icon: Dumbbell, id: "dash-gym", title: p({ en: "Fix your mistakes", ur: "Apni ghaltiyan theek karein" }), body: p({ en: `${gym.missed.length} answers are waiting in the Mistake Gym.`, ur: `Mistake Gym mein ${gym.missed.length} jawab intezar mein.` }) });
-  else if (weak) recs.push({ href: "/gym", icon: Target, id: "dash-gym", title: p({ en: "Strengthen a weak area", ur: "Kamzor hissa mazboot karein" }), body: `${p(weak.module.title)} · ${weak.attemptedAvg}%` });
+  const gymOn = featureOn(appSettings.features, "mistake_gym");
+  if (gymOn && gym && gym.missed.length > 0) recs.push({ href: "/gym", icon: Dumbbell, id: "dash-gym", title: p({ en: "Fix your mistakes", ur: "Apni ghaltiyan theek karein" }), body: p({ en: `${gym.missed.length} answers are waiting in the Mistake Gym.`, ur: `Mistake Gym mein ${gym.missed.length} jawab intezar mein.` }) });
+  else if (gymOn && weak) recs.push({ href: "/gym", icon: Target, id: "dash-gym", title: p({ en: "Strengthen a weak area", ur: "Kamzor hissa mazboot karein" }), body: `${p(weak.module.title)} · ${weak.attemptedAvg}%` });
   recs.push({ href: "/weekly", icon: CalendarClock, id: "dash-weekly", title: p({ en: "This week's challenge", ur: "Is hafte ka challenge" }), body: p({ en: "A short real-world task using two skills.", ur: "Do skills wala chhota asal kaam." }) });
 
   const first = profile?.fullName.split(" ")[0] ?? "";

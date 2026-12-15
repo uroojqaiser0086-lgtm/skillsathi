@@ -1,6 +1,8 @@
 "use client";
 // Workspace for practice activities: the brief and data on the left, questions on the right.
 // "Check" runs the rules instantly; "Submit" re-grades on the server, saves and pays XP once.
+import { Archived } from "../lab/Archived";
+import { isArchived } from "@/lib/labOverrides";
 import { AiText } from "../AiText";
 import { fingerprint } from "@/lib/lab/random";
 import { instanceFor } from "@/lib/activity/instance";
@@ -21,8 +23,9 @@ import { useActivityState } from "./useActivityState";
 const TAGS: Record<string, Bi> = { strategy: { en: "Strategy", ur: "Strategy" }, copy: { en: "Copywriting", ur: "Copywriting" }, community: { en: "Community", ur: "Community" }, ads: { en: "Ads analysis", ur: "Ads tajziya" }, report: { en: "Reporting", ur: "Reporting" }, safety: { en: "Safety", ur: "Hifazat" }, interview: { en: "Interview", ur: "Interview" }, money: { en: "Money", ur: "Paisa" }, business: { en: "Business", ur: "Business" } };
 
 export function ActivityWorkspace({ id, back }: { id: string; back: { href: string; label: Bi } }) {
-  const { p } = useApp();
+  const { p, appSettings, adminPreview } = useApp();
   const act = getActivity(id);
+  if (act && isArchived(act.id, appSettings.labOverrides) && !adminPreview) return <Archived back={back.href} />;
   if (!act) return <div className="rounded-xl border bg-white p-8 text-center">{p({ en: "Activity not found.", ur: "Activity nahi mili." })} <Link href={back.href} className="text-indigo-700 underline">{p(back.label)}</Link></div>;
   return <Inner key={id} act={act} back={back} />;
 }

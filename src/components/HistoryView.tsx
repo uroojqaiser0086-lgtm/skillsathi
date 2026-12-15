@@ -1,7 +1,8 @@
 "use client";
+import { EmptyIllustration } from "@/components/brand/EmptyIllustration";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Bot, CheckCircle2, FlaskConical, TrendingUp } from "lucide-react";
+import { ArrowRight, Bot, CheckCircle2, FlaskConical, TrendingUp, History } from "lucide-react";
 import { formatDate } from "@/lib/dates";
 import { flatLessons } from "@/lib/path";
 import type { PublicCourse, Submission } from "@/lib/types";
@@ -33,13 +34,13 @@ export function HistoryView({ courses }: { courses: PublicCourse[] }) {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageTitle>{t("historyTitle")}</PageTitle>
+      <PageTitle icon={<History />} sub={p({ en: "Lessons you finished and every answer you gave, with feedback.", ur: "Mukammal lessons aur har jawab, feedback ke saath." })}>{t("historyTitle")}</PageTitle>
       {error && <p className="mb-4 rounded-xl bg-coral-50 p-3 text-sm text-coral-700">{error}</p>}
 
       <section className="card p-5">
         <h2 className="text-xl font-extrabold">{t("completedLessons")}</h2>
         {completed.length === 0 ? (
-          <p className="mt-2 text-muted">{t("noHistory")}</p>
+          <EmptyIllustration compact pose="explain" title={t("noHistory")} action={<Link href="/learn" className="btn btn-primary btn-sm">{p({ en: "Start a lesson", ur: "Lesson shuru karein" })}</Link>} />
         ) : (
           <ul className="mt-3 divide-y divide-line" data-testid="completed-list">
             {completed.map((c) => {
@@ -105,7 +106,7 @@ export function HistoryView({ courses }: { courses: PublicCourse[] }) {
         {subs === null ? (
           <p className="mt-2 text-muted">{t("loading")}</p>
         ) : subs.length === 0 ? (
-          <p className="mt-2 text-muted">{t("noHistory")}</p>
+          <EmptyIllustration compact pose="think" title={t("noHistory")} />
         ) : (
           <ul className="mt-3 space-y-3" data-testid="submission-list">
             {subs.slice(0, shown).map((s) => {

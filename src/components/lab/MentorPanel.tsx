@@ -89,7 +89,7 @@ export function MentorPanel({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/30 lg:bg-transparent" role="dialog" aria-modal="true" aria-label="Sathi Marketing Mentor" data-testid="mentor-panel">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/30 lg:bg-transparent" role="dialog" aria-modal="true" aria-label={p({ en: "Sathi Marketing Mentor", ur: "Sathi Marketing Mentor" })} data-testid="mentor-panel">
       <div className="absolute inset-0 lg:hidden" onClick={onClose} aria-hidden />
       <div className="relative flex h-full w-full flex-col bg-white shadow-2xl sm:max-w-md lg:border-l lg:border-slate-200">
         <header className="flex items-center justify-between gap-2 border-b border-slate-200 p-4">

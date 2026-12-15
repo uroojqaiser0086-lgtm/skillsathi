@@ -1,6 +1,7 @@
 "use client";
 // Practical-lab work inside History and the Mistake Gym, so all four labs and the projects show up
 // alongside lesson questions.
+import { EmptyIllustration } from "@/components/brand/EmptyIllustration";
 import Link from "next/link";
 import { lessonsForExercise } from "../learn/ConceptDrawer";
 import { lessonHref } from "@content/learn";
@@ -36,7 +37,7 @@ export function LabHistorySection() {
     <section className="card mt-5 p-5" data-testid="history-labs">
       <h2 className="flex items-center gap-2 text-xl font-extrabold"><FlaskConical className="h-5 w-5 text-iris-600" aria-hidden /> {p({ en: "Practical labs", ur: "Practical labs" })}</h2>
       {rows.length === 0 ? (
-        <p className="mt-2 text-muted">{p({ en: "No lab work yet. Try the Excel Lab, Design Studio, Marketing Studio or Freelancing practice.", ur: "Abhi koi lab kaam nahi. Excel Lab, Design Studio, Marketing Studio ya Freelancing practice try karein." })}</p>
+        <EmptyIllustration compact pose="explain" title={p({ en: "No lab work yet", ur: "Abhi koi lab kaam nahi" })} body={p({ en: "Try the Excel Lab, Design Studio, Marketing Studio or Freelancing practice.", ur: "Excel Lab, Design Studio, Marketing Studio ya Freelancing practice try karein." })} />
       ) : (
         <>
           <ul className="mt-3 divide-y divide-line">

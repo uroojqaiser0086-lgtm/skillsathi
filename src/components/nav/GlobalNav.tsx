@@ -106,7 +106,7 @@ export function GlobalNav() {
               <XpStreak />
             </div>
             <div className="relative" ref={menuRef}>
-              <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-haspopup="menu" className="focus-ring flex items-center gap-1 rounded-full p-0.5 pr-1.5 hover:bg-sand" data-testid="gnav-profile">
+              <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-haspopup="menu" aria-label={p({ en: "Account menu", ur: "Account menu" })} className="focus-ring flex items-center gap-1 rounded-full p-0.5 pr-1.5 hover:bg-sand" data-testid="gnav-profile">
                 <Avatar config={profile?.preferences?.avatar} size={34} label={p({ en: "Your avatar", ur: "Aap ka avatar" })} />
                 <ChevronDown className="hidden h-4 w-4 text-muted sm:block" aria-hidden />
               </button>
