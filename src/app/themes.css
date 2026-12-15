@@ -408,3 +408,45 @@ html.dark .bg-\[\#f0f2f5\] { background-color: var(--color-sand); }
 html.dark .bg-\[\#f5f9ff\] { background-color: var(--color-sand); }
 html.dark .bg-\[\#eef4fd\] { background-color: var(--color-sand); }
 html.dark .bg-\[\#e7f0fd\] { background-color: var(--color-sand); }
+
+/* Dark tints as variables too, so opacity variants (bg-emerald-50/60) and inline uses follow. */
+html.dark {
+  --color-emerald-50: color-mix(in srgb, #10b981 14%, #17211f);
+  --color-emerald-100: color-mix(in srgb, #10b981 22%, #17211f);
+  --color-emerald-200: color-mix(in srgb, #10b981 32%, #17211f);
+  --color-amber-50: color-mix(in srgb, #f59e0b 14%, #17211f);
+  --color-amber-100: color-mix(in srgb, #f59e0b 22%, #17211f);
+  --color-amber-200: color-mix(in srgb, #f59e0b 32%, #17211f);
+  --color-violet-50: color-mix(in srgb, #8b5cf6 14%, #17211f);
+  --color-violet-100: color-mix(in srgb, #8b5cf6 22%, #17211f);
+  --color-violet-200: color-mix(in srgb, #8b5cf6 32%, #17211f);
+  --color-indigo-50: color-mix(in srgb, #6366f1 14%, #17211f);
+  --color-indigo-100: color-mix(in srgb, #6366f1 22%, #17211f);
+  --color-indigo-200: color-mix(in srgb, #6366f1 32%, #17211f);
+  --color-red-50: color-mix(in srgb, #ef4444 14%, #17211f);
+  --color-red-100: color-mix(in srgb, #ef4444 22%, #17211f);
+  --color-red-200: color-mix(in srgb, #ef4444 32%, #17211f);
+  --color-rose-50: color-mix(in srgb, #f43f5e 14%, #17211f);
+  --color-rose-100: color-mix(in srgb, #f43f5e 22%, #17211f);
+  --color-rose-200: color-mix(in srgb, #f43f5e 32%, #17211f);
+  --color-sky-50: color-mix(in srgb, #0ea5e9 14%, #17211f);
+  --color-sky-100: color-mix(in srgb, #0ea5e9 22%, #17211f);
+  --color-sky-200: color-mix(in srgb, #0ea5e9 32%, #17211f);
+  --color-pink-50: color-mix(in srgb, #ec4899 14%, #17211f);
+  --color-pink-100: color-mix(in srgb, #ec4899 22%, #17211f);
+  --color-pink-200: color-mix(in srgb, #ec4899 32%, #17211f);
+  --color-iris-50: color-mix(in srgb, #7a68cf 14%, #17211f);
+  --color-iris-100: color-mix(in srgb, #7a68cf 22%, #17211f);
+  --color-iris-200: color-mix(in srgb, #7a68cf 32%, #17211f);
+  --color-coral-50: color-mix(in srgb, #e0573f 14%, #17211f);
+  --color-coral-100: color-mix(in srgb, #e0573f 22%, #17211f);
+  --color-coral-200: color-mix(in srgb, #e0573f 32%, #17211f);
+  --color-jade-50: color-mix(in srgb, var(--p) 14%, #17211f);
+  --color-jade-100: color-mix(in srgb, var(--p) 22%, #17211f);
+  --color-jade-200: color-mix(in srgb, var(--p) 32%, #17211f);
+  --color-gold-50: color-mix(in srgb, var(--a) 14%, #17211f);
+  --color-gold-100: color-mix(in srgb, var(--a) 22%, #17211f);
+  --color-gold-200: color-mix(in srgb, var(--a) 32%, #17211f);
+}
+/* Light text on dark brand surfaces keeps its light colour in dark mode. */
+html.dark .text-jade-50 { color: #eef7f5; } html.dark .text-jade-100 { color: #d5ecE7; } html.dark .text-jade-200 { color: #abd8cf; } html.dark .text-gold-200 { color: #f4db9f; }

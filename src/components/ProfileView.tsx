@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { MyCertificates } from "./cert/MyCertificates";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Crown, Loader2, LogOut, Settings, ShieldCheck } from "lucide-react";
@@ -168,6 +169,7 @@ export function ProfileView() {
           </button>
         </div>
       </section>
+      <MyCertificates />
     </div>
   );
 }

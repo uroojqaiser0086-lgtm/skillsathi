@@ -538,7 +538,7 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
                       onMouseDown={(e) => onCellDown(e, r, c)}
                       onDoubleClick={() => startEdit()}
                       className={`relative shrink-0 select-none overflow-hidden whitespace-nowrap border-b border-r border-slate-100 px-1.5 text-[13px] leading-[25px] ${focusSet.has(`${r}:${c}`) ? "outline outline-2 -outline-offset-2 outline-amber-400" : ""}`}
-                      style={{ width: w, background: cs?.fill ?? f.fill, color: err ? "#be123c" : (cs?.color ?? f.color), fontWeight: f.bold ? 600 : undefined, fontStyle: f.italic ? "italic" : undefined, textAlign: align }}
+                      style={{ width: w, background: cs?.fill ?? f.fill, color: err ? "#be123c" : (cs?.color ?? f.color ?? ((cs?.fill ?? f.fill) ? "#1f2937" : undefined)), fontWeight: f.bold ? 600 : undefined, fontStyle: f.italic ? "italic" : undefined, textAlign: align }}
                       title={err ? `${v.error}` : undefined}
                     >
                       {display(v, f)}

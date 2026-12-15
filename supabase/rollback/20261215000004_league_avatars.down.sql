@@ -1,0 +1,1 @@
+-- To undo, re-run the weekly_leaderboard definition from 20261211000001_practice_labs.sql (or the latest one before this) after: drop function if exists public.weekly_leaderboard();

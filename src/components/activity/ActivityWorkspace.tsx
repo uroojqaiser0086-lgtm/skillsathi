@@ -2,6 +2,7 @@
 // Workspace for practice activities: the brief and data on the left, questions on the right.
 // "Check" runs the rules instantly; "Submit" re-grades on the server, saves and pays XP once.
 import { instanceFor } from "@/lib/activity/instance";
+import { reportMistakes } from "../learn/ConceptDrawer";
 import { CapstoneCelebration } from "../cert/CapstoneCelebration";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -60,6 +61,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
     if (!res.ok) return setToast(p(res.message));
     setChecked(Object.fromEntries(res.grade.items.map((i) => [i.id, i])));
     setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
+    if (!res.grade.passed) reportMistakes(act.id, res.grade);
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();

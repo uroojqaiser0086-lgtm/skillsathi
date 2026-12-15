@@ -1,6 +1,7 @@
 // Builds a real, downloadable A4 landscape PDF certificate with pdf-lib (standard fonts, so it
 // works on Vercel without font files). Each certificate carries its ID and a verification link.
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import QRCode from "qrcode";
 
 export type CertPdfInput = {
   id: string;
@@ -10,6 +11,8 @@ export type CertPdfInput = {
   details: string[]; // e.g. ["Score 92%", "14 lessons"]
   issuedAt: string;
   verifyUrl: string;
+  /** skills covered, shown under the details */
+  skills?: string[];
 };
 
 const TEAL = rgb(0x17 / 255, 0x6b / 255, 0x68 / 255);
@@ -50,13 +53,23 @@ export async function certificatePdf(c: CertPdfInput): Promise<Uint8Array> {
   page.drawCircle({ x: W / 2, y: H - 92, size: 24, color: TEAL });
   page.drawText("S", { x: W / 2 - 8, y: H - 101, size: 26, font: sansB, color: rgb(1, 1, 1) });
   center("SKILLSATHI", H - 140, sansB, 12, TEAL);
-  center("CERTIFICATE OF ACHIEVEMENT", H - 178, sansB, 22, DEEP);
+  center("CERTIFICATE OF COMPLETION", H - 178, sansB, 22, DEEP);
   center("This certifies that", H - 215, sans, 13, MUTED);
   center(c.name, H - 262, serif, 40, INK);
   page.drawLine({ start: { x: W / 2 - 180, y: H - 274 }, end: { x: W / 2 + 180, y: H - 274 }, thickness: 1.2, color: GOLD });
   center(c.line, H - 302, sans, 13, MUTED);
   center(c.title, H - 338, sansB, 24, TEAL);
   center(c.details.join("   |   "), H - 372, sans, 13, INK);
+  if (c.skills?.length) center(`Skills covered: ${c.skills.join(", ")}`, H - 396, sans, 11, MUTED);
+
+  // Verification QR code (opens the public verification page)
+  const qr = QRCode.create(c.verifyUrl, { errorCorrectionLevel: "M" });
+  const n = qr.modules.size;
+  const cell = 64 / n;
+  const qx = W - 80 - 64, qy = 128;
+  page.drawRectangle({ x: qx - 4, y: qy - 4, width: 72, height: 72, color: rgb(1, 1, 1) });
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (qr.modules.get(r, col)) page.drawRectangle({ x: qx + col * cell, y: qy + 64 - (r + 1) * cell, width: cell + 0.05, height: cell + 0.05, color: INK });
+  page.drawText("Scan to verify", { x: qx + 32 - sans.widthOfTextAtSize("Scan to verify", 8) / 2, y: qy - 13, size: 8, font: sans, color: MUTED });
 
   const date = new Date(c.issuedAt).toLocaleDateString("en-GB", { timeZone: "Asia/Karachi", day: "numeric", month: "long", year: "numeric" });
   page.drawText(latin(`Issued ${date}`), { x: 80, y: 96, size: 11, font: sansB, color: INK });

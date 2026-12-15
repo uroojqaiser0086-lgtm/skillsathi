@@ -8,6 +8,7 @@ import { ArrowRight, CheckCircle2, ChevronDown, Circle, FlaskConical, Trophy } f
 import { learnFor, lessonHref } from "@content/learn";
 import { courseMeta } from "@/lib/courseMeta";
 import { loadLearnDone } from "@/services/learnService";
+import { listCourseChoices } from "@/services/courseChoiceService";
 import { useApp } from "../AppProvider";
 import { Sathi, sathiFor } from "../brand/Sathi";
 
@@ -27,6 +28,10 @@ export function LearnOverview({ courseSlug }: { courseSlug: string }) {
   const { p } = useApp();
   const { course, done, completed, total, pct, next } = useLearnProgress(courseSlug);
   const [open, setOpen] = useState<string | null>(null);
+  const [conf, setConf] = useState<string | null>(null);
+  useEffect(() => {
+    listCourseChoices().then((c) => setConf(c.find((x) => x.courseSlug === courseSlug && x.active)?.confidence ?? null)).catch(() => {});
+  }, [courseSlug]);
   useEffect(() => setOpen(next?.m.id ?? null), [next?.m.id]);
   if (!course) return null;
   const meta = courseMeta(courseSlug);
@@ -48,6 +53,13 @@ export function LearnOverview({ courseSlug }: { courseSlug: string }) {
               {course.modules.length} {p({ en: "modules", ur: "modules" })}
               {next && <> · {p({ en: "Current module", ur: "Mojooda module" })}: <b className="text-ink">{p(next.m.title)}</b></>}
             </p>
+            {conf && conf !== "beginner" && completed === 0 && (
+              <p className="mt-3 rounded-xl bg-lavender/60 p-3 text-sm" data-testid="confidence-hint">
+                {conf === "advanced"
+                  ? p({ en: "You said you're advanced: skim the lessons you know, or go straight to the lab or the final project.", ur: "Aap ne kaha aap advanced hain: jo lessons aate hain unhein jaldi dekhein, ya seedha lab ya final project par jayein." })
+                  : p({ en: "You know some basics: feel free to skip ahead to the modules that are new to you, or practise in the lab.", ur: "Aap kuch bunyad jaante hain: naye modules par seedha jayein ya lab mein practice karein." })}
+              </p>
+            )}
             <div className="mt-4 flex flex-wrap gap-2">
               {next ? (
                 <Link href={lessonHref(courseSlug, next.l.id)} className="btn btn-primary" data-testid="learn-continue">

@@ -3,6 +3,7 @@
 // Sathi Design Mentor on demand. "Check" runs the rule-based checks instantly; "Submit" sends
 // the design to the server, which re-checks it, stores the attempt and pays XP once.
 import Link from "next/link";
+import { reportMistakes } from "../learn/ConceptDrawer";
 import { CapstoneCelebration } from "../cert/CapstoneCelebration";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, ChevronDown, Circle, Clock, Lightbulb, Loader2, MessageSquareQuote, RefreshCw, RotateCcw, Send, Shuffle, Sparkles, X, XCircle } from "lucide-react";
@@ -116,6 +117,7 @@ function Workspace({ ex }: { ex: DExercise }) {
     res.grade.tasks.forEach((t) => (n[t.id] = { ok: t.ok, score: t.score, code: t.code as DResult["code"], msg: t.msg }));
     setResults(n);
     setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
+    if (!res.grade.passed) reportMistakes(ex.id, res.grade);
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();

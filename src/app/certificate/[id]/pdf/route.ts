@@ -1,5 +1,6 @@
 // GET /certificate/<id>/pdf: the course certificate as a PDF (same visibility as the page).
 import { certificatePdf, pdfResponse } from "@/lib/server/certPdf";
+import { courseMeta } from "@/lib/courseMeta";
 import { isSupabaseMode } from "@/lib/mode";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -11,7 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!isSupabaseMode || !/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });
   const sb = await createServerSupabase();
   const { data } = await sb.rpc("get_certificate", { p_id: id });
-  const c = (Array.isArray(data) ? data[0] : data) as { id: string; full_name: string; course_name: { en: string }; score: number | null; lessons: number; issued_at: string } | null;
+  const c = (Array.isArray(data) ? data[0] : data) as { id: string; full_name: string; course_name: { en: string }; course_slug: string; score: number | null; lessons: number; issued_at: string } | null;
   if (!c) return new Response("Not found", { status: 404 });
   const origin = new URL(req.url).origin;
   const bytes = await certificatePdf({
@@ -22,6 +23,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     details: [`${c.lessons} lessons`, ...(c.score != null ? [`Average score ${c.score}%`] : [])],
     issuedAt: c.issued_at,
     verifyUrl: `${origin}/certificate/${c.id}`,
+    skills: courseMeta(c.course_slug).skills.map((x) => x.en),
   });
   return pdfResponse(bytes, `SkillSathi-certificate-${c.id.slice(0, 8)}.pdf`);
 }

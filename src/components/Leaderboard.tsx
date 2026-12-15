@@ -108,7 +108,7 @@ export function Leaderboard() {
                   data-me={r.isMe || undefined}
                 >
                   <span className="w-9 shrink-0 text-center font-display text-lg font-extrabold text-muted">{MEDAL[r.rank - 1] ?? `#${r.rank}`}</span>
-                  {r.isMe ? <Avatar config={profile?.preferences?.avatar} size={36} label={p({ en: "Your avatar", ur: "Aap ka avatar" })} /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-jade-100 font-extrabold text-jade-700">{r.name.charAt(0)}</span>}
+                  <Avatar config={r.isMe ? profile?.preferences?.avatar : (r.avatar ?? undefined)} size={36} label={r.isMe ? p({ en: "Your avatar", ur: "Aap ka avatar" }) : r.name} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
                       {r.name} {r.isMe && <span className="text-xs font-bold text-gold-700">({p({ en: "you", ur: "aap" })})</span>}

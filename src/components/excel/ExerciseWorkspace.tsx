@@ -4,6 +4,7 @@
 // "Submit" sends the workbook to the server, which re-grades it, stores the attempt and pays XP
 // once. Work autosaves in this browser; "New dataset" gives a fresh, different dataset.
 import Link from "next/link";
+import { reportMistakes } from "../learn/ConceptDrawer";
 import { CapstoneCelebration } from "../cert/CapstoneCelebration";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, ChevronDown, Circle, Download, Lightbulb, Loader2, RefreshCw, RotateCcw, Send, Shuffle, Sparkles, X, XCircle } from "lucide-react";
@@ -123,6 +124,7 @@ function Workspace({ ex }: { ex: Exercise }) {
     res.grade.tasks.forEach((t) => (next[t.id] = { ok: t.ok, score: t.score, code: t.code as TaskResult["code"], msg: t.msg, got: t.got, want: t.want }));
     setResults(next);
     setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
+    if (!res.grade.passed) reportMistakes(ex.id, res.grade);
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();

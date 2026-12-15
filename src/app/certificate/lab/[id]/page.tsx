@@ -1,4 +1,5 @@
 // Public, shareable capstone certificate for a practical lab. Anyone with the link can view it.
+import { CertQr } from "@/components/cert/CertQr";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Award, BadgeCheck } from "lucide-react";
@@ -64,6 +65,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-jade-50 px-3 py-1 text-xs font-bold text-jade-700">
               <BadgeCheck className="h-4 w-4" aria-hidden /> Verified by SkillSathi · ID {c.id.slice(0, 8).toUpperCase()}
             </p>
+          <CertQr path={`/certificate/lab/${c.id}`} />
           </div>
         </article>
         <div className="mt-6 flex justify-center print:hidden"><a href={`/certificate/lab/${c.id}/pdf`} className="btn btn-gold" data-testid="cert-pdf">Download PDF</a></div>

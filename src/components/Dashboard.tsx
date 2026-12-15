@@ -83,6 +83,15 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const weak = weakAreas(mastery)[0];
   const gym = subs ? gymSummary(courses, subs) : null;
   const recs: { href: string; icon: typeof Target; title: string; body: string; id: string }[] = [];
+  // Starting point from the confidence the learner chose for their current course.
+  const conf = current ? active.find((a) => a.courseSlug === current.slug)?.confidence : undefined;
+  if (current && conf) {
+    const meta = courseMeta(current.slug);
+    const nextL = learnStats(current.slug).next;
+    if (conf === "beginner" && nextL) recs.push({ href: learnHref(current.slug, nextL.id), icon: Sparkles, id: "dash-rec-start", title: p({ en: "Start with the basics", ur: "Bunyadi cheezon se shuru karein" }), body: p({ en: `You're new to ${current.name.en}: begin with "${nextL.title.en}".`, ur: `Aap ${current.name.ur} mein naye hain: "${nextL.title.ur}" se shuru karein.` }) });
+    else if (conf === "intermediate" && meta.lab) recs.push({ href: meta.lab.href, icon: Rocket, id: "dash-rec-lab", title: p({ en: `Practise in ${meta.lab.label.en}`, ur: `${meta.lab.label.ur} mein practice karein` }), body: p({ en: "You know the basics: build speed with realistic exercises.", ur: "Bunyad aap jaante hain: asal jaisi mashqon se raftaar barhayein." }) });
+    else if (conf === "advanced" && meta.project) recs.push({ href: meta.project.href, icon: Target, id: "dash-rec-final", title: p({ en: "Take on the final project", ur: "Final project karein" }), body: p({ en: `You're confident: prove it with "${meta.project.label.en}".`, ur: `Aap ko aitmaad hai: "${meta.project.label.ur}" se sabit karein.` }) });
+  }
   if (gym && gym.missed.length > 0) recs.push({ href: "/gym", icon: Dumbbell, id: "dash-gym", title: p({ en: "Fix your mistakes", ur: "Apni ghaltiyan theek karein" }), body: p({ en: `${gym.missed.length} answers are waiting in the Mistake Gym.`, ur: `Mistake Gym mein ${gym.missed.length} jawab intezar mein.` }) });
   else if (weak) recs.push({ href: "/gym", icon: Target, id: "dash-gym", title: p({ en: "Strengthen a weak area", ur: "Kamzor hissa mazboot karein" }), body: `${p(weak.module.title)} · ${weak.attemptedAvg}%` });
   recs.push({ href: "/weekly", icon: CalendarClock, id: "dash-weekly", title: p({ en: "This week's challenge", ur: "Is hafte ka challenge" }), body: p({ en: "A short real-world task using two skills.", ur: "Do skills wala chhota asal kaam." }) });
