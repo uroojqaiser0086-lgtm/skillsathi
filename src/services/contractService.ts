@@ -2,6 +2,7 @@
 // Freelancing Lab contracts (after a client replies): interview, negotiation, delivery,
 // revision, payment and review. The server decides every result; demo mode keeps the
 // returned contract in this browser.
+import { myUserId } from "@/lib/myUserId";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import { nextStreak, pkDate } from "@/lib/dates";
@@ -55,14 +56,14 @@ function demoAward(rows: { kind: string; ref: string; xp: number }[]): number {
 
 export async function listContracts(): Promise<Contract[]> {
   if (!isSupabaseMode) return demoFl((f) => f.contracts);
-  const { data, error } = await browserSupabase().from("freelance_contracts").select("*").order("updated_at", { ascending: false }).limit(100);
+  const { data, error } = await browserSupabase().from("freelance_contracts").select("*").eq("user_id", await myUserId()).order("updated_at", { ascending: false }).limit(100);
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({ id: r.id, proposalId: r.proposal_id, jobSlug: r.job_slug, stage: r.stage, state: r.state, rating: r.rating, earnings: Number(r.earnings_usd), createdAt: r.created_at, updatedAt: r.updated_at }));
 }
 
 export async function listSafety(): Promise<SafetyRow[]> {
   if (!isSupabaseMode) return demoFl((f) => f.safety);
-  const { data, error } = await browserSupabase().from("freelance_safety").select("job_slug, action, correct, created_at").limit(100);
+  const { data, error } = await browserSupabase().from("freelance_safety").select("job_slug, action, correct, created_at").eq("user_id", await myUserId()).limit(100);
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({ jobSlug: r.job_slug, action: r.action, correct: r.correct, createdAt: r.created_at }));
 }

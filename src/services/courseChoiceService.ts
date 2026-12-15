@@ -1,6 +1,7 @@
 "use client";
 // The courses a learner picked during onboarding (or later in Profile) and their self-reported
 // confidence per course. Used only to personalise suggestions; never for XP or completion.
+import { myUserId } from "@/lib/myUserId";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import type { Confidence, CourseChoice } from "@/lib/types";
@@ -8,7 +9,7 @@ import { withDemoUser } from "./demo/store";
 
 export async function listCourseChoices(): Promise<CourseChoice[]> {
   if (!isSupabaseMode) return withDemoUser((u) => (u.courses ?? []).map((c) => ({ ...c })));
-  const { data, error } = await browserSupabase().from("user_courses").select("course_slug, confidence, active").order("selected_at");
+  const { data, error } = await browserSupabase().from("user_courses").select("course_slug, confidence, active").eq("user_id", await myUserId()).order("selected_at");
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({ courseSlug: r.course_slug, confidence: r.confidence as Confidence, active: r.active }));
 }

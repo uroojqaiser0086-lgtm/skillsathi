@@ -83,10 +83,14 @@ async function callMentorAt(url: string | undefined, rawPayload: Record<string, 
   return { ...best, reply: cleaned || (lang === "ur" ? "Maazrat, jawab ghalat zubaan mein aaya. Dobara poochein." : "Sorry, the reply came back in the wrong language. Please ask again."), latencyMs: first.latencyMs + (second.latencyMs ?? 0) };
 }
 
+/** Never suggest made-up experience: learners must use honest proof. */
+export const HONESTY_RULE =
+  "HONESTY RULE: Never suggest claiming experience, clients, reviews, results or years of work the learner has not told you about. For proof, suggest honest options: samples they make, coursework, SkillSathi lab projects or a free practice piece.";
+
 /** Adds the language rule to the context the n8n prompt already includes, and makes lang explicit. */
 export function withLanguageRule(payload: Record<string, unknown>, lang: Lang): Record<string, unknown> {
   const ctx = typeof payload.context === "string" ? payload.context : "";
-  return { ...payload, lang, context: `${ctx}\n\n${languageInstruction(lang)}`.trim() };
+  return { ...payload, lang, context: `${ctx}\n\n${languageInstruction(lang)}\n${HONESTY_RULE}`.trim() };
 }
 
 async function postMentor(url: string | undefined, payload: Record<string, unknown>): Promise<MentorCall> {

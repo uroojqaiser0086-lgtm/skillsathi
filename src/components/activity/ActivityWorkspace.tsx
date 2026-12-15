@@ -111,7 +111,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
 
         <div className="min-w-0 space-y-3">
           {inst.items.map((it, i) => (
-            <ItemCard key={it.id} n={i + 1} it={it} value={answers[it.id]} onChange={(v) => set(it.id, v)} outcome={checked[it.id]} onCheck={() => setChecked((c) => ({ ...c, [it.id]: gradeItem(it, answers[it.id]) }))} onAsk={() => setMentor(it.id)} />
+            <ItemCard key={it.id} n={i + 1} it={it} value={answers[it.id]} onChange={(v) => set(it.id, v)} outcome={checked[it.id]} onCheck={() => setChecked((c) => ({ ...c, [it.id]: gradeItem(it, answers[it.id], { lab: act.lab }) }))} onAsk={() => setMentor(it.id)} />
           ))}
           <div className="rounded-xl border border-indigo-200 bg-white p-4">
             <button onClick={submit} disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60" data-testid="act-submit">

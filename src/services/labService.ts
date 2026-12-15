@@ -2,6 +2,7 @@
 // labService: Marketing Lab runs and the Sathi Marketing Mentor.
 // Supabase mode: runs are saved by the server route (/api/lab/runs) and read back with RLS.
 // Demo mode: the server only simulates; the run and its XP are kept in this browser.
+import { myUserId } from "@/lib/myUserId";
 import type { FbCampaignConfig } from "@content/lab";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
@@ -103,6 +104,7 @@ export async function listRuns(limit = 50): Promise<LabRunSummary[]> {
     const { data, error } = await browserSupabase()
       .from("lab_runs")
       .select("id, challenge_slug, business_slug, quality, goal_met, xp_awarded, created_at, spend:metrics->spend, conversions:metrics->conversions, roas:metrics->roas, reach:metrics->reach")
+      .eq("user_id", await myUserId())
       .order("created_at", { ascending: false })
       .limit(limit);
     if (error) throw new Error(error.message);

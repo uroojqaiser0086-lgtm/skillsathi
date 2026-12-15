@@ -1,5 +1,8 @@
 import "server-only";
 import { cleanPair } from "@/lib/langGuard";
+import { isFakeClaim } from "@/lib/quality/text";
+
+const HONEST_PROOF: Bi = { en: "Add honest proof: a sample you made, coursework or a SkillSathi lab project, with what it shows.", ur: "Imandar saboot shamil karein: apna banaya sample, coursework ya SkillSathi lab project, aur woh kya dikhata hai." };
 import type { Verdict } from "@/config/scoring";
 import { N8N_TIMEOUT_MS } from "@/config/marking";
 import type { Bi } from "@/lib/types";
@@ -87,7 +90,8 @@ export function parseN8nResponse(body: unknown): N8nMarking | null {
   if (conf < 0 || conf > 1) return null;
   if (!Array.isArray(b.shown) || !Array.isArray(b.fix)) return null;
   const shown = b.shown.map(toPair);
-  const fix = b.fix.map(toPair);
+  // Feedback must never tell a learner to claim experience they don't have: swap such tips for honest proof.
+  const fix = b.fix.map(toPair).map((x) => (x && (isFakeClaim(x.en) || isFakeClaim(x.ur)) ? HONEST_PROOF : x));
   if (shown.some((x) => !x) || fix.some((x) => !x)) return null;
   let follow: Bi | null = null;
   if (b.follow !== null && b.follow !== undefined) {

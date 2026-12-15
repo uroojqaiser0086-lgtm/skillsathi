@@ -3,6 +3,7 @@
 // Supabase mode: writes go through /api/freelance/* (the server cleans, scores and awards XP);
 // reads use the learner's own rows (RLS). Demo mode: the server only checks and scores; the
 // results and XP are kept in this browser.
+import { myUserId } from "@/lib/myUserId";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import { nextStreak, pkDate } from "@/lib/dates";
@@ -75,12 +76,12 @@ export async function loadState(): Promise<FlState> {
   }
   const sb = browserSupabase();
   const [p, g, s, pr, m, x] = await Promise.all([
-    sb.from("freelance_profiles").select("profile, completeness").maybeSingle(),
-    sb.from("freelance_gigs").select("*").order("updated_at", { ascending: false }),
-    sb.from("freelance_saved_jobs").select("job_slug, created_at").order("created_at", { ascending: false }),
-    sb.from("freelance_proposals").select("*").order("created_at", { ascending: false }).limit(100),
-    sb.from("freelance_messages").select("proposal_id, body, sender, visible_at").eq("sender", "client"),
-    sb.from("freelance_xp").select("kind, ref, xp, created_at").order("created_at", { ascending: false }),
+    sb.from("freelance_profiles").select("profile, completeness").eq("user_id", await myUserId()).maybeSingle(),
+    sb.from("freelance_gigs").select("*").eq("user_id", await myUserId()).order("updated_at", { ascending: false }),
+    sb.from("freelance_saved_jobs").select("job_slug, created_at").eq("user_id", await myUserId()).order("created_at", { ascending: false }),
+    sb.from("freelance_proposals").select("*").eq("user_id", await myUserId()).order("created_at", { ascending: false }).limit(100),
+    sb.from("freelance_messages").select("proposal_id, body, sender, visible_at").eq("user_id", await myUserId()).eq("sender", "client"),
+    sb.from("freelance_xp").select("kind, ref, xp, created_at").order("created_at", { ascending: false }).eq("user_id", await myUserId()),
   ]);
   const err = p.error ?? g.error ?? s.error ?? pr.error ?? m.error ?? x.error;
   if (err) throw new Error(err.message);
@@ -196,7 +197,7 @@ export function newRequestId(): string {
 /** Just the XP rows (for the daily goal on the SkillSathi home). */
 export async function listXp(): Promise<FlXpRow[]> {
   if (!isSupabaseMode) return demo((f) => f.xp);
-  const { data, error } = await browserSupabase().from("freelance_xp").select("kind, ref, xp, created_at").order("created_at", { ascending: false }).limit(200);
+  const { data, error } = await browserSupabase().from("freelance_xp").select("kind, ref, xp, created_at").order("created_at", { ascending: false }).limit(200).eq("user_id", await myUserId());
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({ kind: r.kind as string, ref: r.ref as string, xp: Number(r.xp), createdAt: r.created_at as string }));
 }

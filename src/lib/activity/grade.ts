@@ -6,7 +6,8 @@ import type { ActGrade, ActInstance, Activity, Answer, Answers, Item, ItemOutcom
 const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 export const normalise = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
 
-export function gradeItem(item: Item, ans: Answer | undefined): ItemOutcome {
+/** ctx.lab "freelance" adds platform-rule checks (off-platform payment, made-up experience). */
+export function gradeItem(item: Item, ans: Answer | undefined, ctx: { lab?: string } = {}): ItemOutcome {
   const base = { id: item.id, points: item.points };
   if (item.k === "choice") {
     const picked = new Set(Array.isArray(ans) ? (ans as string[]) : typeof ans === "string" && ans ? [ans] : []);
@@ -31,9 +32,9 @@ export function gradeItem(item: Item, ans: Answer | undefined): ItemOutcome {
     });
     let score = item.rules.reduce((a, r, i) => a + (notes[i].ok ? r.weight : 0), 0) / total;
     // Keywords aren't enough: rude or nonsensical text can't pass, however many rules it meets.
-    const issues = qualityIssues(t);
+    const issues = qualityIssues(t, { freelance: ctx.lab === "freelance" });
     if (issues.length) {
-      score = issues.includes("salad") ? 0 : Math.min(score, 0.5);
+      score = issues.includes("salad") || issues.includes("unsafe") ? 0 : Math.min(score, 0.5);
       return { ...base, score, ok: false, notes: [...issues.map((i) => ({ ok: false, msg: QUALITY_MSG[i] })), ...notes], blocker: QUALITY_MSG[issues[0]] };
     }
     if (n < item.minWords || n > item.maxWords) {
@@ -63,7 +64,7 @@ function safeTest(r: Rule, t: string) {
 }
 
 export function gradeActivity(act: Activity, inst: ActInstance, answers: Answers): ActGrade {
-  const items = inst.items.map((it) => gradeItem(it, answers[it.id]));
+  const items = inst.items.map((it) => gradeItem(it, answers[it.id], { lab: act.lab }));
   const earned = items.reduce((a, i) => a + i.score * i.points, 0);
   const possible = items.reduce((a, i) => a + i.points, 0);
   const percent = possible ? Math.round((earned / possible) * 100) : 0;

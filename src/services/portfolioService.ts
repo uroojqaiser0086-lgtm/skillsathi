@@ -1,6 +1,7 @@
 "use client";
 // My Portfolio: best attempts across every lab, freelancing results, and the public/private
 // settings. Reads are the learner's own rows; settings are saved through /api/portfolio.
+import { myUserId } from "@/lib/myUserId";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import type { Bi } from "@content/types";
@@ -33,7 +34,7 @@ export async function loadAllBest(): Promise<Record<string, Best>> {
       return fold(rows);
     });
   }
-  const { data, error } = await browserSupabase().from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").neq("lab", "learn").order("created_at", { ascending: false }).limit(3000);
+  const { data, error } = await browserSupabase().from("practice_attempts").select("lab, exercise_id, percent, passed, created_at").eq("user_id", await myUserId()).neq("lab", "learn").order("created_at", { ascending: false }).limit(3000);
   if (error) throw new Error(error.message);
   return fold((data ?? []) as Row[]);
 }
@@ -50,7 +51,7 @@ export async function loadPortfolio(): Promise<PortfolioSettings | null> {
       return null;
     }
   }
-  const { data, error } = await browserSupabase().from("portfolios").select("slug, is_public, headline, bio, hidden").maybeSingle();
+  const { data, error } = await browserSupabase().from("portfolios").select("slug, is_public, headline, bio, hidden").eq("user_id", await myUserId()).maybeSingle();
   if (error) throw new Error(error.message);
   return data ? { slug: data.slug, isPublic: data.is_public, headline: data.headline, bio: data.bio, hidden: data.hidden ?? [] } : null;
 }

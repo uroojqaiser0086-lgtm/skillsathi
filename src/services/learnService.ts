@@ -1,6 +1,7 @@
 // Learn lesson progress. Completion is stored as a passed practice attempt with lab "learn"
 // (XP once per lesson through record_practice_attempt). This is lesson completion only; mastery
 // still comes from the labs and graded practice.
+import { myUserId } from "@/lib/myUserId";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 
@@ -16,7 +17,7 @@ function demoDone(): string[] {
 
 export async function loadLearnDone(): Promise<Set<string>> {
   if (!isSupabaseMode) return new Set(demoDone());
-  const { data, error } = await browserSupabase().from("practice_attempts").select("exercise_id").eq("lab", "learn").eq("passed", true).limit(1000);
+  const { data, error } = await browserSupabase().from("practice_attempts").select("exercise_id").eq("user_id", await myUserId()).eq("lab", "learn").eq("passed", true).limit(1000);
   if (error) throw new Error(error.message);
   return new Set((data ?? []).map((r) => r.exercise_id as string));
 }

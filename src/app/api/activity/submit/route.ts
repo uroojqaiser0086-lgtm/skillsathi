@@ -26,7 +26,10 @@ export async function POST(req: Request) {
   const ctx = c.ctx;
   const inst = instanceFor(act, ctx.demo ? "demo" : ctx.userId, variant);
   // Grade only the version the page showed: if the page sent a fingerprint, it must match.
-  if (typeof body.fp === "string" && body.fp !== fingerprint(inst)) return json<ASubmitResponse>({ ok: false, code: "version_mismatch", message: { en: "This exercise changed since the page loaded, so it wasn't graded. Refresh the page and submit again (your answers are saved).", ur: "Page khulne ke baad yeh exercise badal gayi, is liye grade nahi hui. Page refresh karke dobara submit karein (aap ke jawab mehfooz hain)." } }, 409);
+  if (typeof body.fp === "string" && body.fp !== fingerprint(inst)) {
+    if (!ctx.demo) await ctx.admin.from("error_log").insert({ source: "activity", message: "version mismatch between page and server", user_id: ctx.userId, details: { activity: act.id, variant, page: body.fp, server: fingerprint(inst), ua: req.headers.get("user-agent")?.slice(0, 200) ?? null } });
+    return json<ASubmitResponse>({ ok: false, code: "version_mismatch", message: { en: "This exercise changed since the page loaded, so it wasn't graded. Refresh the page and submit again (your answers are saved).", ur: "Page khulne ke baad yeh exercise badal gayi, is liye grade nahi hui. Page refresh karke dobara submit karein (aap ke jawab mehfooz hain)." } }, 409);
+  }
   const answers = cleanAnswers(inst, body.answers);
   const g = gradeActivity(act, inst, answers);
   if (ctx.demo) return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });

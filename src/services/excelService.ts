@@ -3,6 +3,7 @@
 // Supabase mode: attempts are re-graded and stored by /api/excel/submit; reads use the learner's
 // own rows (RLS). Demo mode: the server grades; attempts and XP stay in this browser.
 // Drafts (the workbook in progress) autosave to this browser's storage.
+import { myUserId } from "@/lib/myUserId";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import { nextStreak, pkDate } from "@/lib/dates";
@@ -45,8 +46,8 @@ export async function loadExcelState(): Promise<XlState> {
   }
   const sb = browserSupabase();
   const [a, x] = await Promise.all([
-    sb.from("practice_attempts").select("exercise_id, percent, passed, created_at").eq("lab", "excel").order("created_at", { ascending: false }).limit(500),
-    sb.from("practice_xp").select("ref, xp, created_at").eq("lab", "excel"),
+    sb.from("practice_attempts").select("exercise_id, percent, passed, created_at").eq("user_id", await myUserId()).eq("lab", "excel").order("created_at", { ascending: false }).limit(500),
+    sb.from("practice_xp").select("ref, xp, created_at").eq("user_id", await myUserId()).eq("lab", "excel"),
   ]);
   if (a.error || x.error) throw new Error(a.error?.message ?? x.error?.message);
   return { progress: fold(a.data ?? []), xp: (x.data ?? []).map((r) => ({ ref: r.ref, xp: r.xp, createdAt: r.created_at })) };

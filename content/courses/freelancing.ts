@@ -490,8 +490,8 @@ export const freelancingCourse: CourseDef = {
               ur: "Phir do teen qadmon mein batayein aap kaise karenge, aur ek mutalliqa sample ya nateeja share karein. Mutalliqa ka matlab un ke kaam ke qareeb: restaurant ke liye khane ki photos, shaadi ka album nahi.",
             },
             {
-              en: "Finish with a timeline or price and a simple question that invites a reply, such as 'Do you have brand colours I should use?' Keep it under 150 words. Never copy and paste the same proposal to every job.",
-              ur: "Timeline ya price aur ek aasaan sawal par khatam karein jo jawab ki dawat de, jaise 'Kya aap ke brand colours hain jo main use karoon?' 150 alfaaz se kam rakhein. Har job par ek hi proposal copy paste na karein.",
+              en: "Finish with a timeline or price and a simple question that invites a reply, such as 'Do you have brand colours I should use?' Keep it to 80-150 words. Never copy and paste the same proposal to every job.",
+              ur: "Timeline ya price aur ek aasaan sawal par khatam karein jo jawab ki dawat de, jaise 'Kya aap ke brand colours hain jo main use karoon?' 80-150 alfaaz tak rakhein. Har job par ek hi proposal copy paste na karein.",
             },
           ],
           example: {

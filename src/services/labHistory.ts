@@ -1,6 +1,7 @@
 "use client";
 // Every practical-lab attempt (all labs), newest first, with what went wrong. Used by History
 // and the Mistake Gym. Supabase: the learner's own rows (RLS). Demo: this browser's store.
+import { myUserId } from "@/lib/myUserId";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import type { Bi } from "@content/types";
@@ -21,7 +22,7 @@ export async function loadLabAttempts(limit = 300): Promise<LabAttempt[]> {
       return rows.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
     });
   }
-  const { data, error } = await browserSupabase().from("practice_attempts").select("lab, exercise_id, percent, passed, created_at, result").neq("lab", "learn").order("created_at", { ascending: false }).limit(limit);
+  const { data, error } = await browserSupabase().from("practice_attempts").select("lab, exercise_id, percent, passed, created_at, result").eq("user_id", await myUserId()).neq("lab", "learn").order("created_at", { ascending: false }).limit(limit);
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({ id: r.exercise_id, lab: r.lab, percent: r.percent, passed: r.passed, at: r.created_at, misses: r.passed ? [] : missesFrom(r.result) }));
 }

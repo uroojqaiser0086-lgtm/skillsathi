@@ -1,6 +1,7 @@
 "use client";
 // Build and save your avatar. Locked items show how to earn them; once earned they stay unlocked
 // (saved in preferences.avatarUnlocked) even if progress data changes later.
+import { myUserId } from "@/lib/myUserId";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Lock, RotateCcw } from "lucide-react";
 import { isSupabaseMode } from "@/lib/mode";
@@ -26,7 +27,7 @@ export function AvatarBuilder() {
       const weeklies = Object.values(best).filter((b) => b.id.startsWith("wk-") && b.passed).length;
       let certificates = 0;
       if (isSupabaseMode) {
-        const { count } = await browserSupabase().from("certificates").select("id", { count: "exact", head: true });
+        const { count } = await browserSupabase().from("certificates").select("id", { count: "exact", head: true }).eq("user_id", await myUserId());
         certificates = count ?? 0;
       }
       const now = earnedUnlocks({ capstones, certificates, longestStreak: stats?.longestStreak ?? 0, totalXp: stats?.totalXp ?? 0, weeklies });

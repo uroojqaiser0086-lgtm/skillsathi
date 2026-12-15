@@ -59,9 +59,11 @@ export function FreelanceProvider({ children }: { children: ReactNode }) {
       setState(await svc.loadState());
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      // Never show a raw database error: log it, and show a plain message.
+      console.error("[freelance] could not load the lab", e);
+      setError(p({ en: "We couldn't load your Freelancing Lab. Check your internet and try again. If it keeps happening, sign out and sign back in.", ur: "Aap ki Freelancing Lab load nahi ho saki. Internet check karke dobara koshish karein. Agar baar baar ho to sign out karke dobara sign in karein." }));
     }
-  }, []);
+  }, [p]);
 
   useEffect(() => {
     if (user) reload();
