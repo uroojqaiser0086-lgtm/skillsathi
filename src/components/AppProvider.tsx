@@ -1,6 +1,7 @@
 "use client";
 // App-wide state: language, signed-in user, profile, stats, lesson progress and usage.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { LEARN_BASE, mergeLearn, setLearnCatalog, type LessonRow, type ModuleRow } from "@content/learn";
 import { isSupabaseMode } from "@/lib/mode";
 import { browserSupabase } from "@/lib/supabase/client";
 import { translate, pick, type DictKey } from "@/lib/i18n";
@@ -33,6 +34,9 @@ type AppState = {
   setAdminPreview: (on: boolean) => void;
   /** public app settings from the admin console */
   appSettings: AppSettings;
+  /** bumps when admin-edited Learn content has been merged in (re-render readers of @content/learn) */
+  learnVersion: number;
+  learnReady: boolean;
 };
 
 export type AppSettings = { sequentialLessons: Record<string, boolean>; defaultTheme: string; askSathi: boolean };
@@ -177,6 +181,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
   const adminPreview = Boolean(profile?.isAdmin && previewCookie);
 
+  // Learn catalogue: code lessons + admin edits (published; drafts too for admins in preview).
+  const [learnVersion, setLearnVersion] = useState(0);
+  const [learnReady, setLearnReady] = useState(!isSupabaseMode);
+  useEffect(() => {
+    if (!isSupabaseMode) return;
+    let live = true;
+    (async () => {
+      const sb = browserSupabase();
+      const [m, l] = await Promise.all([
+        sb.from("learn_modules").select("id, course_slug, title, blurb, sort, status"),
+        sb.from("learn_lessons").select("id, course_slug, module_id, sort, status, data"),
+      ]);
+      if (!live) return;
+      if (!m.error && !l.error && ((m.data ?? []).length || (l.data ?? []).length)) {
+        setLearnCatalog(mergeLearn((m.data ?? []) as ModuleRow[], (l.data ?? []) as LessonRow[], adminPreview));
+      } else {
+        setLearnCatalog(LEARN_BASE);
+      }
+      setLearnVersion((v) => v + 1);
+      setLearnReady(true);
+    })().catch(() => setLearnReady(true));
+    return () => {
+      live = false;
+    };
+  }, [user?.id, adminPreview]);
+
   const setLang = useCallback(
     (l: Lang) => {
       setLangState(l);
@@ -227,8 +257,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       adminPreview,
       setAdminPreview,
       appSettings,
+      learnVersion,
+      learnReady,
     }),
-    [ready, user, profile, stats, progress, usage, loadError, lang, setLang, refresh, signOut, appearance, setAppearance, savePreferences, adminPreview, setAdminPreview, appSettings],
+    [ready, user, profile, stats, progress, usage, loadError, lang, setLang, refresh, signOut, appearance, setAppearance, savePreferences, adminPreview, setAdminPreview, appSettings, learnVersion, learnReady],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

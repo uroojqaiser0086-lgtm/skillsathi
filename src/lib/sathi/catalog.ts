@@ -1,7 +1,7 @@
 // What Ask Sathi is allowed to recommend: real Learn lessons and real practice pages only.
 // The model refers to them with tokens like [[lesson:le-xl-6-what]] or [[page:/excel-lab]];
 // the app turns valid tokens into links and drops anything that doesn't exist.
-import { allLessons, lessonHref } from "@content/learn";
+import { allLessons, lessonHref, type LearnCourse } from "@content/learn";
 
 export const SATHI_PAGES: { path: string; en: string }[] = [
   { path: "/dashboard", en: "Home" },
@@ -20,8 +20,8 @@ export const SATHI_PAGES: { path: string; en: string }[] = [
   { path: "/settings", en: "Settings (theme, dark mode, courses)" },
 ];
 
-export function catalogText(courses?: string[]): string {
-  const lessons = allLessons().filter((x) => !courses?.length || courses.includes(x.course));
+export function catalogText(courses?: string[], cat?: LearnCourse[]): string {
+  const lessons = allLessons(cat).filter((x) => !courses?.length || courses.includes(x.course));
   return [
     "LESSONS (cite as [[lesson:ID]]):",
     ...lessons.map((x) => `- ${x.lesson.id}: ${x.lesson.title.en} (${x.course}, module "${x.module.title.en}")`),
@@ -33,9 +33,9 @@ export function catalogText(courses?: string[]): string {
 export type SathiLink = { kind: "lesson" | "page"; href: string; label: { en: string; ur: string } };
 
 /** Replace valid tokens with numbered markers and return the links; invalid tokens are removed. */
-export function resolveTokens(reply: string): { text: string; links: SathiLink[] } {
+export function resolveTokens(reply: string, cat?: LearnCourse[]): { text: string; links: SathiLink[] } {
   const links: SathiLink[] = [];
-  const lessons = new Map(allLessons().map((x) => [x.lesson.id, x]));
+  const lessons = new Map(allLessons(cat).map((x) => [x.lesson.id, x]));
   const text = reply.replace(/\[\[(lesson|page):([^\]\s]{1,80})\]\]/g, (_m, kind: string, ref: string) => {
     if (kind === "lesson") {
       const x = lessons.get(ref);

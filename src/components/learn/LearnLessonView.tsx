@@ -30,7 +30,7 @@ function H({ icon: Icon, children }: { icon: typeof Target; children: React.Reac
 }
 
 export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; lessonId: string }) {
-  const { p, refresh, adminPreview } = useApp();
+  const { p, refresh, adminPreview, learnReady } = useApp();
   const course = learnFor(courseSlug);
   const flat = useMemo(() => course?.modules.flatMap((m) => m.lessons.map((l) => ({ m, l }))) ?? [], [course]);
   const idx = flat.findIndex((x) => x.l.id === lessonId);
@@ -47,6 +47,7 @@ export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; 
     loadLearnDone().then((s) => setDone(s.has(lessonId))).catch(() => {});
   }, [lessonId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if ((!course || !cur) && !learnReady) return <div className="card mx-auto h-64 max-w-3xl animate-pulse" aria-busy="true" />;
   if (!course || !cur) return <p className="card p-6">{p({ en: "Lesson not found.", ur: "Lesson nahi mila." })}</p>;
   const l: LearnLesson = cur.l;
   const allRight = l.checks.every((c, i) => picked[i] === c.correct);

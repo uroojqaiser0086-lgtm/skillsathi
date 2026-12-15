@@ -12,6 +12,7 @@ import { askSathiConfigured, callAskSathi } from "@/lib/server/mentor";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 import { catalogText, resolveTokens } from "@/lib/sathi/catalog";
 import { allLessons } from "@content/learn";
+import { getLearnCatalog } from "@/lib/server/learnCatalog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +48,8 @@ export async function POST(req: Request) {
 
   const active = (courses ?? []).filter((x) => x.active);
   const passed = new Set((attempts ?? []).filter((a) => a.passed).map((a) => a.exercise_id));
-  const lessons = allLessons();
+  const cat = await getLearnCatalog(false);
+  const lessons = allLessons(cat);
   const perCourse = active.map((x) => {
     const mine = lessons.filter((l) => l.course === x.course_slug);
     const done = mine.filter((l) => passed.has(l.lesson.id)).length;
@@ -64,7 +66,7 @@ export async function POST(req: Request) {
     `LEARNER: first name ${String(prof?.full_name ?? "").split(" ")[0] || "learner"}; goals: ${(prof?.learning_goals ?? []).join(", ") || "not set"}.`,
     `SELECTED COURSES (self-reported confidence, not mastery):\n${perCourse.join("\n") || "- none selected yet"}`,
     `PRACTICAL LABS: ${labs}.`,
-    catalogText(active.length ? active.map((x) => x.course_slug) : undefined),
+    catalogText(active.length ? active.map((x) => x.course_slug) : undefined, cat),
   ].join("\n\n");
 
   const call = await callAskSathi({ question, lang, mode: "chat", context: contextText, history });
@@ -79,6 +81,6 @@ export async function POST(req: Request) {
   const outputTokens = Math.round((call.meta.outputChars ?? call.reply.length) / 4);
   const cost = costOf(inputTokens, outputTokens);
   await admin.from("ai_evaluation_logs").insert({ user_id: userId, feature: "tutor", reservation_id: requestId, status: "success", model: AI_MODEL_NAME, tokens: inputTokens + outputTokens, input_tokens: inputTokens, output_tokens: outputTokens, tokens_estimated: true, estimated_cost: cost.commercialCost, actual_cost: cost.actualCost, commercial_cost_est: cost.commercialCost, latency_ms: call.latencyMs, prompt_version: call.meta.promptVersion, n8n_execution_id: call.meta.executionId });
-  const { text, links } = resolveTokens(call.reply);
+  const { text, links } = resolveTokens(call.reply, cat);
   return json({ ok: true, reply: text, links });
 }

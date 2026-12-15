@@ -3,6 +3,7 @@
 // re-checked here against the lesson in code, so the browser can't mark a lesson done on its own.
 // XP is paid once per lesson (record_practice_attempt, lab "learn"). Admin Preview records nothing.
 import { findLesson } from "@content/learn";
+import { getLearnCatalog } from "@/lib/server/learnCatalog";
 import { isAdminPreview } from "@/lib/server/preview";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   const b = await readBody(req, 5_000);
   if (!b.ok) return b.res;
   const id = typeof b.body.lessonId === "string" ? b.body.lessonId : "";
-  const found = findLesson(id);
+  const found = findLesson(id, await getLearnCatalog(false));
   const answers = Array.isArray(b.body.answers) ? b.body.answers : [];
   if (!found || answers.length !== found.lesson.checks.length) return json({ ok: false, code: "bad_request", message: MSG.bad }, 400);
   const allRight = found.lesson.checks.every((c, i) => answers[i] === c.correct);

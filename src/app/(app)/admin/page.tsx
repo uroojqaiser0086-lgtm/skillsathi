@@ -15,6 +15,8 @@ import { ConfirmSubmit, PreviewSwitch } from "@/components/admin/AdminClient";
 import { resolveReview } from "./actions";
 import { AdminAccess, CourseMonitor, CoursesAdmin, StudentDetail } from "./course-admin";
 import { SubmissionDetail, SubmissionsList } from "./grading-admin";
+import { ContentEditor } from "./content-admin";
+import { InviteUserForm } from "@/components/admin/UserManageForms";
 import { createAnnouncement, deleteAnnouncement, setAnnouncementActive, setCourseDifficulty, setDefaultTheme, setSequential, setSwitch, setUserAdmin, setUserPlan, setUserSuspended } from "./console-actions";
 
 export const dynamic = "force-dynamic";
@@ -67,7 +69,7 @@ const Stat = ({ k, v }: { k: string; v: string | number }) => (
 );
 const Sel = (props: React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...props} className="rounded-lg border-2 border-line bg-white p-1.5 text-sm text-ink" />;
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; u?: string; c?: string; sub?: string; verdict?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ s?: string; q?: string; u?: string; c?: string; sub?: string; verdict?: string; f?: string; edit?: string; lesson?: string; module?: string }> }) {
   if (!isSupabaseMode) return <Denied text="The admin console needs Supabase. It is not available in demo mode." />;
   const ctx = await requireAdmin();
   if (!ctx) return <Denied text="Your account does not have admin access." />;
@@ -90,9 +92,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <main className="min-w-0 flex-1 space-y-6">
         <h1 className="text-3xl font-extrabold">{SECTIONS.find(([k]) => k === s)![1]}</h1>
         {s === "overview" && <Overview ctx={ctx} />}
-        {s === "users" && (sp.u ? <StudentDetail ctx={ctx} id={sp.u} /> : <Users ctx={ctx} q={sp.q ?? ""} />)}
+        {s === "users" && (sp.u ? <StudentDetail ctx={ctx} id={sp.u} /> : <Users ctx={ctx} q={sp.q ?? ""} f={sp.f ?? ""} />)}
         {s === "admins" && <AdminAccess ctx={ctx} />}
-        {s === "courses" && (sp.c ? <CourseMonitor ctx={ctx} slug={sp.c} /> : <CoursesAdmin ctx={ctx} />)}
+        {s === "courses" && (sp.c ? (sp.edit ? <ContentEditor ctx={ctx} slug={sp.c} lessonId={sp.lesson} moduleId={sp.module} /> : <CourseMonitor ctx={ctx} slug={sp.c} />) : <CoursesAdmin ctx={ctx} />)}
         {s === "access" && <Access ctx={ctx} />}
         {s === "analytics" && <Analytics ctx={ctx} />}
         {s === "grading" && (sp.sub ? <SubmissionDetail ctx={ctx} id={sp.sub} /> : <><Grading ctx={ctx} /><SubmissionsList ctx={ctx} verdict={sp.verdict} q={sp.q} /></>)}
@@ -161,11 +163,15 @@ async function Overview({ ctx }: { ctx: AdminCtx }) {
   );
 }
 
-async function Users({ ctx, q }: { ctx: AdminCtx; q: string }) {
+async function Users({ ctx, q, f }: { ctx: AdminCtx; q: string; f: string }) {
   const { db } = ctx;
   let query = db.from("profiles").select("id, full_name, email, plan, is_admin, suspended, suspended_reason, created_at").order("created_at", { ascending: false }).limit(200);
   const term = q.replace(/[^\w@.\- ]/g, "").slice(0, 60);
   if (term) query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`);
+  if (f === "admins") query = query.eq("is_admin", true);
+  if (f === "suspended") query = query.eq("suspended", true);
+  if (f === "premium") query = query.eq("plan", "premium");
+  if (f === "free") query = query.eq("plan", "free");
   const [profiles, stats, usage, ai] = await Promise.all([
     query,
     db.from("user_statistics").select("user_id, total_xp, lessons_completed, current_streak, last_active_date"),
@@ -178,9 +184,11 @@ async function Users({ ctx, q }: { ctx: AdminCtx; q: string }) {
   for (const l of ai.rows) costBy.set(l.user_id, (costBy.get(l.user_id) ?? 0) + Number(l.commercial_cost_est ?? l.estimated_cost ?? 0));
   return (
     <Card title={`Learners (${profiles.data?.length ?? 0}${term ? ` matching "${term}"` : ""})`} sub="Suspending blocks all app APIs for that account; their work is kept. You can't change your own role or suspend yourself." id="admin-users">
+      <div className="mb-4 rounded-xl border-2 border-line p-3"><p className="mb-2 text-sm font-bold">Add a user</p><InviteUserForm /></div>
       <form className="mb-3 flex gap-2" action="/admin">
         <input type="hidden" name="s" value="users" />
         <input name="q" defaultValue={term} placeholder="Search name or email" className="input max-w-xs py-1.5" />
+        <Sel name="f" defaultValue={f} aria-label="Filter"><option value="">Everyone</option><option value="admins">Admins</option><option value="suspended">Suspended</option><option value="premium">Premium plan</option><option value="free">Free plan</option></Sel>
         <button className="btn btn-ghost btn-sm">Search</button>
       </form>
       <div className="overflow-x-auto">

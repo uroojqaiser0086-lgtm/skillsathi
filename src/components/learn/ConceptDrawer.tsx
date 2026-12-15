@@ -24,8 +24,8 @@ export function lessonsForExercise(exerciseId: string, extraTags: string[] = [])
 }
 
 export function ConceptDrawer({ exerciseId, tags = [] }: { exerciseId: string; tags?: string[] }) {
-  const { p } = useApp();
-  const items = useMemo(() => lessonsForExercise(exerciseId, tags), [exerciseId, tags]);
+  const { p, learnVersion } = useApp();
+  const items = useMemo(() => lessonsForExercise(exerciseId, tags), [exerciseId, tags, learnVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(0);
   if (!items.length) return null;

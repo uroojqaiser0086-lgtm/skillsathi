@@ -4,8 +4,10 @@ import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { courseCatalog, learnFor, learnLessonIds, lessonHref, type CatalogItem, type Level } from "@/lib/admin/courseCatalog";
 import type { AdminCtx } from "@/lib/server/adminGuard";
+import { getLearnCatalog } from "@/lib/server/learnCatalog";
 import { ConfirmSubmit } from "@/components/admin/AdminClient";
 import { GrantAdminForm, GrantAdminPrefilled, RevokeAdminForm } from "@/components/admin/AdminAccessForms";
+import { DeleteUserForm, EditProfileForm, ResetPasswordForm } from "@/components/admin/UserManageForms";
 import { setCourseStatus } from "./console-actions";
 
 type Bi = { en: string; ur: string };
@@ -68,7 +70,7 @@ type Progress = { learn: number; learnTotal: number; graded: number; gradedTotal
 
 async function progressFor(db: Db, userIds: string[] | null, course: Course, graded: Graded[]) {
   const cat = courseCatalog(course.slug);
-  const learnIds = learnLessonIds(course.slug);
+  const learnIds = learnLessonIds(course.slug, await getLearnCatalog(false));
   const gradedIds = graded.filter((g) => g.course_id === course.id).map((g) => g.id);
   const labIds = new Set(cat.exercises.map((e) => e.id));
   const scope = <T extends { in: (c: string, v: string[]) => T }>(q: T) => (userIds ? q.in("user_id", userIds) : q);
@@ -104,6 +106,7 @@ export async function CoursesAdmin({ ctx }: { ctx: AdminCtx }) {
   const { db } = ctx;
   const { courses, graded } = await loadCourses(db);
   const { data: picks } = await db.from("user_courses").select("course_slug, active").limit(20000);
+  const lcat = await getLearnCatalog(false);
   const rows = await Promise.all(
     courses.map(async (c) => {
       const { map } = await progressFor(db, null, c, graded);
@@ -118,8 +121,8 @@ export async function CoursesAdmin({ ctx }: { ctx: AdminCtx }) {
       <div className="grid gap-4 md:grid-cols-2" data-testid="admin-courses">
         {rows.map(({ c, vals, enrolled }) => {
           const cat = courseCatalog(c.slug);
-          const learn = learnFor(c.slug);
-          const lt = learnLessonIds(c.slug).length;
+          const learn = learnFor(c.slug, lcat);
+          const lt = learnLessonIds(c.slug, lcat).length;
           const avgLearn = vals.length ? Math.round(vals.reduce((a, v) => a + pct(v.learn, v.learnTotal), 0) / vals.length) : 0;
           return (
             <section key={c.id} className="card p-5">
@@ -154,7 +157,7 @@ export async function CourseMonitor({ ctx, slug }: { ctx: AdminCtx; slug: string
   const c = courses.find((x) => x.slug === slug);
   if (!c) return <Card title="Course not found"><Link href="/admin?s=courses" className="btn btn-ghost btn-sm">Back to courses</Link></Card>;
   const cat = courseCatalog(c.slug);
-  const learn = learnFor(c.slug);
+  const learn = learnFor(c.slug, await getLearnCatalog(false));
   const { data: picks } = await db.from("user_courses").select("user_id, confidence, active").eq("course_slug", c.slug).limit(20000);
   const { map, empty } = await progressFor(db, null, c, graded);
   const ids = [...new Set([...(picks ?? []).filter((p) => p.active).map((p) => p.user_id as string), ...map.keys()])];
@@ -178,6 +181,7 @@ export async function CourseMonitor({ ctx, slug }: { ctx: AdminCtx; slug: string
             <input type="hidden" name="slug" value={c.slug} />
             <Sel name="status" defaultValue={c.status} aria-label="Status"><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></Sel>
             <ConfirmSubmit confirm={`Change the status of ${c.slug}? Draft or archived hides it from learners (their work is kept).`}>Save status</ConfirmSubmit>
+            <Link href={`/admin?s=courses&c=${c.slug}&edit=1`} className="btn btn-primary btn-sm" data-testid="edit-lessons">Edit lessons</Link>
           </form>
         }>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -300,6 +304,11 @@ export async function StudentDetail({ ctx, id }: { ctx: AdminCtx; id: string }) 
           <Stat k="Language" v={p.preferred_language === "ur" ? "Roman Urdu" : "English"} />
         </div>
         {p.suspended && p.suspended_reason && <p className="mt-2 text-sm text-coral-700">Suspended: {p.suspended_reason}</p>}
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="rounded-xl border-2 border-line p-3"><p className="mb-2 text-sm font-bold">Edit profile</p><EditProfileForm id={p.id} name={p.full_name ?? ""} lang={p.preferred_language ?? "en"} /></div>
+          <div className="rounded-xl border-2 border-line p-3"><p className="mb-2 text-sm font-bold">Password</p><p className="mb-2 text-xs text-muted">Admins never see passwords. This emails the learner a secure reset link.</p><ResetPasswordForm id={p.id} email={p.email} /></div>
+          <div className="rounded-xl border-2 border-coral-200 p-3"><p className="mb-2 text-sm font-bold text-coral-700">Delete account</p>{p.id === ctx.adminId ? <p className="text-xs text-muted">You can&apos;t delete your own account here.</p> : <DeleteUserForm id={p.id} email={p.email} />}</div>
+        </div>
         <div className="mt-4 rounded-xl border-2 border-line p-3">
           <p className="text-sm font-bold">Admin access</p>
           <p className="text-sm text-muted">{p.is_admin ? "This person is an admin." : "This person is a learner."}</p>

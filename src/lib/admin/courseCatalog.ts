@@ -1,7 +1,7 @@
 // Everything a course contains, for the admin console: Learn lessons, lab exercises and challenges,
 // simulations and the final project, each with the page that opens it. Admins open them in
 // Admin Preview, so nothing is locked and nothing is recorded.
-import { learnFor, lessonHref } from "@content/learn";
+import { learnFor, lessonHref, type LearnCourse } from "@content/learn";
 import { EXCEL_EXERCISES } from "@content/excel-lab";
 import { DESIGN_EXERCISES } from "@content/design-lab";
 import { ACTIVITIES } from "@content/activities";
@@ -78,8 +78,8 @@ export function courseCatalog(slug: string): CourseCatalog {
   }
 }
 
-export function learnLessonIds(slug: string): string[] {
-  return learnFor(slug)?.modules.flatMap((m) => m.lessons.map((l) => l.id)) ?? [];
+export function learnLessonIds(slug: string, cat?: LearnCourse[]): string[] {
+  return learnFor(slug, cat)?.modules.flatMap((m) => m.lessons.map((l) => l.id)) ?? [];
 }
 
 export { learnFor, lessonHref };
