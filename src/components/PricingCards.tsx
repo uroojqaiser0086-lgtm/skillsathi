@@ -32,7 +32,7 @@ export function PricingCards() {
           return (
             <div
               key={id}
-              className={`card relative flex flex-col p-6 ${premium ? "border-gold-300 bg-gradient-to-b from-gold-50 to-white" : ""}`}
+              className={`card relative flex flex-col !rounded-[22px] p-7 ${premium ? "!border-jade-700 !bg-jade-700 text-white" : "bg-gradient-to-b from-white to-[#fff8e6] dark:from-transparent dark:to-transparent"}`}
               data-testid={`plan-${id}`}
             >
               {premium && (
@@ -40,13 +40,13 @@ export function PricingCards() {
                   <Crown className="h-3.5 w-3.5" aria-hidden /> Premium
                 </span>
               )}
-              <h3 className="text-2xl font-extrabold">{p(plan.name)}</h3>
-              <p className="mt-2 font-display text-3xl font-extrabold text-jade-700">{p(plan.priceLabel)}</p>
-              {plan.priceNote && <p className="mt-1 text-xs font-semibold text-gold-700">{p(plan.priceNote)}</p>}
+              <h3 className="text-2xl font-bold">{p(plan.name)}</h3>
+              <p className={`mt-2 font-display text-4xl font-bold tracking-[-0.04em] ${premium ? "text-white" : "text-jade-700"}`}>{p(plan.priceLabel)}</p>
+              {plan.priceNote && <p className={`mt-1 text-xs font-semibold ${premium ? "text-gold-200" : "text-gold-700"}`}>{p(plan.priceNote)}</p>}
               <ul className="mt-5 flex-1 space-y-2.5">
                 {plan.features.map((f) => (
                   <li key={f.en} className="flex items-start gap-2 text-sm">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-jade-600" aria-hidden />
+                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${premium ? "text-gold-300" : "text-jade-600"}`} aria-hidden />
                     {p(f)}
                   </li>
                 ))}
@@ -57,7 +57,7 @@ export function PricingCards() {
                     {t("signup")}
                   </Link>
                 ) : current ? (
-                  <div className="rounded-xl bg-jade-50 py-3 text-center text-sm font-bold text-jade-700">{t("currentPlan")}</div>
+                  <div className={`rounded-full py-3 text-center text-sm font-bold ${premium ? "bg-white/15 text-white" : "bg-jade-50 text-jade-700"}`}>{t("currentPlan")}</div>
                 ) : ALLOW_TEST_UPGRADE ? (
                   <button onClick={() => choose(id)} disabled={busy !== null} className={`btn w-full ${premium ? "btn-gold" : "btn-ghost"}`} data-testid={`choose-${id}`}>
                     {busy === id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}

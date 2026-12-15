@@ -322,11 +322,58 @@ html.dark .ss-ambient .amb { --op: .22 !important; }
 @keyframes aRise { 0% { transform: translateY(10px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-40px); opacity: 0; } }
 @keyframes aDraw { 0% { stroke-dashoffset: 120; } 50%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -120; } }
 
+
+/* ---------- homepage ---------- */
+.ss-hero-art { position: relative; aspect-ratio: 1 / 1.02; border-radius: 28px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 90% at 70% 15%, color-mix(in srgb, var(--teal-300) 55%, transparent) 0, transparent 60%), linear-gradient(160deg, var(--teal-700), var(--ink-0)); }
+.ss-hero-art::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); z-index: -1; }
+.ss-float { position: absolute; background: #fffbee; color: #14201f; border-radius: 14px; padding: 12px 14px; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .45); font-size: .82rem; animation: ssFloat 6s ease-in-out infinite; z-index: 2; }
+html.dark .ss-float { background: #172728; color: #ecf3ef; }
+@keyframes ssFloat { 50% { transform: translateY(-8px); } }
+.ss-tryq button { text-align: left; border: 1px solid rgb(122 85 8 / .26); background: #fff; padding: 7px 10px; border-radius: 8px; font: 500 .8rem var(--font-mono); cursor: pointer; min-height: 36px; color: #14201f; }
+.ss-tryq button.right { border-color: #2e9e5b; background: #e4f5ea; }
+.ss-tryq button.wrong { border-color: #d2453a; background: #fbe6e4; }
+.ss-paths { display: flex; gap: 10px; height: 440px; }
+.ss-path { --grow: 1; flex: var(--grow); min-width: 0; position: relative; border-radius: 22px; background: var(--ct); color: var(--ci); padding: 22px; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: flex .55s var(--ease), background .3s; text-decoration: none; border: 1px solid color-mix(in srgb, var(--cc) 22%, transparent); }
+.ss-path.on { --grow: 3.2; background: var(--cc); color: #fff; }
+.ss-path .p-vert { font: 700 1.45rem var(--font-display); letter-spacing: -.02em; margin-top: auto; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; transition: opacity .2s; }
+.ss-path.on .p-vert { opacity: 0; }
+.ss-path .p-body { opacity: 0; transform: translateY(10px); transition: opacity .3s .1s, transform .4s .1s var(--ease); position: absolute; left: 22px; right: 22px; bottom: 22px; pointer-events: none; }
+.ss-path.on .p-body { opacity: 1; transform: none; pointer-events: auto; }
+.ss-path .p-orbs { position: absolute; right: 22px; top: 64px; display: flex; gap: 10px; opacity: 0; transform: translateY(8px); transition: opacity .35s .15s, transform .45s .15s var(--ease); pointer-events: none; }
+.ss-path.on .p-orbs { opacity: 1; transform: none; }
+.ss-path .p-orbs .logo-orb:nth-child(2) { margin-top: 34px; }
+@media (max-width: 960px) {
+  .ss-paths { flex-direction: row; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+  .ss-paths::-webkit-scrollbar { display: none; }
+  .ss-path, .ss-path.on { flex: 0 0 82%; min-height: 380px; scroll-snap-align: start; background: var(--cc); color: #fff; }
+  .ss-path .p-vert { display: none; }
+  .ss-path .p-body, .ss-path .p-orbs { opacity: 1; transform: none; pointer-events: auto; }
+}
+.ss-howstep { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 16px; border-radius: 16px; border: 1px solid transparent; cursor: pointer; text-align: left; background: none; width: 100%; transition: background .25s, border-color .25s; }
+.ss-howstep .n { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font: 700 .9rem var(--font-mono); background: var(--color-white); border: 1px solid var(--color-line); }
+.ss-howstep[aria-selected="true"] { background: var(--color-white); border-color: var(--color-line); }
+.ss-howstep[aria-selected="true"] .n { background: var(--ink-0); color: #fff; border-color: var(--ink-0); }
+html.dark .ss-howstep[aria-selected="true"] .n { background: #ecf3ef; color: #0f1a1b; }
+.ss-gets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgb(122 85 8 / .12); border: 1px solid rgb(122 85 8 / .14); border-radius: 20px; overflow: hidden; }
+.ss-gets > div { position: relative; background: linear-gradient(160deg, #fffdf6 0%, #fff6de 100%); padding: 26px; }
+html.dark .ss-gets { background: var(--color-line); border-color: var(--color-line); }
+html.dark .ss-gets > div { background: var(--color-white); }
+@media (max-width: 900px) { .ss-gets { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .ss-gets { grid-template-columns: 1fr; } }
+.ss-gic { position: absolute; top: 22px; right: 22px; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--color-jade-600); background: color-mix(in srgb, var(--color-jade-600) 10%, #fff); border: 1px solid color-mix(in srgb, var(--color-jade-600) 18%, transparent); }
+html.dark .ss-gic { background: var(--color-sand); }
+.ss-gic svg { width: 20px; height: 20px; }
+.ss-teaser { border-radius: 28px; background: var(--ink-0); color: #ecf3ef; display: grid; grid-template-columns: 1fr 1.2fr; overflow: hidden; min-height: 380px; }
+@media (max-width: 900px) { .ss-teaser { grid-template-columns: 1fr; } }
+.ss-footer { border-top: 1px solid rgb(122 85 8 / .14); background: linear-gradient(180deg, rgba(255, 243, 210, 0) 0%, rgba(247, 199, 90, .22) 100%); }
+html.dark .ss-footer { background: none; border-color: var(--color-line); }
+
 /* ---------- reduced motion: OS setting OR the in-app toggle ---------- */
 @media (prefers-reduced-motion: reduce) {
   .rv { opacity: 1 !important; transform: none !important; }
   .ss-hero h1 .w { opacity: 1; transform: none; animation: none; }
-  .ss-ambient .amb > .amb-f, .ss-how::before, html body::after, .logo-orb.float { animation: none; }
+  .ss-ambient .amb > .amb-f, .ss-how::before, html body::after, .logo-orb.float, .ss-float { animation: none; }
 }
 html[data-rm] *, html[data-rm] *::before, html[data-rm] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 html[data-rm] .rv { opacity: 1 !important; transform: none !important; }
