@@ -1,4 +1,5 @@
 "use client";
+import { countText } from "@/lib/plural";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Lightbulb, Lock, MapPin, Sparkles, Target } from "lucide-react";
 import { lessonStates } from "@/lib/path";
@@ -41,7 +42,7 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
           <Clock className="h-4 w-4" aria-hidden /> {lesson.minutes} {t("minutes")}
         </span>
         <span>
-          · {lesson.exerciseCount} {t("exercises")}
+          · {p(countText(lesson.exerciseCount, "exercise"))}
         </span>
         {state === "completed" && (
           <span className="inline-flex items-center gap-1 font-bold text-jade-700">

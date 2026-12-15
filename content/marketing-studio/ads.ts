@@ -2,7 +2,7 @@
 // budget split). Numbers are generated from a seed so every attempt is different.
 import type { Activity, Check } from "@/lib/activity/types";
 import { B } from "@/lib/activity/grade";
-import { pickBiz, rand } from "./strategy";
+import { aProduct, pickBiz, rand } from "./strategy";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const pk = (n: number) => `Rs ${Math.round(n).toLocaleString("en-US")}`;
@@ -40,7 +40,7 @@ export const M7: Activity = {
     const cpaB = Math.round(S.spend[1] / S.conv[1]);
     return {
       business: b.name,
-      brief: { en: `${b.name} tested two ads for ${b.product}: A (product photo with price) and B (funny Reel). The goal is purchases, not clicks.`, ur: `${b.name} ne ${b.product} ke liye do ads test kiye: A (qeemat ke saath product photo) aur B (mazahiya Reel). Maqsad khareedari hai, clicks nahi.` },
+      brief: { en: `${b.name} tested two ads for ${aProduct(b)}: A (product photo with price) and B (funny Reel). The goal is purchases, not clicks.`, ur: `${b.name} ne ${b.product} ke liye do ads test kiye: A (qeemat ke saath product photo) aur B (mazahiya Reel). Maqsad khareedari hai, clicks nahi.` },
       blocks: [{ k: "table", title: B("Test results (same audience, same dates)", "Test ke nataij (wahi audience, wahi dates)"), head: ["Ad", "Impressions", "Clicks", "Purchases", "Spend"], rows: [["A: photo + price", S.imp[0], S.clicks[0], S.conv[0], pk(S.spend[0])], ["B: funny Reel", S.imp[1], S.clicks[1], S.conv[1], pk(S.spend[1])]] }],
       items: [
         { k: "number", id: "ctrA", q: B("CTR of ad A (%)", "Ad A ka CTR (%)"), answer: ctrA, tol: 0.06, unit: "%", explain: { en: `CTR = clicks ÷ impressions × 100 = ${S.clicks[0]} ÷ ${S.imp[0]} × 100 = ${ctrA}%.`, ur: `CTR = clicks ÷ impressions × 100 = ${ctrA}%.` }, points: 2, tag: "ads" },
@@ -87,7 +87,7 @@ export const M8: Activity = {
     const worst = rates.map((x, i) => x / bench[i]).reduce((a, x, i, arr) => (x < arr[a] ? i : a), 0);
     return {
       business: b.name,
-      brief: { en: `${b.name} spent Rs 25,000 on a campaign for ${b.product} but sales are disappointing. Here is the funnel and typical benchmarks for similar Pakistani shops.`, ur: `${b.name} ne ${b.product} campaign par Rs 25,000 kharch kiye magar sales mayoos kun hain. Yeh funnel aur milte julte Pakistani shops ke aam benchmarks hain.` },
+      brief: { en: `${b.name} spent Rs 25,000 on a campaign for ${aProduct(b)} but sales are disappointing. Here is the funnel and typical benchmarks for similar Pakistani shops.`, ur: `${b.name} ne ${b.product} campaign par Rs 25,000 kharch kiye magar sales mayoos kun hain. Yeh funnel aur milte julte Pakistani shops ke aam benchmarks hain.` },
       blocks: [
         { k: "table", title: B("Funnel", "Funnel"), head: ["Stage", "People", "Typical step rate"], rows: [["Saw the ad (reach)", reach.toLocaleString("en-US"), "-"], ["Clicked", clicks.toLocaleString("en-US"), "about 1.2% of reach"], ["Landing page loaded", land.toLocaleString("en-US"), "about 75% of clicks"], ["Added to cart / started WhatsApp order", cart.toLocaleString("en-US"), "about 8% of visitors"], ["Purchased", buy.toLocaleString("en-US"), "about 35% of carts"]] },
       ],

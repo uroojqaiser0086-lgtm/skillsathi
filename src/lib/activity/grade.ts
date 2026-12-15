@@ -1,5 +1,6 @@
 // Grading for practice activities, plus helpers to write rules.
 import type { Bi } from "@content/types";
+import { QUALITY_MSG, qualityIssues } from "@/lib/quality/text";
 import type { ActGrade, ActInstance, Activity, Answer, Answers, Item, ItemOutcome, Rule } from "./types";
 
 const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
@@ -29,6 +30,12 @@ export function gradeItem(item: Item, ans: Answer | undefined): ItemOutcome {
       return { ok, msg: ok ? r.label : r.fix };
     });
     let score = item.rules.reduce((a, r, i) => a + (notes[i].ok ? r.weight : 0), 0) / total;
+    // Keywords aren't enough: rude or nonsensical text can't pass, however many rules it meets.
+    const issues = qualityIssues(t);
+    if (issues.length) {
+      score = issues.includes("salad") ? 0 : Math.min(score, 0.5);
+      return { ...base, score, ok: false, notes: [...issues.map((i) => ({ ok: false, msg: QUALITY_MSG[i] })), ...notes], blocker: QUALITY_MSG[issues[0]] };
+    }
     if (n < item.minWords || n > item.maxWords) {
       score *= 0.7;
       notes.push({ ok: false, msg: n < item.minWords ? { en: `Too short: write at least ${item.minWords} words.`, ur: `Bohat mukhtasar: kam az kam ${item.minWords} alfaz.` } : { en: `Too long: keep it under ${item.maxWords} words. Longer isn't better.`, ur: `Bohat lamba: ${item.maxWords} alfaz se kam rakhein. Lamba behtar nahi.` } });
@@ -60,7 +67,8 @@ export function gradeActivity(act: Activity, inst: ActInstance, answers: Answers
   const earned = items.reduce((a, i) => a + i.score * i.points, 0);
   const possible = items.reduce((a, i) => a + i.points, 0);
   const percent = possible ? Math.round((earned / possible) * 100) : 0;
-  return { items, earned: Math.round(earned * 10) / 10, possible, percent, passed: percent >= act.passMark };
+  const blocked = items.some((i) => i.blocker);
+  return { items, earned: Math.round(earned * 10) / 10, possible, percent, passed: percent >= act.passMark && !blocked, ...(blocked ? { blocked: true } : {}) };
 }
 
 /** Keeps only answers for known items, with size limits (server side). */

@@ -327,7 +327,7 @@ export function AdSetStep({ config, update, business, challenge, issues }: StepP
             </Field>
           </div>
           <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700" data-testid="budget-summary">
-            {p({ en: `Duration: ${days} days. Total budget: `, ur: `Muddat: ${days} din. Kul budget: ` })}
+            {p({ en: `Duration: ${days} ${days === 1 ? "day" : "days"}. Total budget: `, ur: `Muddat: ${days} din. Kul budget: ` })}
             <strong>{fmtPkr(total)}</strong>
             {days > 0 && p({ en: ` (about ${fmtPkr(total / days)} a day)`, ur: ` (taqreeban ${fmtPkr(total / days)} rozana)` })}
             {challenge.maxTotalBudget && (
@@ -644,7 +644,7 @@ export function ReviewStep({ config, business, challenge, issues, onEdit, onLaun
   const row = (k: string, v: string) => (
     <div className="flex flex-wrap justify-between gap-x-4 border-b border-slate-100 py-1.5 text-sm last:border-0">
       <span className="text-slate-500">{k}</span>
-      <span className="text-right font-semibold text-slate-900">{v}</span>
+      <span className="min-w-0 break-words text-right font-semibold text-slate-900 [overflow-wrap:anywhere]">{v}</span>
     </div>
   );
   const block = (lvl: "campaign" | "adset" | "ad", title: string, rows: [string, string][]) => {

@@ -17,6 +17,8 @@ export type LabRunResponse =
       goalMet: boolean;
       xpAwarded: number;
       duplicate: boolean;
+      /** Admin Preview: nothing was saved. */
+      preview?: boolean;
     }
   | { ok: false; code: "unauthorized" | "bad_request" | "invalid_campaign" | "save_failed"; message: Bi; issues?: Issue[] };
 

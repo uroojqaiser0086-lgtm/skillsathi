@@ -3,7 +3,7 @@ import type { Bi } from "@content/types";
 import type { Grade } from "./exercise";
 import type { Workbook } from "./engine";
 
-export type SubmitRequest = { exerciseId: string; variant: number; workbook: Workbook; insight?: string };
+export type SubmitRequest = { exerciseId: string; variant: number; workbook: Workbook; insight?: string; fp?: string };
 export type SubmitResponse =
   | { ok: true; certificateId?: string | null; preview?: boolean; grade: Grade; xpAwarded: number; bestPercent: number; attempts: number; previousPercent: number | null }
   | { ok: false; code: string; message: Bi };

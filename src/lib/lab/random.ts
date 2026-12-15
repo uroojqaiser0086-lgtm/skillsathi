@@ -27,3 +27,20 @@ export function rng(seed: number): () => number {
 export function jitter(next: () => number, spread: number): number {
   return 1 - spread + next() * 2 * spread;
 }
+
+/** Short fingerprint of a generated exercise, so the server can confirm it grades the version the page shows. */
+export const fingerprint = (o: unknown): string => hash32(JSON.stringify(o)).toString(36);
+
+/**
+ * Deterministic shuffle (Fisher-Yates). Use this instead of `arr.sort(() => r() - 0.5)`:
+ * a random comparator gives different orders in different JavaScript engines (Safari, Firefox,
+ * Chrome, the server), so the page and the server could build different exercise versions.
+ */
+export function shuffle<T>(arr: readonly T[], r: () => number): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}

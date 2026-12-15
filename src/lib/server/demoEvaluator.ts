@@ -3,6 +3,7 @@
 // Excel formulas and keyword rubrics, and names the exact mistake it found.
 import type { Bi, FormulaCriteria, Rubric } from "@content/types";
 import type { Verdict } from "@/config/scoring";
+import { QUALITY_MSG, qualityIssues } from "@/lib/quality/text";
 
 export type EvaluableExercise = {
   type: string;
@@ -174,6 +175,11 @@ function evalRubric(r: Rubric | undefined, answer: string): EvalResult {
   const words = text.split(/\s+/).filter(Boolean).length;
   if (words === 0) {
     return { verdict: "incorrect", confidence: 1, shown: [bi("The answer is empty.", "Jawab khaali hai.")], fix: [bi("Write a few sentences.", "Kuch jumle likhein.")], follow: null };
+  }
+  // Keywords alone can't make an answer right: rude, dismissive or word-salad answers fail first.
+  const issues = qualityIssues(answer, { dismissive: true });
+  if (issues.length) {
+    return { verdict: "incorrect", confidence: 0.9, shown: issues.map((i) => QUALITY_MSG[i]), fix: [bi("Answer the question in your own words, in full sentences.", "Sawal ka jawab apne alfaz mein, poore jumlon mein likhein.")], follow: null };
   }
   const hit = r.points.filter((p) => p.any.some((k) => text.includes(k)));
   const miss = r.points.filter((p) => !hit.includes(p));

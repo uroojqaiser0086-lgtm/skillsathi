@@ -1,7 +1,9 @@
 // Marketing Lab expansion, part 2: community management (inbox triage, replies, crisis).
+import { shuffle } from "@/lib/lab/random";
 import type { Activity, Rule } from "@/lib/activity/types";
 import { B, has, not, rule } from "@/lib/activity/grade";
-import { pickBiz, rand, type MBiz } from "./strategy";
+import { isRude } from "@/lib/quality/text";
+import { COMPLAINTS, pickBiz, rand, type MBiz } from "./strategy";
 
 const NAMES = ["Ayesha", "Bilal", "Hira", "Usman", "Zainab", "Fahad", "Mahnoor", "Saad"];
 
@@ -12,7 +14,7 @@ export function replyRules(name: string, issue: string[], needDm: boolean): Rule
     rule("issue", 2, B("Mentions the actual problem", "Asal masla ka zikr"), B(`Show you read it: mention ${issue[0]}.`, `Dikhayein ke parha: ${issue[0]} ka zikr karein.`), has(...issue)),
     rule("next", 2, B("Gives a clear next step", "Wazeh agla qadam"), B("Say what happens next (refund, replacement, call back, by when).", "Batayein aage kya hoga (refund, badal, call back, kab tak)."), has("refund", "replace", "exchange", "call", "send", "fix", "today", "tomorrow", "within", "hours", "will", "arrange", "check")),
     ...(needDm ? [rule("dm", 2, B("Moves private details to DM", "Private tafseel DM mein"), B("Ask them to DM / WhatsApp their order number: never ask for phone numbers or addresses in public comments.", "Order number DM / WhatsApp karne ko kahein: public comments mein phone ya address kabhi na maangein."), has("dm", "inbox", "message us", "direct message", "whatsapp", "private"))] : []),
-    rule("calm", 2, B("Calm, no blame", "Pursukoon, ilzam nahi"), B("Remove blaming words ('your fault', 'you should have', 'not our problem').", "Ilzam wale alfaz hatayein ('aap ki ghalti', 'aap ko chahiye tha', 'hamara masla nahi')."), not(has("your fault", "you should have", "not our problem", "read the description", "aap ki ghalti", "liar", "fake"))),
+    rule("calm", 2, B("Calm, no blame", "Pursukoon, ilzam nahi"), B("Remove blaming words ('your fault', 'you should have', 'not our problem').", "Ilzam wale alfaz hatayein ('aap ki ghalti', 'aap ko chahiye tha', 'hamara masla nahi')."), (t) => !isRude(t) && !has("your fault", "you should have", "not our problem", "read the description", "aap ki ghalti", "liar", "fake")(t)),
   ];
 }
 
@@ -34,8 +36,8 @@ export const M5: Activity = {
   make(seed) {
     const b = pickBiz(seed);
     const r = rand(seed, "m5");
-    const n = [...NAMES].sort(() => r() - 0.5);
-    const late = b.id === "tikka" || b.id === "khoya" ? "order arrived 2 hours late and cold" : "parcel arrived damaged and 5 days late";
+    const n = shuffle(NAMES, r);
+    const late = COMPLAINTS[b.id].inbox;
     const msgs = [
       { id: "q", from: n[0], text: `What's the price and do you deliver to ${b.city === "Lahore" ? "Gujranwala" : "Rawalpindi"}?`, kind: "comment" as const },
       { id: "complaint", from: n[1], text: `Worst experience!! My ${late}. Nobody answered my calls. Never ordering again.`, kind: "comment" as const },
@@ -56,7 +58,7 @@ export const M5: Activity = {
       blocks: [{ k: "messages", title: B("New comments", "Naye comments"), items: msgs.map((m) => ({ from: m.from, text: m.text, kind: m.kind })) }],
       items: [
         ...msgs.map((m) => ({ k: "choice" as const, id: `act-${m.id}`, q: { en: `${m.from}: "${m.text.slice(0, 60)}${m.text.length > 60 ? "…" : ""}"`, ur: `${m.from}: "${m.text.slice(0, 60)}${m.text.length > 60 ? "…" : ""}"` }, options: opts, correct: [correct[m.id]], explain: m.id === "q" ? B("Questions are sales opportunities: answer publicly so others see it too.", "Sawal bechne ka mauqa hain: public jawab dein taake doosre bhi dekhein.") : m.id === "complaint" ? B("Acknowledge publicly (others are watching), then take order details to DM.", "Public tor par tasleem karein (doosre dekh rahe hain), phir order ki tafseel DM mein.") : m.id === "spam" ? B("Scam and spam comments harm your followers: hide or delete and report.", "Scam aur spam comments followers ko nuqsan dete hain: chhupayein ya delete karke report.") : m.id === "praise" ? B("Thank happy customers publicly and invite the sister to order.", "Khush customers ka public shukriya aur behen ko order ki dawat.") : B("Don't feed trolls: one calm fact (or nothing). Deleting honest criticism looks bad; insults to others can be hidden.", "Trolls ko khuraak na dein: aik pursukoon baat (ya kuch nahi). Imandar tanqeed delete karna bura lagta hai; doosron ki tauheen chhupa sakte hain."), points: 1, tag: "community" })),
-        { k: "text", id: "reply", q: { en: `Write your public reply to ${n[1]}.`, ur: `${n[1]} ko apna public jawab likhein.` }, minWords: 20, maxWords: 80, rows: 5, points: 6, rules: replyRules(n[1], b.id === "tikka" || b.id === "khoya" ? ["late", "cold", "delay"] : ["damage", "late", "broken", "delay"], true), tag: "community" },
+        { k: "text", id: "reply", q: { en: `Write your public reply to ${n[1]}.`, ur: `${n[1]} ko apna public jawab likhein.` }, minWords: 20, maxWords: 80, rows: 5, points: 6, rules: replyRules(n[1], COMPLAINTS[b.id].issue, true), tag: "community" },
       ],
     };
   },

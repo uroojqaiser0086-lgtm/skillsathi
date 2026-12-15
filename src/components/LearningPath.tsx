@@ -1,4 +1,5 @@
 "use client";
+import { countText } from "@/lib/plural";
 import Link from "next/link";
 import { Check, Lock, Play, Sparkles } from "lucide-react";
 import { courseCompletion, lessonHref, lessonStates } from "@/lib/path";
@@ -84,7 +85,7 @@ export function LearningPath({ course }: { course: PublicCourse }) {
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-muted">
-                      {l.minutes} {t("minutes")} · {l.exerciseCount} {t("exercises")}
+                      {l.minutes} {t("minutes")} · {p(countText(l.exerciseCount, "exercise"))}
                     </p>
                     {s === "locked" && <p className="mt-1 text-xs text-muted">{t("lockedHint")}</p>}
                   </div>

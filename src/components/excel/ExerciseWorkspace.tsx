@@ -3,6 +3,7 @@
 // Sathi Excel Mentor on demand. "Check" runs the deterministic checks instantly in the browser;
 // "Submit" sends the workbook to the server, which re-grades it, stores the attempt and pays XP
 // once. Work autosaves in this browser; "New dataset" gives a fresh, different dataset.
+import { fingerprint } from "@/lib/lab/random";
 import Link from "next/link";
 import { reportMistakes } from "../learn/ConceptDrawer";
 import { CapstoneCelebration } from "../cert/CapstoneCelebration";
@@ -117,7 +118,7 @@ function Workspace({ ex }: { ex: Exercise }) {
 
   const submit = async () => {
     setBusy(true);
-    const res = await submitAttempt({ exerciseId: ex.id, variant, workbook: api.wb, insight });
+    const res = await submitAttempt({ exerciseId: ex.id, variant, workbook: api.wb, insight, fp: fingerprint(inst) });
     setBusy(false);
     if (!res.ok) return setToast(p(res.message));
     const next: Record<string, TaskResult> = {};

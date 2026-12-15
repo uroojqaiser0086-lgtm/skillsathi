@@ -48,5 +48,6 @@ export type Activity = {
   make: (seed: number) => ActInstance;
 };
 
-export type ItemOutcome = { id: string; score: number; points: number; ok: boolean; notes: { ok: boolean; msg: Bi }[]; explain?: Bi };
-export type ActGrade = { items: ItemOutcome[]; earned: number; possible: number; percent: number; passed: boolean };
+/** blocker: a problem (rude tone, word salad) that stops the whole activity passing, whatever the score. */
+export type ItemOutcome = { id: string; score: number; points: number; ok: boolean; notes: { ok: boolean; msg: Bi }[]; explain?: Bi; blocker?: Bi };
+export type ActGrade = { items: ItemOutcome[]; earned: number; possible: number; percent: number; passed: boolean; blocked?: boolean };

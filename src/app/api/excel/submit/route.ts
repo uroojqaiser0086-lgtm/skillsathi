@@ -2,6 +2,7 @@
 // Re-grades an Excel Lab attempt on the server: rebuilds the exercise from the learner's own
 // seed, cleans the submitted workbook, runs the deterministic checks, stores the attempt and
 // pays XP once per exercise (first pass). The browser's own result is never trusted.
+import { fingerprint } from "@/lib/lab/random";
 import { dailyOpen, getExercise } from "@content/excel-lab";
 import { isAdminPreview } from "@/lib/server/preview";
 import { grade, seedFor } from "@/lib/excel/exercise";
@@ -30,6 +31,7 @@ export async function POST(req: Request) {
   const ctx = c.ctx;
   const userKey = ctx.demo ? "demo" : ctx.userId;
   const inst = ex.make(seedFor(userKey, ex.id, variant));
+  if (typeof body.fp === "string" && body.fp !== fingerprint(inst)) return json<SubmitResponse>({ ok: false, code: "version_mismatch", message: { en: "This exercise changed since the page loaded, so it wasn't graded. Refresh the page and submit again (your answers are saved).", ur: "Page khulne ke baad yeh exercise badal gayi, is liye grade nahi hui. Page refresh karke dobara submit karein (aap ke jawab mehfooz hain)." } }, 409);
   let g;
   try {
     g = grade(ex, inst, wb, insight);

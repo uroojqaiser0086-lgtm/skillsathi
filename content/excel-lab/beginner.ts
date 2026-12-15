@@ -1,5 +1,6 @@
 // Beginner level (Learn): cells, ranges, formatting, arithmetic, SUM, AVERAGE, MIN, MAX,
 // COUNT, COUNTA, relative and absolute references, sort, filter and a first chart.
+import { shuffle } from "@/lib/lab/random";
 import type { Exercise } from "@/lib/excel/exercise";
 import { checkColumn, checkFormula, nums, sum, pass, fail, cellValue, close } from "@/lib/excel/checks";
 import { makeSheet } from "@/lib/excel/tools";
@@ -133,7 +134,7 @@ export const B3: Exercise = {
   make(seed) {
     const biz = BUSINESSES.clothing;
     const r = seedRand(seed, "b3");
-    const items = biz.products.slice().sort(() => r() - 0.5).slice(0, 6);
+    const items = shuffle(biz.products, r).slice(0, 6);
     const rows = items.map((p) => [p.name, int(r, 1, 6), p.price]);
     const sh = makeSheet("Invoice", [["Product", "Qty", "Unit Price", "Line Total", "Sales Tax", "Total"], ...rows], { fmt: { 2: PKR } });
     sh.cells.H1 = { input: "Sales tax rate", fmt: { bold: true } };

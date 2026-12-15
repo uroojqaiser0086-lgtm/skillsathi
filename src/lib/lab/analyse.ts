@@ -59,10 +59,26 @@ export function analyse(c: FbCampaignConfig, b: LabBusiness, r: SimResult): Anal
   if (f.audience >= 0.8 && share >= 0.5) worked.push({ en: "Your targeting reached the right customers.", ur: "Aap ki targeting sahi customers tak pohanchi." });
   else {
     didnt.push({ en: "Part of the budget was shown to people unlikely to buy.", ur: "Budget ka kuch hissa un logon ko dikhaya gaya jo khareedne ka kam imkaan rakhte hain." });
-    next.push({ en: "Tighten location, age, gender and interests to match the ideal customer.", ur: "Location, umar, gender aur interests ko ideal customer ke mutabiq karein." });
+    // One piece of advice that fits both the cause and the objective, so tips never contradict.
+    const awareness = c.campaign.objective === "awareness";
+    if (share < 0.5)
+      next.push(
+        awareness
+          ? { en: "Set location, age and gender to the business's market, but keep interests broad: awareness needs reach within the right people.", ur: "Location, umar aur gender business ki market ke mutabiq karein, lekin interests khule rakhein: awareness ko sahi logon mein reach chahiye." }
+          : { en: "Set location, age and gender to the business's market, then add a few interests that match the ideal customer.", ur: "Location, umar aur gender business ki market ke mutabiq karein, phir ideal customer se milte kuch interests shamil karein." },
+      );
+    else if (br === "too_narrow") next.push({ en: "Widen the audience: remove a few interests or add nearby areas, keeping the same market.", ur: "Audience barhayein: kuch interests hatayein ya qareebi ilaqe shamil karein, market wahi rakhein." });
+    else
+      next.push(
+        awareness
+          ? { en: "Keep the right cities and ages, and stay broad on interests: for awareness, reach matters more than precision.", ur: "Sahi shehar aur umar rakhein, aur interests khule rakhein: awareness mein reach precision se zyada ahem hai." }
+          : { en: "Keep the right cities and ages, and narrow interests to people likely to buy.", ur: "Sahi shehar aur umar rakhein, aur interests ko un logon tak mehdood karein jo khareed sakte hain." },
+      );
   }
   if (r.frequency > 3) {
     didnt.push({ en: `Frequency ${r.frequency}: people saw the ad too often and stopped clicking (ad fatigue).`, ur: `Frequency ${r.frequency}: log ad bohat baar dekh kar click karna chhor gaye (ad fatigue).` });
+    // Don't also suggest narrowing: widen the audience (or shorten) instead.
+    for (let i = next.length - 1; i >= 0; i--) if (/narrow interests|add a few interests/.test(next[i].en)) next.splice(i, 1);
     next.push({ en: "Widen the audience or shorten the campaign to bring frequency under 3.", ur: "Frequency 3 se neeche laane ke liye audience barhayein ya campaign chhoti karein." });
   }
 

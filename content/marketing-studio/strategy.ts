@@ -1,5 +1,6 @@
 // Marketing Lab expansion, part 1: organic strategy (personas, SMART goals, content pillars and
 // calendar, captions and hashtags). All businesses are fictional.
+import { shuffle } from "@/lib/lab/random";
 import type { Activity, Check } from "@/lib/activity/types";
 import { B, firstLine, has, hasNumber, hashtags, normalise, not, rule, countWords } from "@/lib/activity/grade";
 import { hash32, rng } from "@/lib/lab/random";
@@ -14,6 +15,19 @@ export const MBIZ: MBiz[] = [
   { id: "coders", name: "Campus Coders", city: "Lahore", kind: "coding bootcamp", product: "12-week web development course", audience: "students and fresh graduates wanting freelance income", offer: "Early bird: Rs 5,000 off", handle: "@campuscoders", price: 45000, tag: "campuscoders" },
 ];
 export const PK_CITIES = ["lahore", "karachi", "islamabad", "rawalpindi", "faisalabad", "multan", "peshawar", "quetta", "sialkot", "hyderabad", "gujranwala"];
+/** A realistic complaint for each business, with the words a good reply should mention. */
+export const COMPLAINTS: Record<string, { inbox: string; capstone: string; issue: string[] }> = {
+  lawn: { inbox: "parcel arrived 5 days late and the dupatta was torn", capstone: "Ordered size M, got L, and it came a week late. Very disappointed.", issue: ["size", "wrong", "torn", "damage", "late", "delay"] },
+  khoya: { inbox: "birthday cake arrived 2 hours late and the icing was smashed", capstone: "Ordered a chocolate cake for my son's birthday, got vanilla, and it came 2 hours late. Very disappointed.", issue: ["late", "delay", "wrong", "flavour", "flavor", "vanilla", "chocolate", "smash", "damage"] },
+  noor: { inbox: "serum arrived 5 days late and the bottle was leaking", capstone: "My serum bottle arrived leaking and it came a week late. Very disappointed.", issue: ["leak", "damage", "broken", "late", "delay"] },
+  tikka: { inbox: "order arrived 2 hours late and cold", capstone: "Our BBQ platter came an hour late and cold, and the naan was missing. Very disappointed.", issue: ["late", "cold", "delay", "missing", "naan"] },
+  stepup: { inbox: "shoes arrived 5 days late in the wrong size", capstone: "Ordered size 9, got size 8, and it came a week late. Very disappointed.", issue: ["size", "wrong", "late", "delay"] },
+  coders: { inbox: "class link never came after I paid, so I missed the first class", capstone: "I paid for the course but never got the class link, and nobody replied for 3 days. Very disappointed.", issue: ["link", "access", "class", "reply", "late", "delay", "missed"] },
+};
+
+/** "a family BBQ platter", "printed lawn suits": the product with an article when it is singular. */
+export const aProduct = (b: MBiz) => (/s$/.test(b.product) ? b.product : `${/^[aeiou]/i.test(b.product) ? "an" : "a"} ${b.product}`);
+
 export const rand = (seed: number, salt: string) => rng(hash32(`${salt}:${seed}`));
 export const pickBiz = (seed: number, ids?: string[]) => {
   const list = ids ? MBIZ.filter((b) => ids.includes(b.id)) : MBIZ;
@@ -41,7 +55,7 @@ export const M1: Activity = {
     const youngVideo = ["noor", "stepup", "coders"].includes(b.id);
     return {
       business: b.name,
-      brief: { en: `${b.name} is a ${b.kind} in ${b.city} selling ${b.product}. The owner says "our customers are everyone". Build one clear persona from their real audience: ${b.audience}.`, ur: `${b.name} ${b.city} mein ${b.kind} hai jo ${b.product} bechta hai. Owner kehta hai "hamare customers sab hain". Unke asal audience (${b.audience}) se aik wazeh persona banayein.` },
+      brief: { en: `${b.name} is a ${b.kind} in ${b.city} selling ${aProduct(b)}. The owner says "our customers are everyone". Build one clear persona from their real audience: ${b.audience}.`, ur: `${b.name} ${b.city} mein ${b.kind} hai jo ${b.product} bechta hai. Owner kehta hai "hamare customers sab hain". Unke asal audience (${b.audience}) se aik wazeh persona banayein.` },
       blocks: [{ k: "metrics", items: [{ label: B("Business", "Business"), value: b.name }, { label: B("Product", "Product"), value: b.product }, { label: B("Price", "Qeemat"), value: `Rs ${b.price.toLocaleString("en-US")}` }, { label: B("Audience notes", "Audience notes"), value: b.audience }] }],
       items: [
         {
@@ -62,14 +76,14 @@ export const M1: Activity = {
         {
           k: "text",
           id: "pains",
-          q: B(`What problems or wishes make them want ${b.product}? List at least two, in their words.`, `Kaun se masle ya khwahishein unhein ${b.product} ki taraf le jati hain? Kam az kam do, unke alfaz mein.`),
+          q: B(`What problems or wishes make them want ${aProduct(b)}? List at least two, in their words.`, `Kaun se masle ya khwahishein unhein ${b.product} ki taraf le jati hain? Kam az kam do, unke alfaz mein.`),
           minWords: 15,
           maxWords: 100,
           points: 3,
           tag: "strategy",
           rules: [
             rule("two", 1, B("Lists at least two needs", "Kam az kam do zaroorat"), B("Give two separate problems or wishes (new lines or 'and').", "Do alag masle ya khwahishein (nayi lines ya 'aur')."), (t) => t.split(/\n|,|;|\band\b|\baur\b/).filter((x) => x.trim().split(/\s+/).length >= 2).length >= 2),
-            rule("specific", 1, B("Specific to this product", "Is product se mutaliq"), B(`Connect each need to ${b.product}.`, `Har zaroorat ko ${b.product} se joren.`), has(...b.product.toLowerCase().split(" ").filter((w) => w.length > 3))),
+            rule("specific", 1, B("Specific to this product", "Is product se mutaliq"), B(`Connect each need to ${aProduct(b)}.`, `Har zaroorat ko ${b.product} se joren.`), has(...b.product.toLowerCase().split(" ").filter((w) => w.length > 3))),
             rule("money", 1, B("Thinks about price or value", "Qeemat ya value ka khayal"), B("Mention budget, price or value: Pakistani shoppers compare.", "Budget, qeemat ya value ka zikr: Pakistani khareedar muqabla karte hain."), has("price", "budget", "afford", "expensive", "cheap", "value", "worth", "rs", "discount", "paisa", "sasta", "mehnga")),
           ],
         },
@@ -97,12 +111,12 @@ export const M2: Activity = {
   make(seed) {
     const b = pickBiz(seed);
     const r = rand(seed, "m2");
-    const goals = [
+    const goals = shuffle([
       { id: "a", t: "Become famous on Instagram", smart: false },
-      { id: "b", t: `Get 40 WhatsApp orders for ${b.product} from Instagram in the next 30 days`, smart: true },
+      { id: "b", t: `Get 40 WhatsApp orders for ${aProduct(b)} from Instagram in the next 30 days`, smart: true },
       { id: "c", t: "Post more content and increase engagement", smart: false },
       { id: "d", t: "Reach 1 million followers by next month with no budget", smart: false },
-    ].sort(() => r() - 0.5);
+    ], r);
     return {
       business: b.name,
       brief: { en: `${b.name}'s owner wrote this year's marketing goals. Help them decide which ones are SMART, then rewrite a vague one.`, ur: `${b.name} ke owner ne is saal ke marketing goals likhe. Faisla karein kaun se SMART hain, phir aik mubham goal dobara likhein.` },
@@ -173,12 +187,14 @@ export const M3: Activity = {
 };
 
 export function captionRules(b: MBiz, platform: "instagram" | "facebook" | "tiktok") {
-  const maxTags = platform === "instagram" ? 10 : platform === "tiktok" ? 6 : 3;
+  // Same ranges as the lesson "Hooks, captions, CTAs and hashtags": Instagram 3-6, Facebook 1-3.
+  const [minTags, maxTags] = platform === "instagram" ? [3, 6] : platform === "tiktok" ? [3, 6] : [1, 3];
   return [
     rule("hook", 2, B("Opens with a hook", "Hook se shuru"), B("Start with a hook in the first line: a question, a number or a bold promise, under 12 words.", "Pehli line hook ho: sawal, number ya dalair wada, 12 alfaz se kam."), (t) => { const f = firstLine(t); return countWords(f) <= 12 && /[?!]|\d|you|aap|stop|secret|new|finally/i.test(f); }),
     rule("offer", 2, B("Mentions the offer", "Offer ka zikr"), B(`Include the offer: ${b.offer}.`, `Offer shamil karein: ${b.offer}.`), (t) => b.offer.toLowerCase().split(/[:,]/)[0].split(" ").filter((w) => w.length > 3).some((w) => t.toLowerCase().includes(w))),
     rule("cta", 2, B("Clear call to action", "Wazeh call to action"), B("Tell people exactly what to do: DM, order on WhatsApp, link in bio…", "Bilkul batayein kya karna hai: DM, WhatsApp par order, link in bio…"), has(...CTA)),
-    rule("tags", 1, B(`Sensible hashtags (1–${maxTags})`, `Munasib hashtags (1–${maxTags})`), B(`Use between 1 and ${maxTags} relevant hashtags for ${platform}.`, `${platform} ke liye 1 se ${maxTags} munasib hashtags.`), (t) => { const n = hashtags(t).length; return n >= 1 && n <= maxTags; }),
+    rule("tags", 1, B(`Sensible hashtags (${minTags}–${maxTags})`, `Munasib hashtags (${minTags}–${maxTags})`), B(`Use between ${minTags} and ${maxTags} specific hashtags for ${platform}.`, `${platform} ke liye ${minTags} se ${maxTags} khaas hashtags.`), (t) => { const n = hashtags(t).length; return n >= minTags && n <= maxTags; }),
+    rule("product", 1, B("Talks about this brand's product", "Is brand ke product ki baat"), B(`Mention ${b.name} or the ${b.product} so the caption fits the brand.`, `${b.name} ya ${b.product} ka zikr karein taake caption brand ke mutabiq ho.`), (t) => { const x = t.toLowerCase(); return [...b.product.split(/\s+/), ...b.name.split(/\s+/), b.tag].filter((w) => w.length > 3).some((w) => x.includes(w.toLowerCase())); }),
     rule("brand", 1, B("Includes a branded or local hashtag", "Brand ya shehar ka hashtag"), B(`Add #${b.tag} or a city tag like #${b.city}.`, `#${b.tag} ya shehar ka tag jaise #${b.city} lagayein.`), (t) => hashtags(t).some((h) => h.includes(b.tag) || h.includes(b.city.toLowerCase()))),
     rule("spam", 1, B("No spammy hashtags", "Spam hashtags nahi"), B("Remove #follow4follow, #like4like and similar: they attract bots, not customers.", "#follow4follow, #like4like waghaira hatayein: yeh bots laate hain, customers nahi."), not(has("#follow4follow", "#like4like", "#f4f", "#l4l", "#followforfollow", "#likeforlike"))),
     rule("caps", 1, B("No shouting", "Cheekhna nahi"), B("Avoid writing whole sentences in CAPITALS.", "Poore jumlay CAPITALS mein na likhein."), (t) => !/([A-Z]{4,}\s+){3,}/.test(t)),

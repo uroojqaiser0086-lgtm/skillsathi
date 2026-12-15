@@ -2,6 +2,7 @@
 // Launches a SIMULATED Facebook Ads campaign. Nothing is published and no money is spent:
 // the server cleans and checks the campaign, recomputes the results with the same engine
 // the browser uses, saves the run and awards XP through record_lab_run().
+import { isAdminPreview } from "@/lib/server/preview";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { pkDate } from "@/lib/dates";
@@ -46,6 +47,9 @@ export async function POST(req: Request) {
     console.error("[lab] SUPABASE_SERVICE_ROLE_KEY is not set");
     return json({ ok: false, code: "save_failed", message: { en: "We could not save this run. Please try again.", ur: "Yeh run save nahi ho saka. Dobara koshish karein." } }, 500);
   }
+
+  // Admin Preview: show the result but save nothing (no run, XP or streak).
+  if (await isAdminPreview(req, admin, user.id)) return json({ ok: true, ...base, xpAwarded: 0, duplicate: false, preview: true });
 
   const { data, error } = await admin.rpc("record_lab_run", {
     p_request_id: requestId,

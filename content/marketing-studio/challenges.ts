@@ -1,8 +1,8 @@
 // Marketing challenges A to E and the campaign-report capstone, built from the same pieces as
 // the lessons but with less guidance and combined skills.
-import type { Activity, Item } from "@/lib/activity/types";
+import type { Activity, Block, Item } from "@/lib/activity/types";
 import { B, has, hasNumber, rule } from "@/lib/activity/grade";
-import { CTA, M1, M2, M4, calendarChecks, captionRules, pickBiz, rand } from "./strategy";
+import { COMPLAINTS, CTA, aProduct, M1, M2, M4, calendarChecks, captionRules, pickBiz, rand } from "./strategy";
 import { M6, replyRules } from "./community";
 import { M7, M8, M9, budgetChecks } from "./ads";
 
@@ -16,7 +16,7 @@ export const MA: Activity = {
     const b = pickBiz(seed);
     return {
       business: b.name,
-      brief: { en: `${b.name} is launching ${b.product} on Instagram next Monday. Build the launch plan: who it's for, one SMART goal, and the first week of posts.`, ur: `${b.name} aglay peer Instagram par ${b.product} launch kar raha hai. Launch plan: kis ke liye, aik SMART goal, aur pehle hafte ki posts.` },
+      brief: { en: `${b.name} is launching ${aProduct(b)} on Instagram next Monday. Build the launch plan: who it's for, one SMART goal, and the first week of posts.`, ur: `${b.name} aglay peer Instagram par ${b.product} launch kar raha hai. Launch plan: kis ke liye, aik SMART goal, aur pehle hafte ki posts.` },
       blocks: [{ k: "metrics", items: [{ label: B("Offer", "Offer"), value: b.offer }, { label: B("Audience notes", "Audience notes"), value: b.audience }] }],
       items: [
         ...itemsOf(M1, seed, ["who"]),
@@ -114,12 +114,22 @@ export const MCAP: Activity = {
     const b = pickBiz(seed + 11);
     const ab = M7.make(seed + 11);
     const fat = M9.make(seed + 11);
-    const inbox = replyRules("Sana", ["late", "delay", "wrong", "size"], true);
+    const complaint = COMPLAINTS[b.id];
+    const inbox = replyRules("Sana", complaint.issue, true);
+    // The A/B test and the main campaign are different budgets and periods: label them so the totals don't look contradictory.
+    const part = (en: string, ur: string): Block => ({ k: "text", body: B(en, ur) });
+    const relabel = (bl: Block, en: string, ur: string): Block => ("title" in bl && bl.title ? { ...bl, title: B(`${en}: ${bl.title.en}`, `${ur}: ${bl.title.ur}`) } as Block : bl);
     return {
       business: b.name,
       title: B("Campaign report", "Campaign report"),
       brief: { en: `You ran ${b.name}'s Instagram for a month (${b.offer}). Write the client report: who you targeted, the goal, the content plan, a sample caption, how you handled a complaint, what the ad data says, and what to do next month.`, ur: `Aap ne aik mahina ${b.name} ka Instagram chalaya (${b.offer}). Client report likhein: kis ko target kiya, goal, content plan, sample caption, shikayat kaise sambhali, ad data kya kehta hai, aur aglay mahine kya karein.` },
-      blocks: [...ab.blocks, ...fat.blocks, { k: "messages", title: B("A complaint from this month", "Is mahine ki shikayat"), items: [{ from: "Sana", text: "Ordered size M, got L, and it came a week late. Very disappointed.", kind: "comment" }] }],
+      blocks: [
+        part("Part 1: the A/B test. Two ads tested for one week with a small test budget, separate from the main campaign below.", "Hissa 1: A/B test. Do ads aik hafta chhote test budget se test hue, neeche wali main campaign se alag."),
+        ...ab.blocks.map((bl) => relabel(bl, "A/B test (1 week)", "A/B test (1 hafta)")),
+        part("Part 2: the main campaign. The winning style ran for five weeks with the full monthly budget. Use these totals for ROAS.", "Hissa 2: main campaign. Jeetne wala style poore mahine ke budget se paanch hafte chala. ROAS ke liye yeh totals use karein."),
+        ...fat.blocks.map((bl) => relabel(bl, "Main campaign (5 weeks)", "Main campaign (5 hafte)")),
+        { k: "messages", title: B("A complaint from this month", "Is mahine ki shikayat"), items: [{ from: "Sana", text: complaint.capstone, kind: "comment" }] },
+      ],
       items: [
         { ...M1.make(seed + 11).items[0], id: "persona", tag: "strategy" },
         { ...M2.make(seed + 11).items[1], id: "goal", q: B("The SMART goal you set", "Aap ka SMART goal"), tag: "strategy" },

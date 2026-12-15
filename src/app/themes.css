@@ -408,6 +408,9 @@ html.dark .bg-\[\#f0f2f5\]:not(.light-island *) { background-color: var(--color-
 html.dark .bg-\[\#f5f9ff\]:not(.light-island *) { background-color: var(--color-sand); }
 html.dark .bg-\[\#eef4fd\]:not(.light-island *) { background-color: var(--color-sand); }
 html.dark .bg-\[\#e7f0fd\]:not(.light-island *) { background-color: var(--color-sand); }
+/* Simulator blues on dark surfaces: lighter so selected steps, chips and links reach 4.5:1. */
+html.dark .text-\[\#0b5cd5\]:not(.light-island *), html.dark .text-\[\#1b74e4\]:not(.light-island *) { color: #9cc3ff; }
+html.dark .border-\[\#1b74e4\]:not(.light-island *) { border-color: #6ea8ff; }
 
 /* Dark tints as variables too, so opacity variants (bg-emerald-50/60) and inline uses follow. */
 html.dark {

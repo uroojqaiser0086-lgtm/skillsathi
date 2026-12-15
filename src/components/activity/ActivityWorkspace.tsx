@@ -1,6 +1,7 @@
 "use client";
 // Workspace for practice activities: the brief and data on the left, questions on the right.
 // "Check" runs the rules instantly; "Submit" re-grades on the server, saves and pays XP once.
+import { fingerprint } from "@/lib/lab/random";
 import { instanceFor } from "@/lib/activity/instance";
 import { reportMistakes } from "../learn/ConceptDrawer";
 import { CapstoneCelebration } from "../cert/CapstoneCelebration";
@@ -53,10 +54,12 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
     return () => clearTimeout(t);
   }, [toast]);
 
+  // Only ask for confirmation when there is something to lose.
+  const hasWork = Object.values(answers).some((v) => (Array.isArray(v) ? v.length > 0 : typeof v === "string" ? v.trim() !== "" : v != null));
   const set = (id: string, v: Answer) => setAnswers((a) => ({ ...a, [id]: v }));
   const submit = async () => {
     setBusy(true);
-    const res = await submitAttempt({ activityId: act.id, variant, answers });
+    const res = await submitAttempt({ activityId: act.id, variant, answers, fp: fingerprint(inst) });
     setBusy(false);
     if (!res.ok) return setToast(p(res.message));
     setChecked(Object.fromEntries(res.grade.items.map((i) => [i.id, i])));
@@ -89,14 +92,14 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
         <span className="text-sm text-slate-500">· {inst.business} · #{variant + 1}</span>
         {pr && <span className="text-sm font-semibold text-emerald-700">· best {pr.best}%{pr.passed ? " ✓" : ""}</span>}
         <div className="ml-auto flex gap-1.5">
-          <button onClick={() => { if (window.confirm(p({ en: "Try a new, different version?", ur: "Naya, mukhtalif version?" }))) { const v = variant + 1; setVariant(userKey, act.id, v); setVar(v); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New version", ur: "Naya version" })}</button>
-          <button onClick={() => { if (window.confirm(p({ en: "Clear your answers?", ur: "Jawab mitayein?" }))) { clearDraft(userKey, act.id, variant); setAnswers({}); setChecked({}); setServer(null); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><RotateCcw className="h-4 w-4" aria-hidden /> {p({ en: "Reset", ur: "Reset" })}</button>
+          <button onClick={() => { if (!hasWork || window.confirm(p({ en: "Try a new, different version? Your answers for this version stay saved.", ur: "Naya, mukhtalif version? Is version ke jawab mehfooz rahenge." }))) { const v = variant + 1; setVariant(userKey, act.id, v); setVar(v); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New version", ur: "Naya version" })}</button>
+          <button onClick={() => { if (!hasWork || window.confirm(p({ en: "Clear your answers?", ur: "Jawab mitayein?" }))) { clearDraft(userKey, act.id, variant); setAnswers({}); setChecked({}); setServer(null); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><RotateCcw className="h-4 w-4" aria-hidden /> {p({ en: "Reset", ur: "Reset" })}</button>
           <button onClick={() => setMentor("")} className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-sm font-semibold text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100" data-testid="act-sathi-open"><Sparkles className="h-4 w-4" aria-hidden /> {p({ en: "Ask Sathi", ur: "Sathi se poochein" })}</button>
         </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <aside className="space-y-3 lg:sticky lg:top-16 lg:max-h-[calc(100vh-80px)] lg:self-start lg:overflow-auto">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <aside className="min-w-0 space-y-3 lg:sticky lg:top-16 lg:max-h-[calc(100vh-80px)] lg:self-start lg:overflow-auto">
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <div className="text-sm font-bold">{p({ en: "The brief", ur: "Brief" })}</div>
             <p className="mt-1 text-[14px] text-slate-700">{p(inst.brief)}</p>
@@ -106,7 +109,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
           {inst.blocks.map((b, i) => <BlockView key={i} b={b} />)}
         </aside>
 
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           {inst.items.map((it, i) => (
             <ItemCard key={it.id} n={i + 1} it={it} value={answers[it.id]} onChange={(v) => set(it.id, v)} outcome={checked[it.id]} onCheck={() => setChecked((c) => ({ ...c, [it.id]: gradeItem(it, answers[it.id]) }))} onAsk={() => setMentor(it.id)} />
           ))}
@@ -121,6 +124,11 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
                   <span className="font-semibold">{server.grade.passed ? p({ en: "Passed", ur: "Pass" }) : p({ en: "Not passed yet", ur: "Abhi pass nahi" })}</span>
                   {server.xp > 0 && <span className="ml-auto font-bold text-amber-700">+{server.xp} XP</span>}
                 </div>
+                {server.grade.blocked && (
+                  <p className="rounded-lg bg-rose-50 px-3 py-2 font-semibold text-rose-800" data-testid="act-blocked">
+                    {p({ en: "Can't pass yet: fix the tone or wording problem marked below, whatever the score.", ur: "Abhi pass nahi: neeche wala lehja ya alfaz ka masla theek karein, score jo bhi ho." })}
+                  </p>
+                )}
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous ${server.prev}% → now ${server.grade.percent}%. Best ${server.best}%.`, ur: `Pichhla ${server.prev}% → ab ${server.grade.percent}%. Best ${server.best}%.` })}</p>}
                 {server.cert && <CapstoneCelebration certId={server.cert} />}
                 {crit.length > 1 && crit.map((c) => (

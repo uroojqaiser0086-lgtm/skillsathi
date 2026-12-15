@@ -37,7 +37,9 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
   const { t, p, stats, profile } = useApp();
   const { subs, error } = useSubmissions();
   const isPremium = profile?.plan === "premium";
-  const isSample = subs !== null && subs.length === 0;
+  // Sample charts only for a brand-new learner: any XP (lessons, labs, simulator) means real activity.
+  const noAnswers = subs !== null && subs.length === 0;
+  const isSample = noAnswers && (stats?.totalXp ?? 0) === 0;
   const data = isSample ? sampleSubs() : subs ?? [];
 
   // XP per day, last 14 days (Pakistan time)
@@ -72,6 +74,11 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
         </p>
       )}
 
+      {noAnswers && !isSample && (
+        <p className="mb-5 rounded-2xl border-2 border-line bg-sand p-4 text-sm font-semibold text-muted" data-testid="no-graded-note">
+          {p({ en: "The charts below track graded practice answers, and you haven't answered any yet. XP from labs and the simulator is already in your Total XP.", ur: "Neeche wale charts graded practice ke jawab dikhate hain, aur aap ne abhi koi jawab nahi diya. Labs aur simulator ka XP aap ke Total XP mein shamil hai." })}
+        </p>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={<Zap className="h-6 w-6" aria-hidden />} tone="gold" label={t("totalXp")} value={stats?.totalXp ?? 0} />
         <StatCard icon={<Flame className="h-6 w-6" aria-hidden />} tone="coral" label={t("streak")} value={stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0} />

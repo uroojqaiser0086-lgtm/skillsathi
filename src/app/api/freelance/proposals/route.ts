@@ -4,6 +4,7 @@
 // The server scores the proposal against the job and the learner's SAVED profile, decides the
 // simulated client reply, and saves everything with XP in one transaction. Nothing is sent to
 // any real client or platform.
+import { isAdminPreview } from "@/lib/server/preview";
 import { getJob, isScam } from "@content/freelance";
 import { context, json, loadProfile, logError, MSG, readBody } from "@/lib/server/freelance";
 import { isUuid } from "@/lib/server/aiGuard";
@@ -68,7 +69,9 @@ export async function POST(req: Request) {
   const detail = { reasons: outcome.reasons, chance: outcome.chance, competitors: outcome.competitors, version: outcome.version };
   const now = Date.now();
 
-  if (ctx.demo) {
+  // Admin Preview: show the outcome like demo mode, but save nothing (no proposal, XP or streak).
+  const preview = !ctx.demo && (await isAdminPreview(req, ctx.admin, ctx.userId));
+  if (ctx.demo || preview) {
     const record: FlProposalRecord = {
       id: requestId,
       jobSlug: job.slug,
@@ -81,7 +84,7 @@ export async function POST(req: Request) {
       clientMessage: outcome.message,
       revealAt: new Date(now + outcome.revealSeconds * 1000).toISOString(),
       aiFeedback: null,
-      xpAwarded: xp.base + xp.bonus,
+      xpAwarded: preview ? 0 : xp.base + xp.bonus,
       createdAt: new Date(now).toISOString(),
     };
     return json<ProposalResponse>({ ok: true, record, duplicate: false });

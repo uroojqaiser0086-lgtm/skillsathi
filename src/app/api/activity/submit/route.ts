@@ -1,6 +1,7 @@
 // POST /api/activity/submit
 // Re-grades a practice activity (Marketing Lab expansion, Freelancing practice, cross-course)
 // from the learner's seed, stores the attempt and pays XP once per activity.
+import { fingerprint } from "@/lib/lab/random";
 import { instanceFor } from "@/lib/activity/instance";
 import { isAdminPreview } from "@/lib/server/preview";
 import { getActivity, weeklyOpen } from "@content/activities";
@@ -24,6 +25,8 @@ export async function POST(req: Request) {
   if (!c.ok) return c.res;
   const ctx = c.ctx;
   const inst = instanceFor(act, ctx.demo ? "demo" : ctx.userId, variant);
+  // Grade only the version the page showed: if the page sent a fingerprint, it must match.
+  if (typeof body.fp === "string" && body.fp !== fingerprint(inst)) return json<ASubmitResponse>({ ok: false, code: "version_mismatch", message: { en: "This exercise changed since the page loaded, so it wasn't graded. Refresh the page and submit again (your answers are saved).", ur: "Page khulne ke baad yeh exercise badal gayi, is liye grade nahi hui. Page refresh karke dobara submit karein (aap ke jawab mehfooz hain)." } }, 409);
   const answers = cleanAnswers(inst, body.answers);
   const g = gradeActivity(act, inst, answers);
   if (ctx.demo) return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });

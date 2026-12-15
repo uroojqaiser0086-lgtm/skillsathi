@@ -120,11 +120,11 @@ export const socialMediaCourse: CourseDef = {
               criteria: {
                 minWords: 3,
                 points: [
-                  { any: ["plan"], label: { en: "planning", ur: "planning" }, fix: { en: "Add planning: deciding what and when to post.", ur: "Planning shamil karein: kya aur kab post karna hai." } },
-                  { any: ["creat", "content bana", "design"], label: { en: "creating content", ur: "content banana" }, fix: { en: "Add creating content.", ur: "Content banana shamil karein." } },
-                  { any: ["publish", "post", "schedul"], label: { en: "publishing", ur: "publish karna" }, fix: { en: "Add publishing or scheduling posts.", ur: "Publish ya schedule karna shamil karein." } },
-                  { any: ["engag", "repl", "comment", "dm", "jawab"], label: { en: "engaging with people", ur: "logon se engage karna" }, fix: { en: "Add engaging: replying to comments and DMs.", ur: "Engage karna shamil karein: comments aur DMs ka jawab." } },
-                  { any: ["measur", "analy", "track", "result", "insight"], label: { en: "measuring results", ur: "results measure karna" }, fix: { en: "Add measuring results with analytics.", ur: "Analytics se results measure karna shamil karein." } },
+                  { any: ["plan", "decide what", "decide when", "decide which", "kya post", "kab post", "strateg"], label: { en: "planning", ur: "planning" }, fix: { en: "Add planning: deciding what and when to post.", ur: "Planning shamil karein: kya aur kab post karna hai." } },
+                  { any: ["creat", "content bana", "design", "make the post", "make posts", "making post", "post bana", "write the post"], label: { en: "creating content", ur: "content banana" }, fix: { en: "Add creating content.", ur: "Content banana shamil karein." } },
+                  { any: ["publish", "post", "schedul", "online", "upload", "share"], label: { en: "publishing", ur: "publish karna" }, fix: { en: "Add publishing or scheduling posts.", ur: "Publish ya schedule karna shamil karein." } },
+                  { any: ["engag", "repl", "comment", "dm", "jawab", "talk with", "talk to", "baat"], label: { en: "engaging with people", ur: "logon se engage karna" }, fix: { en: "Add engaging: replying to comments and DMs.", ur: "Engage karna shamil karein: comments aur DMs ka jawab." } },
+                  { any: ["measur", "analy", "track", "result", "insight", "check how", "nateej"], label: { en: "measuring results", ur: "results measure karna" }, fix: { en: "Add measuring results with analytics.", ur: "Analytics se results measure karna shamil karein." } },
                 ],
                 followUp: { en: "Can you list each part as a separate word, for example 'planning, ...'?", ur: "Kya aap har hissa alag lafz mein likh sakte hain, jaise 'planning, ...'?" },
               },

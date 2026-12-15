@@ -1,5 +1,6 @@
 // Freelancing Lab practice activities: pricing and fees, spotting unsafe listings, handling a
 // vague brief, and saying no to out-of-scope work. Seeded so every attempt has new numbers.
+import { shuffle } from "@/lib/lab/random";
 import type { Activity, Check } from "@/lib/activity/types";
 import { B, has, hasNumber, not, rule } from "@/lib/activity/grade";
 import { hash32, rng } from "@/lib/lab/random";
@@ -83,9 +84,9 @@ export const F2: Activity = {
       { id: "ok2", bad: false, text: "Payment verified, 9 hires. Clean and pivot 2,000 sales rows in Excel, sample file attached, 3 days, $60." },
       { id: "ok3", bad: false, text: "Payment verified. Write 4 product descriptions for a leather shop, 120 words each, examples attached, $45." },
     ];
-    const bads = pool.filter((x) => x.bad).sort(() => r() - 0.5).slice(0, 3);
-    const goods = pool.filter((x) => !x.bad).sort(() => r() - 0.5);
-    const list = [...bads, ...goods].sort(() => r() - 0.5);
+    const bads = shuffle(pool.filter((x) => x.bad), r).slice(0, 3);
+    const goods = shuffle(pool.filter((x) => !x.bad), r);
+    const list = shuffle([...bads, ...goods], r);
     const labels = "ABCDEF";
     return {
       business: "Job board",
@@ -156,14 +157,14 @@ export const F4: Activity = {
     const r = rand(seed, "f4");
     const price = [80, 120, 150, 200][Math.floor(r() * 4)];
     const posts = [6, 8, 10][Math.floor(r() * 3)];
-    const asks = [
+    const asks = shuffle([
       { id: "colour", text: "Change the headline colour on post 3 to our brand red", inScope: true },
       { id: "typo", text: "Fix a spelling mistake in our phone number", inScope: true },
       { id: "reels", text: "Also make 5 Reels videos from these posts", inScope: false },
       { id: "logo", text: "Can you redesign our logo too? Quick one", inScope: false },
       { id: "swap", text: "Swap the photo on post 1 for the one we sent originally", inScope: true },
       { id: "eid", text: `Add ${Math.round(posts / 2)} extra Eid posts`, inScope: false },
-    ].sort(() => r() - 0.5);
+    ], r);
     return {
       business: "Client",
       brief: { en: `Contract: ${posts} Instagram posts for $${price}, 2 rounds of revisions included. You delivered. The client sends this list:`, ur: `Contract: ${posts} Instagram posts $${price} mein, 2 revisions shamil. Aap ne deliver kar diya. Client yeh list bhejta hai:` },

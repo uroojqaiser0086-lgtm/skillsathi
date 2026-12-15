@@ -2,6 +2,7 @@
 // (picked from the learner's seed) runs through all four courses: brand and design (Canva),
 // pricing and profit (Excel), launch marketing (Social Media), and selling services (Freelancing),
 // ending in a one-page business plan. Everything is marked by explicit rules.
+import { shuffle } from "@/lib/lab/random";
 import type { Activity, Check } from "@/lib/activity/types";
 import { B, countWords, has, hasNumber, not, rule } from "@/lib/activity/grade";
 import { hash32, rng } from "@/lib/lab/random";
@@ -46,12 +47,12 @@ export const C1: Activity = {
   make(seed) {
     const b = pickBusiness(bizSeed(seed));
     const r = rand(seed, "c1");
-    const pairs = [
+    const pairs = shuffle([
       ["#1f3b2d", "#f7efe2"],
       ["#f4c542", "#ffffff"],
       ["#0b3954", "#ffd166"],
       ["#e76f51", "#f4a261"],
-    ].sort(() => r() - 0.5);
+    ], r);
     const ratios = pairs.map(([a, c]) => contrast(a, c));
     const ok = pairs.map((_, i) => String(i)).filter((i) => ratios[Number(i)] >= 4.5);
     return {
