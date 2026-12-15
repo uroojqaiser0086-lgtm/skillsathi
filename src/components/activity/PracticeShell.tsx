@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import { GlobalNav } from "../nav/GlobalNav";
 import { SathiPanel } from "../sathi/SathiPanel";
 import { LangToggle } from "../LangToggle";
+import { LabBar } from "../ds/LabBar";
+import { AmbientSkills } from "../ds/ambient";
+import { Ic } from "../ds/Icon";
 import { useApp } from "../AppProvider";
 
 export function PracticeShell({ children }: { children: ReactNode }) {
@@ -16,21 +19,27 @@ export function PracticeShell({ children }: { children: ReactNode }) {
     : path.startsWith("/freelance-practice") || path.startsWith("/daily/freelance")
       ? { label: { en: "Freelancing practice", ur: "Freelancing practice" }, links: [{ href: "/freelance-practice", en: "Drills", ur: "Drills" }, { href: "/freelance", en: "Freelancing Lab", ur: "Freelancing Lab" }, { href: "/daily/freelance", en: "Daily drill", ur: "Daily mashq" }, { href: "/learn/freelancing-basics", en: "Freelancing lessons", ur: "Freelancing lessons" }] }
       : { label: { en: "Projects", ur: "Projects" }, links: [{ href: "/projects", en: "Build a Business", ur: "Business banayein" }, { href: "/weekly", en: "Weekly challenge", ur: "Hafta war challenge" }, { href: "/portfolio", en: "Portfolio", ur: "Portfolio" }] };
+  const course = path.startsWith("/marketing-studio") || path.startsWith("/daily/marketing") ? "social" : path.startsWith("/freelance-practice") || path.startsWith("/daily/freelance") ? "free" : null;
   return (
-    <div className="min-h-screen bg-[#f5f6fa] text-slate-900">
+    <div className="min-h-screen text-slate-900" data-course={course ?? undefined}>
       <GlobalNav />
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-10 max-w-[1400px] items-center gap-2 overflow-x-auto px-3 text-sm sm:px-5">
-          <span className="shrink-0 font-bold text-indigo-800">{p(sub.label)}</span>
-          <nav className="ml-auto flex shrink-0 items-center gap-1">
+      {course ? (
+        <LabBar course={course} title={p(sub.label)} titleHref={sub.links[0].href} sim={course === "social"} links={sub.links.map((l) => ({ href: l.href, label: p({ en: l.en, ur: l.ur }), exact: true }))} />
+      ) : (
+        <div className="border-b border-[rgb(122_85_8/.12)] bg-white/80 backdrop-blur dark:bg-[#132223]/90">
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-3 px-3 pt-2 sm:px-5">
+            <span className="flex min-h-[44px] items-center gap-2 font-display text-[1.05rem] font-bold"><span className="grid h-[34px] w-[34px] place-items-center rounded-[10px] bg-gold-100 text-gold-700"><Ic name="rocket" className="h-[18px] w-[18px]" /></span>{p(sub.label)}</span>
+            <span className="ml-auto md:hidden"><LangToggle compact /></span>
+          </div>
+          <nav className="ss-tabs mx-auto max-w-[1400px] !border-b-0 px-1.5 sm:px-3.5">
             {sub.links.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined} className={`shrink-0 rounded-lg px-2.5 py-1 ${path === l.href ? "bg-indigo-50 font-semibold text-indigo-800" : "text-slate-600 hover:bg-slate-100"}`}>{p({ en: l.en, ur: l.ur })}</Link>
+              <Link key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined} className="focus-ring">{p({ en: l.en, ur: l.ur })}</Link>
             ))}
-            <LangToggle compact />
           </nav>
         </div>
-      </div>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-[1400px] px-3 py-4 sm:px-5">{children}</main>
+      )}
+      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto max-w-[1400px] px-3 py-4 sm:px-5">{children}</main>
+      {course && <AmbientSkills course={course} max={2} opacity={0.28} />}
       <SathiPanel />
     </div>
   );

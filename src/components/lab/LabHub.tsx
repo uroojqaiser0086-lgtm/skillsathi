@@ -5,6 +5,8 @@ import Link from "next/link";
 import { CheckCircle2, FlaskConical, Lock, Megaphone, PlayCircle, ShieldCheck, Trophy, Zap } from "lucide-react";
 import { CHALLENGES, challengeUnlocked, getBusiness, getChallenge, labPlatformsFor, type ChallengeLevel } from "@content/lab";
 import type { PublicCourse } from "@/lib/types";
+import { CourseTile, PlatformBadges, SimBadge } from "../ds/bits";
+import { CourseScene } from "../ds/ambient";
 import { useApp } from "../AppProvider";
 import { CourseTabs } from "./CourseTabs";
 import { StudioProgress } from "./StudioProgress";
@@ -26,18 +28,18 @@ export function LabHub({ course }: { course: PublicCourse }) {
   const base = `/learn/${course.slug}/lab`;
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-4xl" data-course="social">
       <CourseTabs courseSlug={course.slug} active="lab" />
 
       <StudioProgress />
 
-      <div className="card jaali-light p-6">
-        <div className="flex items-start gap-4">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-iris-100 text-iris-700">
-            <FlaskConical className="h-6 w-6" aria-hidden />
-          </span>
-          <div>
-            <h1 className="text-3xl font-extrabold">{p({ en: "Marketing Lab", ur: "Marketing Lab" })}</h1>
+      <div className="ss-coursehead p-6 sm:p-8">
+        <CourseScene course="social" />
+        <div className="inner flex items-start gap-4">
+          <CourseTile id="social" size={52} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2"><SimBadge>{p({ en: "Simulation", ur: "Simulation" })}</SimBadge><PlatformBadges id="social" label="Meta" /></div>
+            <h1 className="mt-2 text-3xl font-bold text-[var(--ci)]">{p({ en: "Marketing Lab", ur: "Marketing Lab" })}</h1>
             <p className="mt-1 text-muted">
               {p({
                 en: "Practise real marketing work in a safe simulation: plan campaigns, choose audiences and budgets, write ads, and learn from the results.",
@@ -46,7 +48,7 @@ export function LabHub({ course }: { course: PublicCourse }) {
             </p>
           </div>
         </div>
-        <p className="mt-4 flex items-start gap-2 rounded-xl bg-white/80 p-3 text-sm font-semibold text-ink">
+        <p className="inner mt-4 flex items-start gap-2 rounded-[12px] bg-white/85 p-3 text-sm font-semibold text-ink dark:bg-white/10">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-jade-600" aria-hidden />
           {p({
             en: "Everything here is simulated. No real ads are published, no ad accounts are connected and no money is spent. Businesses and results are fictional.",
