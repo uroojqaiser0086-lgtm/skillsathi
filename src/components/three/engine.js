@@ -17,7 +17,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
    and the mascot model follows the app's real Sathi (round teal body, cream belly, leaf sprout). */
 const webglOK = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } };
 const SS_LOGOS = { instagram: "/brand/instagram.png", facebook: "/brand/facebook.png", canva: "/brand/canva.png", fiverr: "/brand/fiverr.png", upwork: "/brand/upwork.png" };
-const SATHI_STYLE = { body: "#13897C", bodyDark: "#0E5C55", face: "#F7F3EA", eye: "#1D2B2D", spark: "#7CC47F", leaf2: "#A6D98A", stem: "#3F7D4E", cheek: "#FF8F8F" };
+const SATHI_STYLE = { body: "#13897C", bodyDark: "#0E5C55", face: "#F7F3EA", eye: "#0F1A1B", spark: "#E8AE2E", cheek: "#F3A58F" };
 let API = null;
 export function getSS3D() { if (API) return API; if (!webglOK()) return (API = { ok: false }); API = init(); return API; }
 
@@ -65,7 +65,7 @@ const SHADOW_TEX = shadowTexture();
    Style matches SATHI_STYLE in the core script; edit there.
    ========================================================= */
 function buildSathi() {
-  const S = SATHI_STYLE;
+  const S = { body: "#13897C", bodyDark: "#0E5C55", face: "#F7F3EA", eye: "#0F1A1B", spark: "#E8AE2E", cheek: "#F3A58F" };
   const root = new THREE.Group();          // position / jump
   const body = new THREE.Group();          // squash / spin / lean
   root.add(body);
@@ -74,48 +74,39 @@ function buildSathi() {
   const mFace = new THREE.MeshStandardMaterial({ color: S.face, roughness: .55 });
   const mEye = new THREE.MeshPhysicalMaterial({ color: S.eye, roughness: .12, clearcoat: 1 });
   const mWhite = new THREE.MeshBasicMaterial({ color: "#ffffff" });
-  const mSclera = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: .3 });
-  const mLeaf = new THREE.MeshPhysicalMaterial({ color: S.spark, roughness: .45, clearcoat: .5 });
-  const mLeaf2 = new THREE.MeshPhysicalMaterial({ color: S.leaf2, roughness: .45, clearcoat: .5 });
-  const mStem = new THREE.MeshStandardMaterial({ color: S.stem, roughness: .6 });
-  const mCheek = new THREE.MeshBasicMaterial({ color: S.cheek, transparent: true, opacity: .5 });
+  const mSpark = new THREE.MeshPhysicalMaterial({ color: S.spark, roughness: .3, metalness: .25, emissive: S.spark, emissiveIntensity: .25, clearcoat: .6 });
+  const mCheek = new THREE.MeshBasicMaterial({ color: S.cheek, transparent: true, opacity: .55 });
 
-  // Round body, slightly wider at the base (the app's Sathi silhouette)
+  // Pebble body (lathe profile: wider base, soft top)
   const pts = [];
-  for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI; const r = Math.sin(a) * (1 + .12 * Math.cos(a)); pts.push(new THREE.Vector2(Math.max(r, 0.0001), -Math.cos(a) * 1.08)); }
+  for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI; const r = Math.sin(a) * (1 + .1 * Math.cos(a)); pts.push(new THREE.Vector2(Math.max(r, 0.0001), -Math.cos(a) * 1.12)); }
   const shell = new THREE.Mesh(new THREE.LatheGeometry(pts, 64), mBody); shell.scale.set(1, 1, .92); body.add(shell);
 
   const face = new THREE.Group(); body.add(face);
-  // cream belly (lower front), like the 2D Sathi
-  const plate = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mFace); plate.scale.set(.66, .5, .3); plate.position.set(0, -.36, .66); face.add(plate);
-  // big friendly eyes: white, dark pupil, highlight
+  const plate = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), mFace); plate.scale.set(.7, .58, .33); plate.position.set(0, .04, .63); face.add(plate);
   const eyes = [];
   [-1, 1].forEach(s => {
-    const g = new THREE.Group(); g.position.set(s * .3, .22, .8);
-    const w = new THREE.Mesh(new THREE.SphereGeometry(.17, 24, 16), mSclera); w.scale.set(.9, 1.05, .5); g.add(w);
-    const e = new THREE.Mesh(new THREE.SphereGeometry(.085, 20, 14), mEye); e.position.set(.015, -.01, .07); e.scale.set(1, 1, .6); g.add(e);
-    const hl = new THREE.Mesh(new THREE.SphereGeometry(.026, 12, 8), mWhite); hl.position.set(.04, .035, .12); g.add(hl);
+    const g = new THREE.Group(); g.position.set(s * .25, .1, .9);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(.115, 24, 16), mEye); e.scale.set(.85, 1.2, .55); g.add(e);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(.028, 12, 8), mWhite); hl.position.set(.03, .05, .05); g.add(hl);
     face.add(g); eyes.push(g);
   });
-  const brows = [-1, 1].map(s => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.025, .14, 4, 8), mEye); b.rotation.z = Math.PI / 2; b.position.set(s * .3, .45, .82); b.visible = false; face.add(b); return b; });
-  [-1, 1].forEach(s => { const c = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), mCheek); c.scale.set(1.1, .6, .3); c.position.set(s * .5, .02, .8); face.add(c); });
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(.11, .026, 10, 24, Math.PI), mEye); smile.rotation.z = Math.PI; smile.position.set(0, .02, .92); face.add(smile);
-  const open = new THREE.Mesh(new THREE.SphereGeometry(.075, 20, 14), mEye); open.scale.set(.9, 1.15, .5); open.position.set(0, -.03, .9); open.visible = false; face.add(open);
-  const flat = new THREE.Mesh(new THREE.CapsuleGeometry(.022, .1, 4, 8), mEye); flat.rotation.z = Math.PI / 2; flat.position.set(0, -.02, .92); flat.visible = false; face.add(flat);
+  const brows = [-1, 1].map(s => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.025, .12, 4, 8), mEye); b.rotation.z = Math.PI / 2; b.position.set(s * .25, .32, .9); b.visible = false; face.add(b); return b; });
+  [-1, 1].forEach(s => { const c = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), mCheek); c.scale.set(1.1, .6, .3); c.position.set(s * .46, -.08, .84); face.add(c); });
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(.11, .026, 10, 24, Math.PI), mEye); smile.rotation.z = Math.PI; smile.position.set(0, -.08, .93); face.add(smile);
+  const open = new THREE.Mesh(new THREE.SphereGeometry(.075, 20, 14), mEye); open.scale.set(.9, 1.15, .5); open.position.set(0, -.14, .92); open.visible = false; face.add(open);
+  const flat = new THREE.Mesh(new THREE.CapsuleGeometry(.022, .1, 4, 8), mEye); flat.rotation.z = Math.PI / 2; flat.position.set(0, -.13, .93); flat.visible = false; face.add(flat);
 
   const arms = [-1, 1].map(s => {
     const pivot = new THREE.Group(); pivot.position.set(s * .9, -.12, .05);
     const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.13, .32, 6, 12), mBody); arm.position.set(s * .1, -.24, 0); arm.rotation.z = s * .25;
     pivot.add(arm); pivot.rotation.z = s * .38; body.add(pivot); return pivot;
   });
-  [-1, 1].forEach(s => { const f = new THREE.Mesh(new THREE.SphereGeometry(.26, 20, 14), mDark); f.scale.set(1, .55, 1.25); f.position.set(s * .36, -1.06, .12); body.add(f); });
+  [-1, 1].forEach(s => { const f = new THREE.Mesh(new THREE.SphereGeometry(.26, 20, 14), mDark); f.scale.set(1, .55, 1.25); f.position.set(s * .36, -1.1, .12); body.add(f); });
 
-  // two-leaf sprout on top (the app's Sathi); "star" is the leaf pair so the animations still work
-  const spark = new THREE.Group(); spark.position.set(0, 1.12, 0); body.add(spark);
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, .28, 8), mStem); stem.position.y = .02; spark.add(stem);
-  const star = new THREE.Group(); star.position.y = .2; spark.add(star);
-  const leaf = (m, s) => { const l = new THREE.Mesh(new THREE.SphereGeometry(.2, 20, 14), m); l.scale.set(1, .42, .22); l.position.set(s * .2, .05, 0); l.rotation.z = s * .5; star.add(l); };
-  leaf(mLeaf, -1); leaf(mLeaf2, 1);
+  const spark = new THREE.Group(); spark.position.set(0, 1.28, 0); body.add(spark);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.025, .04, .2, 8), mDark); stem.position.y = -.12; spark.add(stem);
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(.16, 0), mSpark); star.scale.set(.9, 1.3, .55); star.position.y = .05; spark.add(star);
 
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.2; root.add(shadow);
@@ -158,9 +149,9 @@ function buildAccessories(M, course, opts = {}) {
   const hand = (pivot, obj, s) => { obj.position.set(s * .2, -.62, .16); add(pivot, obj); return obj; };
   if (course === "excel") {
     const gm = mat("#23292A", { metalness: .5, roughness: .25 });
-    [-1, 1].forEach(s => { const r = new THREE.Mesh(new THREE.TorusGeometry(.19, .024, 10, 32), gm); r.position.set(s * .3, .22, .905); add(M.face, r);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(.18, 32), new THREE.MeshPhysicalMaterial({ color: "#DAF0E2", transparent: true, opacity: .18, roughness: 0 })); lens.position.set(s * .3, .22, .9); add(M.face, lens); });
-    const br = new THREE.Mesh(new THREE.CapsuleGeometry(.018, .14, 4, 8), gm); br.rotation.z = Math.PI / 2; br.position.set(0, .26, .93); add(M.face, br);
+    [-1, 1].forEach(s => { const r = new THREE.Mesh(new THREE.TorusGeometry(.15, .024, 10, 32), gm); r.position.set(s * .25, .1, .975); add(M.face, r);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(.14, 32), new THREE.MeshPhysicalMaterial({ color: "#DAF0E2", transparent: true, opacity: .18, roughness: 0 })); lens.position.set(s * .25, .1, .97); add(M.face, lens); });
+    const br = new THREE.Mesh(new THREE.CapsuleGeometry(.018, .14, 4, 8), gm); br.rotation.z = Math.PI / 2; br.position.set(0, .14, .99); add(M.face, br);
     const calc = new THREE.Group();
     const cb = new THREE.Mesh(new RoundedBoxGeometry(.34, .46, .08, 2, .04), mat("#1E6B3F")); calc.add(cb);
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(.26, .1), new THREE.MeshBasicMaterial({ color: "#DAF0E2" })); scr.position.set(0, .13, .042); calc.add(scr);
@@ -233,6 +224,7 @@ function removeAccessories(M) {
 }
 function tickAccessories(M, dt, t) {
   if (!M.acc) return;
+  if (REDUCED) return; // accessories hold still too
   M.acc.floaters.forEach((f, i) => { f.position.y = f.userData.by + Math.sin(t * 1.6 + f.userData.ph) * .07;
     if (f.userData.spin) f.rotation.y += dt * .5;
     else if (!REDUCED) { const k = (Math.sin(t * 1.2 + f.userData.ph * 2) + 1) / 2; const s = 1 + k * .06; f.scale.x = f.userData.sx || (f.userData.sx = f.scale.x); f.scale.set(f.userData.sx * s, (f.userData.sy || (f.userData.sy = f.scale.y)) * s, 1); } });
@@ -258,6 +250,7 @@ function sathiAnimator(M) {
   };
   return {
     react(name) {
+      if (REDUCED) return; // reduce-motion: Sathi stays still, no reactions
       const dur = { wave: 1.6, celebrate: 1.9, encourage: 1.5, think: 2.2, wow: 1.1 }[name] || 1.2;
       st.action = name; st.t0 = performance.now() / 1000; st.dur = REDUCED ? Math.min(dur, .6) : dur;
       setMood({ celebrate: "proud", think: "think", wow: "wow" }[name] || "happy");
@@ -272,9 +265,9 @@ function sathiAnimator(M) {
       // Idle
       const bob = REDUCED ? 0 : Math.sin(t * 2.1) * .035;
       let y = bob, rotY = 0, rotX = 0, rotZ = 0, sq = 1;
-      let armL = -.38 - Math.sin(t * 2.1) * .03, armR = .38 + Math.sin(t * 2.1) * .03;
+      let armL = REDUCED ? -.38 : -.38 - Math.sin(t * 2.1) * .03, armR = REDUCED ? .38 : .38 + Math.sin(t * 2.1) * .03;
       // Blink
-      if (t > st.blinkAt) { st.blinkAt = t + 2.2 + Math.random() * 3; st.blinking = t; }
+      if (!REDUCED && t > st.blinkAt) { st.blinkAt = t + 2.2 + Math.random() * 3; st.blinking = t; }
       const bt = st.blinking != null ? (t - st.blinking) / .14 : 2;
       const eyeY = bt < 1 ? Math.max(.08, Math.abs(1 - bt * 2)) : 1;
       // Actions
@@ -284,7 +277,7 @@ function sathiAnimator(M) {
       if (a === "think") { const k = Math.sin(clamp01(p) * Math.PI); rotZ = .18 * k; rotY = -.2 * k; armR = lerp(.38, -2.3, Math.min(1, k * 1.5)); }
       if (a === "wow") { y += Math.sin(clamp01(p) * Math.PI) * .25; armL = -1.3; armR = 1.3; }
       // Look toward pointer
-      st.look.lerp(st.lookT, .08);
+      st.look.lerp(REDUCED ? new THREE.Vector2() : st.lookT, .08);
       M.root.position.y = y;
       M.body.rotation.set(rotX + st.look.y * .25, rotY + st.look.x * .45, rotZ);
       M.body.scale.set(1 + (sq - 1) * .5, 1 / sq, 1 + (sq - 1) * .5);
@@ -292,7 +285,7 @@ function sathiAnimator(M) {
       M.arms[1].rotation.z = lerp(M.arms[1].rotation.z, armR, .25);
       const eyeS = st.mood === "think" ? .55 : st.mood === "wow" ? 1.25 : 1;
       M.eyes.forEach(e => e.scale.set(st.mood === "wow" ? 1.15 : 1, eyeY * eyeS, 1));
-      M.star.rotation.y = a === "celebrate" ? M.star.rotation.y + dt * 9 : Math.sin(t * 1.3) * .35;
+      M.star.rotation.y = REDUCED ? 0 : a === "celebrate" ? M.star.rotation.y + dt * 9 : Math.sin(t * 1.3) * .35;
       tickAccessories(M, dt, t);
       M.shadow.scale.setScalar(1 - (y - bob) * .5); M.shadow.position.y = -1.2 - y;
       // Particles

@@ -231,7 +231,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
       </div>
 
       <div className="card pop-in mt-3 !rounded-[22px] p-5 sm:p-7" key={ex.id} data-course={courseIdOf(course.slug) ?? undefined}>
-        <div className="float-right -mr-2 -mt-3 ml-3 hidden h-24 w-24 sm:block"><SathiMascot course={courseIdOf(course.slug)} size={96} pose="explain" allow3D={false} /></div>
+        <div className="float-right -mr-2 -mt-3 ml-3 hidden h-24 w-24 sm:block"><SathiMascot course={courseIdOf(course.slug)} size={96} pose="explain" /></div>
         {ex.scenario && <p className="mb-3 rounded-[12px] border border-line bg-sand p-3 text-sm leading-relaxed">{p(ex.scenario)}</p>}
         {(gym ? gym.sheetOf[ex.id] : lesson.sheet) && (ex.checkType === "formula" || ex.checkType === "number") && (
           <details className="mb-4" open>

@@ -19,11 +19,11 @@ export const toCourseId = (c: CourseId | SathiCourse | null | undefined): Course
 
 const POSE: Record<SathiReaction, SathiPose> = { wave: "wave", celebrate: "cheer", encourage: "support", think: "think", wow: "explain" };
 
-/** WebGL available, not a low-end phone, motion not reduced. */
-function can3D(reduced: boolean) {
-  if (reduced || typeof window === "undefined") return false;
+/** WebGL available and not a very weak phone. Reduce-motion keeps the 3D Sathi, standing still. */
+function can3D() {
+  if (typeof window === "undefined") return false;
   const mobile = window.matchMedia("(max-width: 760px)").matches || /Mobi|Android/i.test(navigator.userAgent);
-  if (mobile && (navigator.hardwareConcurrency || 8) <= 4) return false;
+  if (mobile && (navigator.hardwareConcurrency || 8) <= 2) return false;
   try {
     const c = document.createElement("canvas");
     return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
@@ -59,12 +59,12 @@ export function SathiMascot({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    setWant3D(allow3D && size >= 96 && can3D(reduced));
-  }, [allow3D, size, reduced]);
-  // if the 3D version has not loaded within ~4s, stay with 2D
+    setWant3D(allow3D && size >= 64 && can3D());
+  }, [allow3D, size]);
+  // if the 3D version has not loaded within ~10s, stay with 2D
   useEffect(() => {
     if (!want3D || ready3D) return;
-    const t = setTimeout(() => !api.current && setWant3D(false), 4000);
+    const t = setTimeout(() => !api.current && setWant3D(false), 10000);
     return () => clearTimeout(t);
   }, [want3D, ready3D]);
 

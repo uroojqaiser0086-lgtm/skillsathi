@@ -234,7 +234,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
         {/* Side: Sathi, levels and the step list (keyboard-friendly) */}
         <aside className="space-y-4">
           <div className="card flex items-center gap-3 p-4">
-            <span className="h-[84px] w-[84px] shrink-0"><SathiMascot course={cid} size={84} allow3D={false} /></span>
+            <span className="h-[104px] w-[104px] shrink-0"><SathiMascot course={cid} size={104} greet /></span>
             <div className="min-w-0">
               <p className="eyebrow">{p({ en: "Next step", ur: "Agla qadam" })}</p>
               <p className="font-bold leading-snug">{steps && nextIdx >= 0 ? steps[nextIdx].title : p({ en: "All checkpoints done!", ur: "Saare checkpoints mukammal!" })}</p>

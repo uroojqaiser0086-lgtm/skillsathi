@@ -30,7 +30,7 @@ export function LabBar({ course, title, titleHref, titleTestId, sim, links, extr
         <div className="ml-auto flex items-center gap-2">
           {extra}
           <span className="md:hidden"><LangToggle compact /></span>
-          <span className="hidden h-11 w-11 lg:block"><SathiMascot course={course} size={44} allow3D={false} /></span>
+          <span className="-my-5 hidden h-[96px] w-[96px] shrink-0 lg:block"><SathiMascot course={course} size={96} greet /></span>
         </div>
       </div>
       <nav className="ss-tabs mx-auto max-w-[1600px] !border-b-0 px-1.5 sm:px-3.5" aria-label={p({ en: "Lab sections", ur: "Lab ke hissay" })}>
