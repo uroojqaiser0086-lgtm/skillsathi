@@ -69,17 +69,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const u = await authService.getUser();
         setUser(u);
         if (!u) {
+          forgetBoot();
           setProfile(null);
           setStats(null);
           setProgress({});
           setUsage(null);
           return;
         }
-        const [pr, st, pg, us] = await Promise.all([
+        // everything in parallel (the admin-console settings too)
+        const [pr, st, pg, us, settingsRows] = await Promise.all([
           authService.getProfile(),
           progressService.getStats(),
           progressService.getLessonProgress(),
           usageService.getUsage(),
+          isSupabaseMode ? browserSupabase().from("app_settings").select("key, value").then((r) => r.data) : Promise.resolve(null),
         ]);
         setProfile(pr);
         setStats(st);
@@ -88,11 +91,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setLoadError(null);
         // Admin-console settings (read-only for learners).
         let defaultTheme = "original";
+        let settings: AppSettings | null = null;
         if (isSupabaseMode) {
-          const { data: rows } = await browserSupabase().from("app_settings").select("key, value");
+          const rows = settingsRows;
           const m = new Map((rows ?? []).map((r) => [r.key as string, r.value as unknown]));
           defaultTheme = typeof m.get("default_theme") === "string" ? (m.get("default_theme") as string) : "original";
-          setAppSettings({
+          settings = {
             sequentialLessons: (m.get("sequential_lessons") as Record<string, boolean>) ?? {},
             defaultTheme,
             askSathi: m.get("ask_sathi_enabled") !== false,
@@ -102,8 +106,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
             labOverrides: (m.get("lab_overrides") as LabOverrides) ?? {},
             courseResources: (m.get("course_resources") as CourseResources) ?? {},
             achievementText: (m.get("achievement_text") as AchievementText) ?? {},
-          });
+          };
+          setAppSettings(settings);
         }
+        saveBoot({ user: u, profile: pr, stats: st, progress: pg, usage: us, appSettings: settings });
         let hasLocal = false;
         try {
           hasLocal = Boolean(localStorage.getItem("ss-appearance"));
@@ -149,6 +155,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
     const onSys = () => applyAppearance(readLocalAppearance(), false);
     mq?.addEventListener?.("change", onSys);
+    // Show the page straight away with what this tab loaded last time, then refresh it in the background.
+    const boot = readBoot();
+    if (boot?.user) {
+      setUser(boot.user);
+      setProfile(boot.profile);
+      setStats(boot.stats);
+      setProgress(boot.progress ?? {});
+      setUsage(boot.usage);
+      if (boot.appSettings) setAppSettings(boot.appSettings);
+      setReady(true);
+    }
     refresh();
     if (!isSupabaseMode) return;
     const { data } = browserSupabase().auth.onAuthStateChange((event) => {
@@ -232,6 +249,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    forgetBoot();
     await authService.signOut();
     setUser(null);
     setProfile(null);
@@ -278,4 +296,26 @@ export function useApp(): AppState {
   const v = useContext(Ctx);
   if (!v) throw new Error("useApp must be used inside AppProvider");
   return v;
+}
+
+// Last loaded session data for this browser tab (sessionStorage), so a page reload can show the
+// real layout at once while fresh data loads. Cleared on sign-out or when no one is signed in.
+const BOOT_KEY = "ss_boot_v1";
+type Boot = { user: AuthUser | null; profile: Profile | null; stats: Stats | null; progress: Record<string, LessonProgress>; usage: Usage | null; appSettings: AppSettings | null };
+function readBoot(): Boot | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(BOOT_KEY) ?? "null") as Boot | null;
+  } catch {
+    return null;
+  }
+}
+function saveBoot(b: Boot) {
+  try {
+    sessionStorage.setItem(BOOT_KEY, JSON.stringify(b));
+  } catch {}
+}
+function forgetBoot() {
+  try {
+    sessionStorage.removeItem(BOOT_KEY);
+  } catch {}
 }

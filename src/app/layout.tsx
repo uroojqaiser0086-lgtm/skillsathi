@@ -4,8 +4,7 @@ import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
 import { DemoBanner } from "@/components/DemoBanner";
 import { APPEARANCE_BOOT } from "@/lib/themes";
-import { Loader, MOTION_BOOT, MotionProvider } from "@/components/ds/motion";
-import { SathiMark } from "@/components/Logo";
+import { MOTION_BOOT, MotionProvider } from "@/components/ds/motion";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", weight: ["600", "700", "800"] });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", weight: ["400", "500", "600", "700"] });
@@ -29,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen antialiased">
         <a href="#main" className="sr-only z-[210] rounded-lg bg-jade-700 px-4 py-2 font-semibold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to main content / Seedha content par jayein</a>
-        <Loader mark={<SathiMark className="h-full w-full" />} />
+        {/* no full-screen splash: pages show their layout (or a skeleton) straight away */}
         <AppProvider>
           <MotionProvider>
             <DemoBanner />

@@ -422,6 +422,12 @@ html[data-rm] body::after { animation: none !important; }
 @media (min-width: 1024px) and (max-width: 1365px) { html[lang="ur-Latn"] .ss-navlink > span { display: none; } }
 @media (min-width: 1280px) and (max-width: 1439px) { .ss-navlink { padding: 8px 8px; gap: 5px; } }
 
+/* skeleton placeholders while a page loads */
+.ss-skel { display: inline-block; border-radius: 10px; background: linear-gradient(90deg, rgb(122 85 8 / .08) 0%, rgb(122 85 8 / .14) 40%, rgb(122 85 8 / .08) 80%); background-size: 200% 100%; animation: ssSkel 1.3s linear infinite; }
+html.dark .ss-skel { background-image: linear-gradient(90deg, rgb(255 255 255 / .05) 0%, rgb(255 255 255 / .1) 40%, rgb(255 255 255 / .05) 80%); }
+@keyframes ssSkel { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+html[data-rm] .ss-skel { animation: none; }
+
 } /* end @layer components */
 
 @media (max-width: 640px) { .ss-hero-art { aspect-ratio: 3 / 4; } }
