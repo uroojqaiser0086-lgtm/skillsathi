@@ -495,6 +495,9 @@ function journey(el, opts) {
   };
   const lockGeo = { body: new RoundedBoxGeometry(.34, .28, .16, 2, .05), shackle: new THREE.TorusGeometry(.11, .035, 8, 16, Math.PI) };
   const checkTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = COURSE_COL[course]; x.beginPath(); x.arc(32, 32, 28, 0, 7); x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 7; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(19, 33); x.lineTo(28, 42); x.lineTo(45, 23); x.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  // a pin drawn on top of everything, so every checkpoint stays visible behind buildings or trees
+  const pinTex = (fill, ring, dot) => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "rgba(15,26,27,.35)"; x.beginPath(); x.arc(32, 34, 28, 0, 7); x.fill(); x.fillStyle = fill; x.beginPath(); x.arc(32, 32, 26, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = ring; x.stroke(); if (dot) { x.fillStyle = dot; x.beginPath(); x.arc(32, 32, 9, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const PIN = { d: checkTex, n: pinTex("#E8AE2E", "#FFFFFF", "#FFFFFF"), o: pinTex("#FFFFFF", COURSE_COL[course], null), l: pinTex("#B9B4A8", "#FFFFFF", null) };
   function nodeGeo(kind) { if (kind === "lesson") return new THREE.CylinderGeometry(.5, .55, .22, 32); if (kind === "practice") return new THREE.CylinderGeometry(.56, .6, .3, 6); if (kind === "sim") return new RoundedBoxGeometry(1.15, .42, 1.15, 3, .12); return new THREE.CylinderGeometry(.68, .78, .5, 8); }
   function simProp(c) { const g = new THREE.Group(); const col = COURSE_COL[c]; const m = (color) => new THREE.MeshStandardMaterial({ color, roughness: .5 });
     if (c === "excel") [.3, .5, .75].forEach((hh, i) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.2, hh, .2), m(i === 2 ? col : "#9ED7B3")); b.position.set(-.27 + i * .27, hh / 2, 0); g.add(b); });
@@ -503,7 +506,7 @@ function journey(el, opts) {
     if (c === "free") { const base = new THREE.Mesh(new RoundedBoxGeometry(.66, .05, .45, 2, .02), m("#2A2F33")); base.position.y = .03; const scr = new THREE.Mesh(new RoundedBoxGeometry(.66, .42, .04, 2, .02), m("#2A2F33")); scr.position.set(0, .26, -.22); scr.rotation.x = -.25; const disp = new THREE.Mesh(new THREE.PlaneGeometry(.58, .34), new THREE.MeshBasicMaterial({ color: col })); disp.position.set(0, .26, -.198); disp.rotation.x = -.25; g.add(base, scr, disp); const lp = logoPlane("upwork", .26); if (lp) { lp.position.set(-.13, .27, -.19); lp.rotation.x = -.25; g.add(lp); } const lf = logoPlane("fiverr", .22); if (lf) { lf.position.set(.15, .27, -.19); lf.rotation.x = -.25; g.add(lf); } }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; }
   function makeNode(it, i) {
-    const g = new THREE.Group(); g.position.copy(pos[i]); g.position.y = .07; g.rotation.y = Math.atan2(curve.getTangentAt(uAt[i]).x, curve.getTangentAt(uAt[i]).z); world.add(g);
+    const g = new THREE.Group(); g.position.copy(pos[i]); g.position.y = .07; g.userData.base = 1.35; g.rotation.y = Math.atan2(curve.getTangentAt(uAt[i]).x, curve.getTangentAt(uAt[i]).z); world.add(g);
     const geo = nodeGeo(it.kind); geo.computeBoundingBox(); const hgt = geo.boundingBox.max.y - geo.boundingBox.min.y;
     const mesh = new THREE.Mesh(geo, MAT[it.st]()); mesh.position.y = hgt / 2; mesh.userData.idx = i; mesh.castShadow = true; mesh.receiveShadow = true; g.add(mesh);
     let crown = null;
@@ -516,13 +519,13 @@ function journey(el, opts) {
     lock.position.y = hgt + (crown ? .95 : .42); lock.visible = it.st === "l"; g.add(lock);
     const halo = new THREE.Mesh(new THREE.RingGeometry(.78, .92, 48), new THREE.MeshBasicMaterial({ color: "#E8AE2E", transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false })); halo.rotation.x = -Math.PI / 2; halo.position.y = .02; halo.visible = it.st === "n"; g.add(halo);
     const selR = new THREE.Mesh(new THREE.RingGeometry(.98, 1.08, 48), new THREE.MeshBasicMaterial({ color: "#0F1A1B", transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false })); selR.rotation.x = -Math.PI / 2; selR.position.y = .03; selR.visible = false; g.add(selR);
-    const tick = new THREE.Sprite(new THREE.SpriteMaterial({ map: checkTex, depthWrite: false })); tick.scale.setScalar(.4); tick.position.y = hgt + (crown ? 1.1 : .48); tick.visible = it.st === "d"; g.add(tick);
+    const tick = new THREE.Sprite(new THREE.SpriteMaterial({ map: PIN[it.st] || PIN.o, depthWrite: false, depthTest: false })); tick.renderOrder = 20; tick.scale.setScalar(.62); tick.position.y = hgt + (crown ? 1.25 : .7); tick.visible = true; g.add(tick);
     nodes[i] = { g, mesh, crown, lock, halo, selR, tick, hgt, hover: 0, pop: 0 };
   }
   items.forEach(makeNode);
 
   /* ---------- mini Sathi on the pavement ---------- */
-  const S = buildSathi(); const carrier = new THREE.Group(); carrier.add(S.root); carrier.scale.setScalar(.56); world.add(carrier); buildAccessories(S, course, { compact: true }); const SA = sathiAnimator(S);
+  const S = buildSathi(); const carrier = new THREE.Group(); carrier.add(S.root); carrier.scale.setScalar(.78); world.add(carrier); buildAccessories(S, course, { compact: true }); const SA = sathiAnimator(S);
   S.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.shadow.visible = false;
   const sathiSpot = i => { const tg = curve.getTangentAt(uAt[i]); const side = new THREE.Vector3().crossVectors(tg, UPV).normalize(); return pos[i].clone().addScaledVector(side, 1.15).setY(.67); };
   let walk = null, roadWalk = null, carrierI = -1; { const c = curIdx(); carrierI = c >= 0 ? c : items.length - 1; carrier.position.copy(sathiSpot(carrierI)); }
@@ -564,7 +567,7 @@ function journey(el, opts) {
   renderer.domElement.addEventListener("pointermove", onMove); renderer.domElement.addEventListener("pointerdown", onDown); renderer.domElement.addEventListener("pointerup", onUp); renderer.domElement.addEventListener("pointerleave", onLeave);
   function setSelected(i) { selected = i; nodes.forEach((n, j) => n.selR.visible = j === i); }
   setSelected(selected);
-  function restyle(i) { const n = nodes[i], it = items[i]; n.mesh.material.dispose(); n.mesh.material = MAT[it.st](); n.halo.visible = it.st === "n"; n.tick.visible = it.st === "d"; if (it.st !== "l" && n.lock.visible) n.lock.userData.fly = 0; }
+  function restyle(i) { const n = nodes[i], it = items[i]; n.mesh.material.dispose(); n.mesh.material = MAT[it.st](); n.halo.visible = it.st === "n"; n.tick.material.map = PIN[it.st] || PIN.o; n.tick.material.needsUpdate = true; if (it.st !== "l" && n.lock.visible) n.lock.userData.fly = 0; }
   let parts = [];
   function burstAt(i) { const cols = [COURSE_COL[course], "#E8AE2E", "#FFFFFF"]; const n = nodes[i];
     for (let k = 0; k < 26; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, .03), new THREE.MeshBasicMaterial({ color: cols[k % 3], transparent: true })); m.position.copy(n.g.position).add(new THREE.Vector3(0, n.hgt + .2, 0)); const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 2.5; m.userData.v = new THREE.Vector3(Math.cos(a) * sp, 4 + Math.random() * 3, Math.sin(a) * sp); m.userData.life = 0; world.add(m); parts.push(m); }
@@ -587,7 +590,10 @@ function journey(el, opts) {
   function onion(r, h, mat, parent, x, y, z) { const P = [[0, h], [r * .1, h * .96], [r * .5, h * .8], [r * .95, h * .55], [r, h * .38], [r * .9, h * .18], [r * .72, 0]].map(([a, b]) => new THREE.Vector2(a, b)); const m = new THREE.Mesh(new THREE.LatheGeometry(P, 28), mat); m.position.set(x, y, z); parent.add(m); const f = new THREE.Mesh(new THREE.ConeGeometry(r * .07, r * .45, 8), std("#C9A23A", { metalness: .6, roughness: .3 })); f.position.set(x, y + h + r * .2, z); parent.add(f); return m; }
   function chhatri(parent, x, y, z, s, col, dome) { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); parent.add(g); add(g, new THREE.BoxGeometry(1, .08, 1), std(col), 0, .04, 0);
     [[-.38, -.38], [.38, -.38], [.38, .38], [-.38, .38]].forEach(([a, b]) => add(g, new THREE.CylinderGeometry(.05, .05, .6, 6), std(col), a, .38, b)); add(g, new THREE.BoxGeometry(1.06, .08, 1.06), std(col), 0, .7, 0); onion(.42, .5, std(dome), g, 0, .74, 0); return g; }
+  // keep trees off the road edge and away from checkpoints so markers and mini Sathi stay visible
+  const nearCheckpoint = (x, z, r) => pos.some(p => Math.hypot(p.x - x, p.z - z) < r);
   function tree(parent, x, z, s, kind, rng) {
+    { const wx = x + parent.position.x, wz = z + parent.position.z; if (nearCheckpoint(wx, wz, 3.6) || nearRoad(wx, wz).d < 2.6) return; }
     const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = rng() * 6; parent.add(g);
     if (kind === "palm") { let px = 0, py = 0; const lean = .25 + rng() * .2; for (let i = 0; i < 7; i++) { px += lean * i * .03; add(g, new THREE.CylinderGeometry(.09 - i * .005, .11 - i * .005, .42, 7), std("#8A6A45"), px, py + .21, 0).rotation.z = -lean * i * .06; py += .4; }
       for (let i = 0; i < 7; i++) { const lf = add(g, new THREE.SphereGeometry(1, 8, 5), std("#3F9A4C", { flatShading: true }), px + Math.cos(i * .9) * .62, py - .12, Math.sin(i * .9) * .62); lf.scale.set(.85, .05, .24); lf.rotation.y = -i * .9; lf.rotation.z = -.35; } return g; }
@@ -766,7 +772,7 @@ function journey(el, opts) {
     // detailed buildings along the learning road
     for (let gx = -26; gx <= 26; gx += 1.55) for (let gz = -20; gz <= 17; gz += 1.55) {
       const x = gx + (rng() - .5) * .7, z = gz + (rng() - .5) * .7; if (ST.water && (x * x) / 26 ** 2 + (z * z) / 20.5 ** 2 > .92) continue;
-      const nr = nearRoad(x, z); if (nr.d < 3.3 || nr.d > 10) continue; // keep buildings back from the learning road if (nearStreet(x, z) < 2.1) continue;
+      const nr = nearRoad(x, z); if (nr.d < 3.3 || nr.d > 10) continue; if (nearCheckpoint(x, z, 4.8)) continue; // keep buildings back from the road and checkpoints if (nearStreet(x, z) < 2.1) continue;
       const lvl = lvlOfU(nr.u); const Z = ST.zones[lvl];
       const w = 1.1 + rng() * .9, d = 1.1 + rng() * .8, r = Math.max(w, d) * .62; if (!free(x, z, r)) continue;
       const p = curve.getPointAt(nr.u); const ang = Math.atan2(p.x - x, p.z - z);
@@ -775,7 +781,7 @@ function journey(el, opts) {
     }
     // street trees + lamps along the learning road
     for (let i = 0; i < 46; i++) { const u = (i + .5) / 46; const p = curve.getPointAt(u), tg = curve.getTangentAt(u); const side = new THREE.Vector3().crossVectors(tg, UPV).normalize(); const s = i % 2 ? 1 : -1;
-      const q = p.clone().addScaledVector(side, 1.55 * s); if (nodes.some((n, k) => pos[k].distanceTo(q) < 1.2)) continue;
+      const q = p.clone().addScaledVector(side, (i % 3 === 0 ? 1.55 : 2.9) * s); if (nodes.some((n, k) => pos[k].distanceTo(q) < 2.2)) continue;
       if (i % 3 === 0) lamp(stat, q.x, q.z, ST.lamp); else if (free(q.x, q.z, .3)) tree(stat, q.x, q.z, .75 + rng() * .2, ST.tree, rng); }
     // outskirts: a dense textured city fading into the haze (instanced, one draw call per type)
     if (ST.bg.length) {
@@ -863,11 +869,11 @@ function journey(el, opts) {
       if (fly) { const k = ease(clamp01((performance.now() / 1000 - fly.s) / fly.d)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (k >= 1) fly = null; }
       controls.target.x = Math.max(-20, Math.min(20, controls.target.x)); controls.target.z = Math.max(-14, Math.min(13, controls.target.z)); controls.target.y = Math.max(-1, Math.min(5, controls.target.y)); controls.update();
       if (Math.abs(shownFrac - targetFrac) > .0005) { shownFrac = lerp(shownFrac, targetFrac, Math.min(1, dt * 2.2)); setFrac(shownFrac); }
-      nodes.forEach((n, i) => { n.hover = lerp(n.hover, i === hovered ? 1 : 0, .2); if (n.pop > 0) n.pop = Math.max(0, n.pop - dt * 1.6); const popS = 1 + Math.sin((1 - n.pop) * Math.PI) * .35 * (n.pop > 0 ? 1 : 0); n.g.scale.setScalar((1 + n.hover * .12) * popS);
+      nodes.forEach((n, i) => { n.hover = lerp(n.hover, i === hovered ? 1 : 0, .2); if (n.pop > 0) n.pop = Math.max(0, n.pop - dt * 1.6); const popS = 1 + Math.sin((1 - n.pop) * Math.PI) * .35 * (n.pop > 0 ? 1 : 0); n.g.scale.setScalar(n.g.userData.base * (1 + n.hover * .12 + (i === selected ? .15 : 0)) * popS);
         if (n.halo.visible && !REDUCED) { const k = (t * .8) % 1; n.halo.scale.setScalar(1 + k * .9); n.halo.material.opacity = .65 * (1 - k); }
         if (n.crown && n.crown.userData.spin) n.crown.userData.spin.rotation.y += dt * 1.4;
         if (n.lock.visible) { if (n.lock.userData.fly != null) { n.lock.userData.fly += dt; n.lock.position.y += dt * 2.5; n.lock.rotation.y += dt * 8; n.lock.children.forEach(c => { c.material.transparent = true; c.material.opacity = Math.max(0, 1 - n.lock.userData.fly * 1.4); }); if (n.lock.userData.fly > .8) n.lock.visible = false; } else n.lock.position.y = n.hgt + (n.crown ? .95 : .42) + Math.sin(t * 2 + i) * .06; }
-        n.tick.position.y = n.hgt + (n.crown ? 1.1 : .48) + Math.sin(t * 2 + i) * .05; });
+        n.tick.position.y = n.hgt + (n.crown ? 1.25 : .7) + (REDUCED ? 0 : Math.sin(t * 2 + i) * .05); });
       if (roadWalk) { const k = clamp01((performance.now() / 1000 - roadWalk.s) / roadWalk.d); if (k > 0) { const e = ease(k); const u = lerp(roadWalk.u0, roadWalk.u1, e); const p = spotAtU(u); const hops = Math.max(2, Math.round(roadWalk.d * 3)); p.y += Math.abs(Math.sin(k * Math.PI * hops)) * .45; carrier.position.copy(p); const tg = curve.getTangentAt(u).multiplyScalar(roadWalk.u1 >= roadWalk.u0 ? 1 : -1); carrier.rotation.y = Math.atan2(tg.x, tg.z) * Math.sin(Math.min(1, k * 1.2) * Math.PI); if (k >= 1) { carrier.rotation.y = 0; roadWalk = null; SA.react("wave"); } } }
       if (walk) { const k = clamp01((performance.now() / 1000 - walk.s) / walk.d); if (k > 0) { const e = ease(k); carrier.position.lerpVectors(walk.from, walk.to, e); carrier.position.y += Math.sin(e * Math.PI) * 1.2; carrier.rotation.y = Math.atan2(walk.to.x - walk.from.x, walk.to.z - walk.from.z) * Math.sin(e * Math.PI); if (k >= 1) { carrier.position.copy(walk.to); carrier.rotation.y = 0; const th = walk.then; walk = null; th && th(); } } }
       SA.tick(dt, t);
@@ -876,7 +882,8 @@ function journey(el, opts) {
       parts = parts.filter(m => { m.userData.life += dt; if (m.userData.wave) { m.scale.setScalar(1 + m.userData.life * 3); m.material.opacity = Math.max(0, 1 - m.userData.life * 1.4); } else { m.userData.v.y -= 9 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x += dt * 9; m.material.opacity = Math.max(0, 1 - m.userData.life / 1.3); }
         if (m.userData.life > 1.3) { world.remove(m); m.geometry.dispose(); m.material.dispose(); return false; } return true; });
       const w = el.clientWidth, hh = el.clientHeight; const v = new THREE.Vector3();
-      labelEls.forEach(L2 => { v.copy(L2.v).project(camera); L2.d.style.left = ((v.x + 1) / 2 * w) + "px"; L2.d.style.top = ((1 - v.y) / 2 * hh) + "px"; L2.d.style.opacity = v.z < 1 ? 1 : 0; });
+      const close = camera.position.distanceTo(controls.target) < fitDist() * .8; // focused view: district labels step back so they don't hide Sathi or checkpoints
+      labelEls.forEach(L2 => { v.copy(L2.v).project(camera); L2.d.style.left = ((v.x + 1) / 2 * w) + "px"; L2.d.style.top = ((1 - v.y) / 2 * hh) + "px"; L2.d.style.opacity = v.z < 1 ? (close ? .28 : 1) : 0; });
       renderer.render(scene, camera);
     },
     dispose() { actives.delete(inst); io.disconnect(); ro.disconnect(); controls.dispose(); clearCity();

@@ -384,7 +384,7 @@ html.dark .ss-footer { background: none; border-color: var(--color-line); }
 .ss-jcanvas[data-world="newyork"] { background: linear-gradient(180deg, #0e1230 0%, #211d44 45%, #2b2650 70%); }
 .ss-jcanvas[data-world="enchanted"] { background: linear-gradient(180deg, #140f3a 0%, #221a55 45%, #2a2160 70%); }
 .ss-jlabels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-.j-label.city { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 7px; border-radius: 999px; background: rgba(255, 250, 240, .94); border: 1px solid rgba(160, 110, 60, .35); box-shadow: 0 10px 24px -10px rgba(80, 40, 10, .45), inset 0 0 0 3px rgba(255, 255, 255, .6); font: 600 .74rem/1 var(--font-display); letter-spacing: .06em; color: #4a2e1a; text-transform: uppercase; white-space: nowrap; }
+.j-label.city { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px; padding: 7px 16px 7px 7px; border-radius: 999px; background: rgba(255, 250, 240, .94); border: 1px solid rgba(160, 110, 60, .35); box-shadow: 0 10px 24px -10px rgba(80, 40, 10, .45), inset 0 0 0 3px rgba(255, 255, 255, .6); font: 600 .74rem/1 var(--font-display); letter-spacing: .06em; color: #4a2e1a; text-transform: uppercase; white-space: nowrap; transition: opacity .3s; }
 .j-label.city i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #2b9a57; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); }
 .j-label.city i svg { width: 15px; height: 15px; }
 .j-label.city[data-state="lock"] i { background: #8a5a3a; }

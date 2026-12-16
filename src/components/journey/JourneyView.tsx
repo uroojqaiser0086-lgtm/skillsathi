@@ -187,6 +187,15 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
           <p className="mt-1 text-muted">{steps ? p({ en: `${done} of ${steps.length} checkpoints done`, ur: `${steps.length} mein se ${done} checkpoints mukammal` }) : "…"}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {/* compact "Next step" card up here, so the step list beside the map has room */}
+          <div className="card flex min-w-0 items-center gap-2 !rounded-[16px] py-1 pl-1 pr-2.5" data-testid="journey-next">
+            <span className="h-[72px] w-[72px] shrink-0"><SathiMascot course={cid} size={72} greet /></span>
+            <div className="min-w-0 max-w-[230px]">
+              <p className="eyebrow !text-[10px]">{p({ en: "Next step", ur: "Agla qadam" })}</p>
+              <p className="truncate text-sm font-bold" title={steps && nextIdx >= 0 ? steps[nextIdx].title : undefined}>{steps && nextIdx >= 0 ? steps[nextIdx].title : p({ en: "All checkpoints done!", ur: "Saare checkpoints mukammal!" })}</p>
+            </div>
+            {steps && nextIdx >= 0 && <Link href={steps[nextIdx].href} className="btn btn-primary btn-sm shrink-0 !bg-[var(--cc)]">{p({ en: "Continue", ur: "Jaari rakhein" })} <Ic name="arrow" className="h-4 w-4" /></Link>}
+          </div>
           <div className="ss-seg" role="group" aria-label={p({ en: "View", ur: "View" })}>
             <button type="button" aria-pressed={view === "3d"} onClick={() => can3D() && setView("3d")}>3D</button>
             <button type="button" aria-pressed={view === "2d"} onClick={() => setView("2d")}>{p({ en: "List", ur: "List" })}</button>
@@ -266,16 +275,8 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
           )}
         </div>
 
-        {/* Side: Sathi, levels and the step list (keyboard-friendly) */}
+        {/* Side: levels and the step list (keyboard-friendly) */}
         <aside className="min-w-0 space-y-4 lg:flex lg:h-[var(--jh)] lg:flex-col lg:gap-4 lg:space-y-0">
-          <div className="card flex items-center gap-3 p-4">
-            <span className="h-[104px] w-[104px] shrink-0"><SathiMascot course={cid} size={104} greet /></span>
-            <div className="min-w-0">
-              <p className="eyebrow">{p({ en: "Next step", ur: "Agla qadam" })}</p>
-              <p className="font-bold leading-snug">{steps && nextIdx >= 0 ? steps[nextIdx].title : p({ en: "All checkpoints done!", ur: "Saare checkpoints mukammal!" })}</p>
-              {steps && nextIdx >= 0 && <Link href={steps[nextIdx].href} className="btn btn-primary btn-sm mt-2 !bg-[var(--cc)]">{p({ en: "Continue", ur: "Jaari rakhein" })} <Ic name="arrow" className="h-4 w-4" /></Link>}
-            </div>
-          </div>
           <div className="card flex min-w-0 flex-col p-4 lg:min-h-0 lg:flex-1">
             <div className="mb-2 flex items-center justify-between gap-2"><PlatformBadges id={cid} /><span className="font-mono text-xs text-muted">{done}/{steps?.length ?? 0}</span></div>
             <ol className="max-h-[420px] min-w-0 space-y-3 overflow-y-auto overflow-x-hidden pr-1 lg:max-h-none lg:min-h-0 lg:flex-1">
@@ -288,7 +289,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
                     <ol className="mt-1.5 grid min-w-0 grid-cols-1 gap-0.5">
                       {list.map(([s, i]) => (
                         <li key={s.id} className="min-w-0">
-                          <button type="button" onClick={() => choose(i)} aria-current={selected === i ? "step" : undefined} title={s.title} className={`flex min-h-[40px] w-full min-w-0 items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left text-sm ${selected === i ? "bg-[var(--ct)] font-semibold" : "hover:bg-sand"}`}>
+                          <button type="button" onClick={() => choose(i)} aria-current={selected === i ? "step" : undefined} title={s.title} className={`flex min-h-[36px] w-full min-w-0 items-center gap-2.5 rounded-[10px] px-2 py-1 text-left text-sm ${selected === i ? "bg-[var(--ct)] font-semibold" : "hover:bg-sand"}`}>
                             <StepDot st={s.st} />
                             <span className="min-w-0 flex-1 truncate">{s.title}</span>
                             <Ic name={KIND_ICON[s.kind]} className="h-4 w-4 shrink-0 text-muted" />
