@@ -525,7 +525,12 @@ function journey(el, opts) {
   const S = buildSathi(); const carrier = new THREE.Group(); carrier.add(S.root); carrier.scale.setScalar(.56); world.add(carrier); buildAccessories(S, course, { compact: true }); const SA = sathiAnimator(S);
   S.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.shadow.visible = false;
   const sathiSpot = i => { const tg = curve.getTangentAt(uAt[i]); const side = new THREE.Vector3().crossVectors(tg, UPV).normalize(); return pos[i].clone().addScaledVector(side, 1.15).setY(.67); };
-  let walk = null; { const c = curIdx(); carrier.position.copy(sathiSpot(c >= 0 ? c : items.length - 1)); }
+  let walk = null, roadWalk = null, carrierI = -1; { const c = curIdx(); carrierI = c >= 0 ? c : items.length - 1; carrier.position.copy(sathiSpot(carrierI)); }
+  const spotAtU = u => { const tg = curve.getTangentAt(u); const side = new THREE.Vector3().crossVectors(tg, UPV).normalize(); return curve.getPointAt(u).addScaledVector(side, 1.15).setY(.67); };
+  // mini Sathi hops along the road to a checkpoint (selection only; progress stays as it is)
+  const walkTo = i => { if (i < 0 || i === carrierI) return; const u0 = uAt[carrierI] ?? uAt[0], u1 = uAt[i]; carrierI = i; walk = null;
+    if (REDUCED) { carrier.position.copy(sathiSpot(i)); return; }
+    roadWalk = { u0, u1, s: performance.now() / 1000 + .15, d: Math.min(2.6, .7 + Math.abs(u1 - u0) * 5) }; };
 
   /* ---------- zone labels (pill with state icon) ---------- */
   const labelEls = levels.map(l => { const d = document.createElement("div"); d.className = "j-label city"; opts.labels.appendChild(d);
@@ -537,14 +542,16 @@ function journey(el, opts) {
 
   /* ---------- camera ---------- */
   const fitDist = () => { const asp = camera.aspect; const needW = 42, needH = 24; const f = camera.fov * Math.PI / 180; return Math.max(needH / 2 / Math.tan(f / 2), needW / 2 / (Math.tan(f / 2) * asp)) * .9; };
-  const home = () => { const d = fitDist(); return { pos: new THREE.Vector3(-d * .18, d * .42, d * .86), target: new THREE.Vector3(0, 0, -2.6) }; };
+  const home = () => { const d = fitDist(); return { pos: new THREE.Vector3(-d * .14, d * .66, d * .7), target: new THREE.Vector3(0, 0, -1.6) }; }; // a higher view so the whole road shows
   let fly = null;
   const flyTo = (p2, t2, dur = 1.1) => { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p2, t1: t2, s: performance.now() / 1000, d: REDUCED ? .01 : dur }; };
   const focusNode = (i) => { const p = pos[i]; const D = Math.min(camera.aspect < 1 ? 44 : 28, Math.max(18, fitDist() * (camera.aspect < 1 ? .6 : .6))); const hz = camera.position.clone().sub(controls.target).setY(0).normalize(); const el = .98; const off = hz.multiplyScalar(Math.cos(el) * D).add(new THREE.Vector3(0, Math.sin(el) * D, 0)); flyTo(p.clone().add(off), p.clone()); };
   const size = () => { const w = el.clientWidth, hh = el.clientHeight; renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.updateProjectionMatrix(); controls.maxDistance = fitDist() * 1.7; };
   size(); { const H = home(); camera.position.copy(H.pos); controls.target.copy(H.target); controls.update(); }
   const ro = new ResizeObserver(size); ro.observe(el);
-  if (!REDUCED) { const H = home(); camera.position.copy(H.pos.clone().multiplyScalar(1.4).add(new THREE.Vector3(-10, 10, 0))); flyTo(H.pos, H.target, 1.8); }
+  const V = opts.view; // a saved camera view (coming back from a lesson): restore it, no intro flight
+  if (V) { camera.position.set(V.p[0], V.p[1], V.p[2]); controls.target.set(V.t[0], V.t[1], V.t[2]); controls.update(); }
+  else if (!REDUCED) { const H = home(); camera.position.copy(H.pos.clone().multiplyScalar(1.4).add(new THREE.Vector3(-10, 10, 0))); flyTo(H.pos, H.target, 1.8); }
 
   /* ---------- picking ---------- */
   const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2(); let hovered = -1, selected = opts.selected ?? -1, downAt = null;
@@ -552,7 +559,7 @@ function journey(el, opts) {
   const onMove = e => { if (e.buttons) return; const i = pick(e); if (i !== hovered) { hovered = i; renderer.domElement.style.cursor = i >= 0 ? "pointer" : "grab"; }
     const tip = opts.tip; if (i >= 0) { const it = items[i]; tip.textContent = `${it.title} · ${opts.kindNames[it.kind]}${it.st === "l" ? " · locked" : ""}`; const r = el.getBoundingClientRect(); tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px"; tip.classList.add("show"); } else tip.classList.remove("show"); };
   const onDown = e => { downAt = [e.clientX, e.clientY]; };
-  const onUp = e => { if (!downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved > 6) return; const i = pick(e); if (i >= 0) { setSelected(i); focusNode(i); opts.onSelect(i); if (items[i].st === "n") SA.react("wave"); else if (items[i].st === "l") SA.react("think"); } };
+  const onUp = e => { if (!downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved > 6) return; const i = pick(e); if (i >= 0) { if (i === selected) { opts.onSelect(i, true); return; } setSelected(i); focusNode(i); walkTo(i); opts.onSelect(i, false); if (items[i].st === "n") SA.react("wave"); else if (items[i].st === "l") SA.react("think"); } };
   const onLeave = () => { hovered = -1; opts.tip.classList.remove("show"); };
   renderer.domElement.addEventListener("pointermove", onMove); renderer.domElement.addEventListener("pointerdown", onDown); renderer.domElement.addEventListener("pointerup", onUp); renderer.domElement.addEventListener("pointerleave", onLeave);
   function setSelected(i) { selected = i; nodes.forEach((n, j) => n.selR.visible = j === i); }
@@ -759,11 +766,11 @@ function journey(el, opts) {
     // detailed buildings along the learning road
     for (let gx = -26; gx <= 26; gx += 1.55) for (let gz = -20; gz <= 17; gz += 1.55) {
       const x = gx + (rng() - .5) * .7, z = gz + (rng() - .5) * .7; if (ST.water && (x * x) / 26 ** 2 + (z * z) / 20.5 ** 2 > .92) continue;
-      const nr = nearRoad(x, z); if (nr.d < 2.35 || nr.d > 9.5) continue; if (nearStreet(x, z) < 2.1) continue;
+      const nr = nearRoad(x, z); if (nr.d < 3.3 || nr.d > 10) continue; // keep buildings back from the learning road if (nearStreet(x, z) < 2.1) continue;
       const lvl = lvlOfU(nr.u); const Z = ST.zones[lvl];
       const w = 1.1 + rng() * .9, d = 1.1 + rng() * .8, r = Math.max(w, d) * .62; if (!free(x, z, r)) continue;
       const p = curve.getPointAt(nr.u); const ang = Math.atan2(p.x - x, p.z - z);
-      const far = nr.d > 6; const fl = Z.fl[0] + Math.floor(rng() * (Z.fl[1] - Z.fl[0] + 1)) + (far ? Math.floor(rng() * 2) : 0);
+      const far = nr.d > 6.5; let fl = Z.fl[0] + Math.floor(rng() * (Z.fl[1] - Z.fl[0] + 1)) + (far ? Math.floor(rng() * 2) : 0); if (nr.d < 5) fl = Math.min(fl, 2); // low near the road so it stays visible
       building(stat, x, z, ang, w, d, fl, Z, rng, lvl); placed.push({ x, z, r });
     }
     // street trees + lamps along the learning road
@@ -843,13 +850,14 @@ function journey(el, opts) {
   function applyWorld(id) { clearCity(); buildCity(id); renderer.shadowMap.needsUpdate = true; }
 
   const inst = {
-    select(i) { setSelected(i); focusNode(i); },
+    select(i, move = true) { setSelected(i); focusNode(i); if (move) walkTo(i); },
     reset() { const H = home(); flyTo(H.pos, H.target); },
+    getView() { return { p: camera.position.toArray(), t: controls.target.toArray() }; },
     resize: size,
     setWorld(id) { applyWorld(id); SA.react("wow"); },
     update(newItems, doneI, nextI) {
       items = newItems; items.forEach((_, j) => restyle(j)); nodes[doneI].pop = 1; burstAt(doneI); targetFrac = doneFrac(); drawLabels(ST.districts);
-      if (nextI >= 0) { const from = carrier.position.clone(), to = sathiSpot(nextI); walk = { from, to, s: performance.now() / 1000 + .35, d: REDUCED ? .01 : 1.3, then: () => SA.react("celebrate") }; setSelected(nextI); setTimeout(() => focusNode(nextI), 300); if (items[nextI].st === "n") nodes[nextI].pop = 1; } else SA.react("celebrate");
+      if (nextI >= 0) { const from = carrier.position.clone(), to = sathiSpot(nextI); carrierI = nextI; roadWalk = null; walk = { from, to, s: performance.now() / 1000 + .35, d: REDUCED ? .01 : 1.3, then: () => SA.react("celebrate") }; setSelected(nextI); setTimeout(() => focusNode(nextI), 300); if (items[nextI].st === "n") nodes[nextI].pop = 1; } else SA.react("celebrate");
     },
     tick(dt, t) {
       if (fly) { const k = ease(clamp01((performance.now() / 1000 - fly.s) / fly.d)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (k >= 1) fly = null; }
@@ -860,6 +868,7 @@ function journey(el, opts) {
         if (n.crown && n.crown.userData.spin) n.crown.userData.spin.rotation.y += dt * 1.4;
         if (n.lock.visible) { if (n.lock.userData.fly != null) { n.lock.userData.fly += dt; n.lock.position.y += dt * 2.5; n.lock.rotation.y += dt * 8; n.lock.children.forEach(c => { c.material.transparent = true; c.material.opacity = Math.max(0, 1 - n.lock.userData.fly * 1.4); }); if (n.lock.userData.fly > .8) n.lock.visible = false; } else n.lock.position.y = n.hgt + (n.crown ? .95 : .42) + Math.sin(t * 2 + i) * .06; }
         n.tick.position.y = n.hgt + (n.crown ? 1.1 : .48) + Math.sin(t * 2 + i) * .05; });
+      if (roadWalk) { const k = clamp01((performance.now() / 1000 - roadWalk.s) / roadWalk.d); if (k > 0) { const e = ease(k); const u = lerp(roadWalk.u0, roadWalk.u1, e); const p = spotAtU(u); const hops = Math.max(2, Math.round(roadWalk.d * 3)); p.y += Math.abs(Math.sin(k * Math.PI * hops)) * .45; carrier.position.copy(p); const tg = curve.getTangentAt(u).multiplyScalar(roadWalk.u1 >= roadWalk.u0 ? 1 : -1); carrier.rotation.y = Math.atan2(tg.x, tg.z) * Math.sin(Math.min(1, k * 1.2) * Math.PI); if (k >= 1) { carrier.rotation.y = 0; roadWalk = null; SA.react("wave"); } } }
       if (walk) { const k = clamp01((performance.now() / 1000 - walk.s) / walk.d); if (k > 0) { const e = ease(k); carrier.position.lerpVectors(walk.from, walk.to, e); carrier.position.y += Math.sin(e * Math.PI) * 1.2; carrier.rotation.y = Math.atan2(walk.to.x - walk.from.x, walk.to.z - walk.from.z) * Math.sin(e * Math.PI); if (k >= 1) { carrier.position.copy(walk.to); carrier.rotation.y = 0; const th = walk.then; walk = null; th && th(); } } }
       SA.tick(dt, t);
       cityTickers.forEach(f => f(dt, t));
@@ -877,7 +886,8 @@ function journey(el, opts) {
   applyWorld(opts.world || "lahore");
   const io = watchVisibility(inst, el);
   actives.add(inst);
-  setTimeout(() => { if (selected >= 0) focusNode(selected); }, REDUCED ? 0 : 1900);
+  if (!V) setTimeout(() => { if (selected >= 0) focusNode(selected); }, REDUCED ? 0 : 1900);
+  if (V && selected >= 0) { carrierI = selected; carrier.position.copy(sathiSpot(selected)); }
   setTimeout(() => SA.react("wave"), REDUCED ? 0 : 2300);
   return inst;
 }

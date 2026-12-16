@@ -1,13 +1,14 @@
 "use client";
 // The 3D miniature-city journey (client-only, lazy-loaded). One road through three districts
 // (Beginner, Intermediate, Advanced); checkpoints come from the course's real steps; the glowing
-// lane ends at the learner's real next step. Clicking a checkpoint focuses it, then opens it.
+// lane ends at the learner's real next step. Clicking a checkpoint flies the camera there and mini
+// Sathi hops along the road to it; clicking the selected checkpoint again opens it.
 // On touch screens the map only takes gestures after "Tap to explore", so page scrolling works.
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { getSS3D, type JourneyInst, type JourneyItem } from "../three/engine";
+import { getSS3D, type JourneyInst, type JourneyItem, type JourneyView3D } from "../three/engine";
 import type { CourseId } from "../ds/course";
 
-export type CityHandle = { select(i: number): void; reset(): void; setWorld(id: string): void; update(items: JourneyItem[], doneI: number, nextI: number): void };
+export type CityHandle = { select(i: number, move?: boolean): void; getView(): JourneyView3D | null; reset(): void; setWorld(id: string): void; update(items: JourneyItem[], doneI: number, nextI: number): void };
 
 export const JourneyCity3D = forwardRef<CityHandle, {
   course: CourseId;
@@ -16,14 +17,15 @@ export const JourneyCity3D = forwardRef<CityHandle, {
   selected: number;
   levelNames: Record<"beg" | "int" | "adv", string>;
   kindNames: Record<JourneyItem["kind"], string>;
-  onSelect: (i: number) => void;
+  view?: JourneyView3D | null;
+  onSelect: (i: number, again?: boolean) => void;
   onFail: () => void;
   onReady?: () => void;
   tapLabel: string;
   doneLabel: string;
   legend: React.ReactNode;
   tools: React.ReactNode;
-}>(function JourneyCity3D({ course, items, world, selected, levelNames, kindNames, onSelect, onFail, onReady, tapLabel, doneLabel, legend, tools }, ref) {
+}>(function JourneyCity3D({ course, items, world, selected, view, levelNames, kindNames, onSelect, onFail, onReady, tapLabel, doneLabel, legend, tools }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
@@ -40,7 +42,7 @@ export const JourneyCity3D = forwardRef<CityHandle, {
     const api = getSS3D();
     if (!api.ok) return onFail();
     try {
-      inst.current = api.journey(el, { course, items, labels: labels.current, tip: tip.current, levelNames, kindNames, selected, world, onSelect: (i) => sel.current(i) });
+      inst.current = api.journey(el, { course, items, labels: labels.current, tip: tip.current, levelNames, kindNames, selected, world, view, onSelect: (i, again) => sel.current(i, again) });
       onReady?.();
     } catch {
       onFail();
@@ -55,7 +57,8 @@ export const JourneyCity3D = forwardRef<CityHandle, {
   }, [course, items.length]);
 
   useImperativeHandle(ref, () => ({
-    select: (i) => inst.current?.select(i),
+    select: (i, move) => inst.current?.select(i, move),
+    getView: () => inst.current?.getView() ?? null,
     reset: () => inst.current?.reset(),
     setWorld: (id) => inst.current?.setWorld(id),
     update: (it, d, n) => inst.current?.update(it, d, n),

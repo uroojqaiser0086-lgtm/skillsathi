@@ -4,12 +4,13 @@
 import type { ReactNode } from "react";
 import { GlobalNav } from "./nav/GlobalNav";
 import { SathiPanel } from "./sathi/SathiPanel";
+import { BackToJourney } from "./journey/BackToJourney";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <GlobalNav />
-      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto w-full max-w-[1400px] flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8">{children}</main>
+      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto w-full max-w-[1400px] flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-8"><BackToJourney />{children}</main>
       <SathiPanel />
     </div>
   );

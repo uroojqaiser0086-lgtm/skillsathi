@@ -149,6 +149,15 @@ h3,
 .btn-ghost:hover:not(:disabled) {
   background: var(--color-white);
 }
+/* dark mode: ghost buttons get a solid surface and a clear border so they never look disabled */
+html.dark .btn-ghost {
+  background: #1e3a3a;
+  border-color: #3d6a66;
+  color: #ecf3ef;
+}
+html.dark .btn-ghost:hover:not(:disabled) {
+  background: #24504c;
+}
 .btn-sm {
   min-height: 34px;
   padding: 0.4rem 0.9rem;

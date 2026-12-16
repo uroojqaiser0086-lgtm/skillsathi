@@ -56,6 +56,12 @@ export const useReducedMotion = () => useContext(Ctx).reduced;
 export const useMotion = () => useContext(Ctx);
 
 /** Route progress sweep + fade/rise of #main on navigation, global button ripples, loader. */
+const ROUTE_START = "ss-route-start";
+/** Show the top progress bar now (for navigations started with router.push). */
+export function startRouteBar() {
+  window.dispatchEvent(new Event(ROUTE_START));
+}
+
 function MotionLayer({ reduced }: { reduced: boolean }) {
   const path = usePathname();
   const bar = useRef<HTMLDivElement>(null);
@@ -65,8 +71,9 @@ function MotionLayer({ reduced }: { reduced: boolean }) {
       first.current = false;
       return;
     }
-    if (reduced) return;
     const b = bar.current;
+    b?.classList.remove("wait");
+    if (reduced) return;
     if (b) {
       b.classList.remove("go");
       void b.offsetWidth;
@@ -91,6 +98,34 @@ function MotionLayer({ reduced }: { reduced: boolean }) {
     document.addEventListener("pointerdown", down);
     return () => document.removeEventListener("pointerdown", down);
   }, [reduced]);
+  // instant feedback: the bar starts the moment an in-app link is clicked (or startRouteBar() runs),
+  // and finishes when the new page arrives
+  useEffect(() => {
+    let stuck: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      const b = bar.current;
+      if (!b) return;
+      b.classList.remove("go");
+      void b.offsetWidth;
+      b.classList.add("wait");
+      clearTimeout(stuck);
+      stuck = setTimeout(() => b.classList.remove("wait"), 9000);
+    };
+    const click = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || u.pathname === location.pathname) return;
+      start();
+    };
+    document.addEventListener("click", click);
+    window.addEventListener(ROUTE_START, start);
+    return () => {
+      document.removeEventListener("click", click);
+      window.removeEventListener(ROUTE_START, start);
+    };
+  }, []);
   return <div ref={bar} className="ss-routebar" aria-hidden />;
 }
 

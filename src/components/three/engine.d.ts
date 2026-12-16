@@ -2,7 +2,8 @@
 export type Reaction = "wave" | "celebrate" | "encourage" | "think" | "wow";
 export type JourneyItem = { title: string; kind: "lesson" | "practice" | "sim" | "project"; lvl: "beg" | "int" | "adv"; st: "d" | "n" | "o" | "l" };
 export type SathiInst = { react(r: Reaction): void; setCourse(c: string | null): void; dispose(): void };
-export type JourneyInst = { select(i: number): void; reset(): void; resize(): void; setWorld(id: string): void; update(items: JourneyItem[], doneI: number, nextI: number): void; dispose(): void };
+export type JourneyView3D = { p: number[]; t: number[] };
+export type JourneyInst = { select(i: number, move?: boolean): void; getView(): JourneyView3D; reset(): void; resize(): void; setWorld(id: string): void; update(items: JourneyItem[], doneI: number, nextI: number): void; dispose(): void };
 export type JourneyOpts = {
   course: "excel" | "design" | "social" | "free";
   items: JourneyItem[];
@@ -12,7 +13,8 @@ export type JourneyOpts = {
   kindNames: Record<JourneyItem["kind"], string>;
   selected?: number;
   world?: string;
-  onSelect(i: number): void;
+  view?: JourneyView3D | null;
+  onSelect(i: number, again?: boolean): void;
 };
 export type SS3D = { ok: false } | { ok: true; sathi(el: HTMLElement, opts?: { course?: string | null; onClick?: boolean }): SathiInst; journey(el: HTMLElement, opts: JourneyOpts): JourneyInst };
 export function getSS3D(): SS3D;

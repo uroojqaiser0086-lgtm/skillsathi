@@ -181,9 +181,9 @@ html.dark .ss-coursehead { background: linear-gradient(180deg, var(--ct) 0%, #17
 @media (max-width: 960px) { .ss-coursehead .scene { opacity: .22; width: 100%; right: -30%; } }
 
 /* ---------- app shell: top bar + mobile tab bar ---------- */
-.ss-topbar { position: sticky; top: 0; z-index: 50; background: rgba(255, 248, 226, .72); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid rgba(122, 85, 8, .12); }
-html:not([data-theme="original"]) .ss-topbar { background: color-mix(in srgb, var(--color-cream) 86%, transparent); border-bottom-color: var(--color-line); }
-html.dark .ss-topbar { background: rgba(15, 26, 27, .82); border-bottom-color: var(--color-line); }
+.ss-topbar { position: sticky; top: 0; z-index: 60; background: rgba(255, 246, 220, .96); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-bottom: 1px solid rgba(122, 85, 8, .12); }
+html:not([data-theme="original"]) .ss-topbar { background: color-mix(in srgb, var(--color-cream) 96%, transparent); border-bottom-color: var(--color-line); }
+html.dark .ss-topbar { background: rgba(15, 26, 27, .96); border-bottom-color: var(--color-line); }
 .ss-navlink { position: relative; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; font-weight: 600; font-size: .9rem; color: var(--color-muted); padding: 8px 11px; border-radius: 8px; white-space: nowrap; transition: color .2s, background .2s, transform .2s var(--ease); }
 .ss-navlink:hover { color: var(--color-ink); background: rgb(255 255 255 / .6); transform: translateY(-1px); }
 html.dark .ss-navlink:hover { background: var(--color-white); }
@@ -269,6 +269,7 @@ html.ss-seen .ss-loader, html[data-rm] .ss-loader { display: none; }
 
 .ss-routebar { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 120; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--color-jade-600), var(--brand-gold)); opacity: 0; pointer-events: none; }
 .ss-routebar.go { animation: routeGo .6s var(--ease) forwards; }
+.ss-routebar.wait { opacity: 1; transform: scaleX(.8); transition: transform 2.4s cubic-bezier(.1,.6,.2,1); }
 @keyframes routeGo { 0% { opacity: 1; transform: scaleX(0); } 70% { opacity: 1; transform: scaleX(.85); } 100% { opacity: 0; transform: scaleX(1); } }
 .ss-view-in { animation: viewIn .5s var(--ease); }
 @keyframes viewIn { from { opacity: 0; transform: translateY(14px); } }
@@ -370,7 +371,9 @@ html.dark .ss-gic { background: var(--color-sand); }
 html.dark .ss-footer { background: none; border-color: var(--color-line); }
 
 /* ---------- journey map ---------- */
-.ss-jcanvas { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgb(122 85 8 / .16); height: min(72vh, 640px); min-height: 440px; background: linear-gradient(180deg, #f3b07e 0%, #f2c79c 40%, #f2cfa8 70%); }
+.ss-journey { --jh: min(72vh, 640px); }
+@media (min-width: 1024px) { .ss-journey { --jh: clamp(380px, calc(100svh - 330px), 680px); } }
+.ss-jcanvas { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgb(122 85 8 / .16); height: var(--jh, min(72vh, 640px)); min-height: 380px; background: linear-gradient(180deg, #f3b07e 0%, #f2c79c 40%, #f2cfa8 70%); }
 .ss-jcanvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .ss-jcanvas[data-locked] canvas { pointer-events: none; touch-action: pan-y; }
 .ss-jcanvas[data-world="island"] { background: linear-gradient(180deg, #6cc9e8 0%, #a9e0f0 45%, #bfe9f5 70%); }
