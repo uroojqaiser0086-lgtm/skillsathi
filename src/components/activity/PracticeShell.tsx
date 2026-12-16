@@ -24,7 +24,7 @@ export function PracticeShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen text-slate-900" data-course={course ?? undefined}>
       <GlobalNav />
       {course ? (
-        <LabBar course={course} title={p(sub.label)} titleHref={sub.links[0].href} sim={course === "social"} links={sub.links.map((l) => ({ href: l.href, label: p({ en: l.en, ur: l.ur }), exact: true }))} />
+        <LabBar width={1400} course={course} title={p(sub.label)} titleHref={sub.links[0].href} sim={course === "social"} links={sub.links.map((l) => ({ href: l.href, label: p({ en: l.en, ur: l.ur }), exact: true }))} />
       ) : (
         <div className="border-b border-[rgb(122_85_8/.12)] bg-white/80 backdrop-blur dark:bg-[#132223]/90">
           <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-3 px-3 pt-2 sm:px-5">

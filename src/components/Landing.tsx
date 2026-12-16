@@ -317,12 +317,15 @@ function HeroArt({ course }: { course: CourseId | null }) {
       <div className="absolute inset-[3%_6%_43%_6%]">
         <SathiMascot course={course} size={300} greet label={p({ en: "Sathi, your learning companion", ur: "Sathi, aap ka learning saathi" })} />
       </div>
-      <div className="ss-float left-[4%] top-[4%] flex flex-col items-start gap-1.5 [animation-delay:-2s] max-sm:hidden">
-        <span className="ss-xp !h-7 !px-2.5">+10 XP</span>
-        <span className="ss-streak !h-7 !px-2.5"><Ic name="flame" /> 7</span>
-      </div>
       <div className="ss-float bottom-[3.5%] left-[4%] right-[4%] !animate-none" role="group" aria-label={p({ en: "Try it: a mini Excel question", ur: "Try karein: chhota Excel sawal" })}>
-        <p className="eyebrow flex items-center justify-between !text-[10px]"><span>Excel · SUMIF · {p({ en: "Try it", ur: "Try karein" })}</span></p>
+        <p className="eyebrow flex items-center justify-between gap-2 !text-[10px]">
+          <span>Excel · SUMIF · {p({ en: "Try it", ur: "Try karein" })}</span>
+          {/* the XP and streak chips live inside the card, so they never overlap Sathi's outfit */}
+          <span className="flex items-center gap-1.5 normal-case tracking-normal">
+            <span className="ss-xp !h-6 !px-2 !text-[11px]">+10 XP</span>
+            <span className="ss-streak !h-6 !px-2 !text-[11px]"><Ic name="flame" /> 7</span>
+          </span>
+        </p>
         <p className="mt-0.5 text-[13px] font-semibold">{p({ en: "Total the sales for Lahore only.", ur: "Sirf Lahore ki sales ka total nikalein." })}</p>
         <div className="ss-tryq mt-1.5 grid gap-1 [&_button]:!min-h-[32px] [&_button]:!px-2 [&_button]:!py-1 [&_button]:!text-[11.5px]">
           {OPTS.map((o, i) => (
@@ -332,8 +335,8 @@ function HeroArt({ course }: { course: CourseId | null }) {
           ))}
         </div>
         <p className="mt-1.5 min-h-[1.2em] text-[12px] font-semibold" aria-live="polite">
-          <span className="mr-1.5 font-mono text-[10px] font-bold tracking-wider text-[#5c6662]">SATHI</span>
-          {pick == null ? <span className="text-[#14201f]">{p({ en: "Pick a formula. I'll tell you if it's right.", ur: "Formula chunein. Main bataunga sahi hai ya nahi." })} <span className="text-[#5c6662]">({p(ex)})</span></span> : pick === RIGHT ? <span className="text-[#1f7a46]">{p({ en: "Shabaash! Criteria in quotes, then the sum range.", ur: "Shabaash! Shart quotes mein, phir sum range." })}</span> : <span className="text-[#b2362c]">{t("incorrect")} {p({ en: "Hint: Lahore needs double quotes.", ur: "Ishara: Lahore ko double quotes chahiye." })}</span>}
+          <span className="mr-1.5 font-mono text-[10px] font-bold tracking-wider text-[#5c6662] dark:text-[#b3c3c1]">SATHI</span>
+          {pick == null ? <span className="text-[#14201f] dark:text-[#ecf3ef]">{p({ en: "Pick a formula. I'll tell you if it's right.", ur: "Formula chunein. Main bataunga sahi hai ya nahi." })} <span className="text-[#5c6662] dark:text-[#b3c3c1]">({p(ex)})</span></span> : pick === RIGHT ? <span className="text-[#1f7a46] dark:text-[#86dba6]">{p({ en: "Shabaash! Criteria in quotes, then the sum range.", ur: "Shabaash! Shart quotes mein, phir sum range." })}</span> : <span className="text-[#b2362c] dark:text-[#ff9d92]">{t("incorrect")} {p({ en: "Hint: Lahore needs double quotes.", ur: "Ishara: Lahore ko double quotes chahiye." })}</span>}
         </p>
       </div>
     </div>

@@ -14,13 +14,16 @@ import { SathiMascot } from "../sathi/SathiMascot";
 
 export type LabLink = { href: string; label: ReactNode; icon?: IconName; exact?: boolean; testId?: string };
 
-export function LabBar({ course, title, titleHref, titleTestId, sim, links, extra }: { course: CourseId; title: ReactNode; titleHref: string; titleTestId?: string; sim?: boolean; links: LabLink[]; extra?: ReactNode }) {
+/** Same width as each lab's main content, so the lab title lines up with the cards below. */
+const WIDTH = { 1400: "max-w-[1400px]", 1500: "max-w-[1500px]", 1600: "max-w-[1600px]" } as const;
+
+export function LabBar({ course, title, titleHref, titleTestId, sim, links, extra, width = 1600 }: { course: CourseId; title: ReactNode; titleHref: string; titleTestId?: string; sim?: boolean; links: LabLink[]; extra?: ReactNode; width?: keyof typeof WIDTH }) {
   const { p } = useApp();
   const path = usePathname() ?? "";
   const on = (l: LabLink) => (l.exact ? path === l.href : path === l.href || path.startsWith(l.href + "/"));
   return (
     <div className="border-b border-[rgb(122_85_8/.12)] bg-white/80 backdrop-blur dark:bg-[#132223]/90" data-course={course}>
-      <div className="mx-auto flex max-w-[1600px] items-stretch gap-4 px-3 sm:px-5">
+      <div className={`mx-auto flex ${WIDTH[width]} items-stretch gap-4 px-3 sm:px-5`}>
         <div className="flex min-w-0 flex-1 flex-col justify-end">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
             <Link href={titleHref} className="flex min-h-[44px] shrink-0 items-center gap-2.5" data-testid={titleTestId}>

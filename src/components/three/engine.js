@@ -310,12 +310,12 @@ function lights(scene, strength = 1) {
 function sathi(el, opts = {}) {
   const renderer = makeRenderer(el);
   const scene = new THREE.Scene(); lights(scene);
-  const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, .35, 8.2); camera.lookAt(0, .05, 0);
+  const camera = new THREE.PerspectiveCamera(30, 1, .1, 100); camera.position.set(0, .45, 8.2); camera.lookAt(0, .2, 0); // a little headroom so the spark and jumps never get cut off
   const M = buildSathi(); scene.add(M.root); M.root.position.y = 0;
   if (opts.course) buildAccessories(M, opts.course);
   const A = sathiAnimator(M);
   const size = () => { const w = el.clientWidth || 200, hh = el.clientHeight || 200; renderer.setSize(w, hh, false); camera.aspect = w / hh;
-    const dressed = !!(M.acc && M.acc.floaters.length); const needH = dressed ? 4.4 : 4.1, needW = dressed ? 5.0 : 3.9; const fovRad = camera.fov * Math.PI / 180; const distH = needH / 2 / Math.tan(fovRad / 2); const distW = needW / 2 / (Math.tan(fovRad / 2) * camera.aspect);
+    const dressed = !!(M.acc && M.acc.floaters.length); const needH = dressed ? 4.9 : 4.6, needW = dressed ? 5.0 : 3.9; const fovRad = camera.fov * Math.PI / 180; const distH = needH / 2 / Math.tan(fovRad / 2); const distW = needW / 2 / (Math.tan(fovRad / 2) * camera.aspect);
     camera.position.z = Math.max(distH, distW); camera.updateProjectionMatrix(); };
   const ro = new ResizeObserver(size); ro.observe(el); size();
   const onMove = (e) => { const r = el.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width - .5) * 2, y = ((e.clientY - r.top) / r.height - .5) * 2; A.lookAt(Math.max(-1, Math.min(1, x * .6)), Math.max(-1, Math.min(1, y * .5))); };

@@ -15,6 +15,7 @@ export function ExcelShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen text-slate-900" data-course="excel">
       <GlobalNav />
       <LabBar
+        width={1500}
         course="excel"
         title={<><span className="sm:hidden">{p({ en: "Excel Lab", ur: "Excel Lab" })}</span><span className="hidden sm:inline">{p({ en: "Excel Practicing Lab", ur: "Excel Practicing Lab" })}</span></>}
         titleHref="/excel-lab"

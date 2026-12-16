@@ -335,6 +335,9 @@ html.dark .ss-float { background: #172728; color: #ecf3ef; }
 .ss-tryq button { text-align: left; border: 1px solid rgb(122 85 8 / .26); background: #fff; padding: 7px 10px; border-radius: 8px; font: 500 .8rem var(--font-mono); cursor: pointer; min-height: 36px; color: #14201f; }
 .ss-tryq button.right { border-color: #2e9e5b; background: #e4f5ea; }
 .ss-tryq button.wrong { border-color: #d2453a; background: #fbe6e4; }
+html.dark .ss-tryq button { background: #1e3233; color: #ecf3ef; border-color: #3d6a66; }
+html.dark .ss-tryq button.right { background: #17402c; border-color: #2e9e5b; }
+html.dark .ss-tryq button.wrong { background: #4a1f1c; border-color: #d2453a; }
 .ss-paths { display: flex; gap: 10px; height: 440px; }
 .ss-path { --grow: 1; flex: var(--grow); min-width: 0; position: relative; border-radius: 22px; background: var(--ct); color: var(--ci); padding: 22px; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: flex .55s var(--ease), background .3s; text-decoration: none; border: 1px solid color-mix(in srgb, var(--cc) 22%, transparent); }
 .ss-path.on { --grow: 3.2; background: var(--cc); color: #fff; }
