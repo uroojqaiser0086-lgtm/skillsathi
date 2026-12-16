@@ -221,13 +221,16 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
         <p className="eyebrow" data-testid="question-counter">
           {t("question")} {i + 1} {t("of")} {exercises.length} · {p(TYPE_LABEL[ex.type])}
         </p>
-        <span
-          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold ${ex.aiMarked ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
-          title={ex.aiMarked ? t("sourceAi") : t("sourceDemo")}
-        >
-          {ex.aiMarked ? <Bot className="h-3.5 w-3.5" aria-hidden /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden />}
-          {ex.aiMarked ? t("aiBadge") : t("demoBadge")}
-        </span>
+        {/* a marking label only on written answers; choices and numbers are checked exactly */}
+        {(ex.checkType === "rubric" || ex.checkType === "formula") && (
+          <span
+            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold ${ex.aiMarked ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
+            title={ex.aiMarked ? t("sourceAi") : t("sourceDemo")}
+          >
+            {ex.aiMarked ? <Bot className="h-3.5 w-3.5" aria-hidden /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden />}
+            {ex.aiMarked ? t("aiBadge") : t("demoBadge")}
+          </span>
+        )}
       </div>
 
       <div className="card pop-in mt-3 !rounded-[22px] p-5 sm:p-7" key={ex.id} data-course={courseIdOf(course.slug) ?? undefined}>
@@ -280,7 +283,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
 
         {success && (
           <div className="mt-5">
-            <FeedbackPanel result={success} />
+            <FeedbackPanel result={success} written={ex.checkType === "rubric" || ex.checkType === "formula"} />
             {success.verdict === "unsure" && success.follow && (
               <div className="mt-4">
                 <label className="block">

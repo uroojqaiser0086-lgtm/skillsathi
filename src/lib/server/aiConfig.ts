@@ -8,6 +8,7 @@ export function aiMarkingEnabled(): boolean {
 }
 
 /** True when this exercise will really be marked by n8n right now. */
-export function willUseAi(slug: string): boolean {
+export function willUseAi(slug: string, checkType?: string): boolean {
+  if (checkType === "rubric") return Boolean(isSupabaseMode && process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.N8N_WRITTEN_URL && process.env.N8N_API_KEY);
   return isAiMarked(slug) && aiMarkingEnabled();
 }

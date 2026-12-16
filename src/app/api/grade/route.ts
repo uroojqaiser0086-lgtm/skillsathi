@@ -23,6 +23,7 @@ import { estimateUsage } from "@/lib/server/aiCost";
 import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
 import { randomUUID } from "node:crypto";
 import { findStaticExercise } from "@/lib/server/staticExercises";
+import { compareResult, markWritten, obviouslyInvalid, writtenMarkerConfigured, type WrittenRubric } from "@/lib/server/writtenMarker";
 import { createAdminSupabase } from "@/lib/supabase/server";
 import type { Bi, GradeResponse, Usage } from "@/lib/types";
 
@@ -80,6 +81,7 @@ type ExerciseRow = {
   correct_answer: unknown;
   evaluation_criteria: unknown;
   explanation: Bi | null;
+  question: Bi | null;
 };
 
 async function gradeWithSupabase(req: Request, slug: string, answer: string, requestId: string) {
@@ -101,7 +103,7 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
   // Exercise with its answer and rubric (service role, never sent to the browser).
   const { data: ex, error: exErr } = await admin
     .from("exercises")
-    .select("id, slug, type, check_type, options, correct_answer, evaluation_criteria, explanation")
+    .select("id, slug, type, check_type, options, correct_answer, evaluation_criteria, explanation, question")
     .eq("slug", slug)
     .maybeSingle<ExerciseRow>();
   if (exErr) {
@@ -166,6 +168,41 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
       latency: call.latencyMs,
       meta: m,
     };
+  } else if (ex.check_type === "rubric") {
+    // Written answers: marked by meaning (lib/server/writtenMarker). Never keyword-matched.
+    const bad = obviouslyInvalid(answer);
+    if (bad) r = bad;
+    else if (!writtenMarkerConfigured()) r = compareResult(ex.explanation, "unavailable");
+    else {
+      const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", user.id).single();
+      const plan = effectivePlan(prof);
+      const limit = planLimit(plan);
+      const res = await reserveAi(admin, { requestId, userId: user.id, feature: "marking", monthlyLimit: limit });
+      if (!res.ok) {
+        if (res.code === "guard_error") await logError("ai_guard", "reserve_ai_call failed", { slug, requestId });
+        r = compareResult(ex.explanation, res.code === "limit_reached" ? "limit" : "unavailable");
+        if (res.used !== undefined) usage = { month: pkMonth(), used: res.used, limit: res.limit ?? limit, plan };
+      } else if (res.repeated) {
+        return json({ ok: false, code: "duplicate", message: { en: "This answer is already being marked.", ur: "Yeh jawab pehle se mark ho raha hai." } }, 409);
+      } else {
+        usage = { month: pkMonth(), used: res.used, limit, plan };
+        const call = await markWritten(ex.question, ex.explanation, ex.evaluation_criteria as WrittenRubric, answer);
+        if (!call.ok) {
+          await releaseAi(admin, requestId, "written_failed");
+          await logError("n8n-written", call.error, { slug, latency_ms: call.latencyMs, request_id: requestId });
+          r = compareResult(ex.explanation, "unavailable");
+        } else {
+          r = call.result;
+          source = "n8n";
+          const m = call.meta ?? {};
+          ai = {
+            usage: estimateUsage(answer, r, { model: "qwen36-35b-a3b", inputChars: Number(m.input_chars) || undefined, outputChars: Number(m.output_chars) || undefined }),
+            latency: call.latencyMs,
+            meta: { promptVersion: String(m.prompt_version ?? "wm-v1"), executionId: String(m.execution_id ?? ""), aiVerdict: String(m.ai_verdict ?? "") } as NonNullable<typeof ai>["meta"],
+          };
+        }
+      }
+    }
   } else {
     r = evaluateDemo({ type: ex.type, checkType: ex.check_type, options: ex.options, correctAnswer: ex.correct_answer, criteria: ex.evaluation_criteria }, answer);
   }
