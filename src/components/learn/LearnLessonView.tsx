@@ -171,7 +171,7 @@ export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; 
                     const on = ans === oi;
                     const tone = on ? (oi === c.correct ? "border-jade-500 bg-jade-50 shadow-[0_0_0_3px_rgba(19,137,124,.15)]" : "border-coral-500 bg-coral-50 shadow-[0_0_0_3px_rgba(238,99,70,.15)]") : "border-line bg-white hover:border-[var(--cc,var(--color-jade-300))] hover:-translate-y-px";
                     return (
-                      <button key={oi} type="button" aria-pressed={on} disabled={done && !on} onClick={() => { setPicked((x) => x.map((v, i) => (i === qi ? oi : v))); sathiBus.emit(oi === c.correct ? "celebrate" : "encourage"); }} className={`focus-ring flex min-h-[48px] items-center gap-3 rounded-[12px] border-2 px-3.5 py-2.5 text-left text-[15px] transition ${tone}`}>
+                      <button key={oi} type="button" aria-pressed={on} disabled={done && !on} onClick={() => { setPicked((x) => x.map((v, i) => (i === qi ? oi : v))); sathiBus.emit(oi === c.correct ? "celebrate" : "sad"); }} className={`focus-ring flex min-h-[48px] items-center gap-3 rounded-[12px] border-2 px-3.5 py-2.5 text-left text-[15px] transition ${tone}`}>
                         <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${on ? (oi === c.correct ? "border-jade-500 bg-jade-500 text-white" : "border-coral-500 bg-coral-500 text-white") : "border-line"}`} aria-hidden>{on && (oi === c.correct ? <Ic name="check" className="h-3.5 w-3.5" /> : <Ic name="close" className="h-3.5 w-3.5" />)}</span>
                         {p(c.options[oi])}
                       </button>

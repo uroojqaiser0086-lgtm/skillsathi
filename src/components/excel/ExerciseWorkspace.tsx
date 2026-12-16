@@ -3,6 +3,7 @@
 // Sathi Excel Mentor on demand. "Check" runs the deterministic checks instantly in the browser;
 // "Submit" sends the workbook to the server, which re-grades it, stores the attempt and pays XP
 // once. Work autosaves in this browser; "New dataset" gives a fresh, different dataset.
+import { sathiBus } from "@/components/nav/sathiBus";
 import { Archived } from "../lab/Archived";
 import { isArchived } from "@/lib/labOverrides";
 import { AiText } from "../AiText";
@@ -130,6 +131,7 @@ function Workspace({ ex }: { ex: Exercise }) {
     setResults(next);
     setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
     if (!res.grade.passed) reportMistakes(ex.id, res.grade);
+    sathiBus.emit(res.grade.passed ? "celebrate" : "sad");
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();

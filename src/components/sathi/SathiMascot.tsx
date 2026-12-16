@@ -25,7 +25,7 @@ const toSathiCourse = (c: CourseId | SathiCourse | null | undefined): SathiCours
 export const toCourseId = (c: CourseId | SathiCourse | null | undefined): CourseId | null =>
   c === "canva" ? "design" : c === "marketing" ? "social" : c === "freelance" ? "free" : c === "excel" || c === "design" || c === "social" || c === "free" ? c : null;
 
-const POSE: Record<SathiReaction, SathiPose> = { wave: "wave", celebrate: "cheer", encourage: "support", think: "think", wow: "explain" };
+const POSE: Record<SathiReaction, SathiPose> = { wave: "wave", celebrate: "cheer", encourage: "support", think: "think", wow: "explain", sad: "sad" };
 
 /** WebGL available and not a very weak phone. Reduce-motion keeps the 3D Sathi, standing still. */
 function can3D() {
@@ -81,7 +81,8 @@ export function SathiMascot({
     api.current?.react(r);
     setReaction(r);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setReaction(null), r === "think" ? 2200 : 1300);
+    // wrong answer: sad for about a second, then encouraging
+    timer.current = setTimeout(() => (r === "sad" ? play("encourage") : setReaction(null)), r === "think" ? 2200 : r === "sad" ? 1050 : 1300);
   };
   useEffect(() => {
     if (!listen) return;

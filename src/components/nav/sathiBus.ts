@@ -7,7 +7,7 @@ export function openSathi(question?: string) {
 
 /** Sathi's reactions, fired from existing handlers (correct answer, wrong answer, lesson done,
  *  waiting for AI, greeting). Purely visual: every visible Sathi listens and plays it. */
-export type SathiReaction = "wave" | "celebrate" | "encourage" | "think" | "wow";
+export type SathiReaction = "wave" | "celebrate" | "encourage" | "think" | "wow" | "sad";
 export const SATHI_REACT_EVENT = "ss-sathi-react";
 export const sathiBus = {
   emit(reaction: SathiReaction) {

@@ -235,9 +235,10 @@ function sathiAnimator(M) {
   const st = { action: null, t0: 0, dur: 0, blinkAt: 2, look: new THREE.Vector2(), lookT: new THREE.Vector2(), mood: "happy", particles: [] };
   const setMood = (m) => {
     st.mood = m;
-    M.smile.visible = m === "happy" || m === "proud"; M.smile.scale.setScalar(m === "proud" ? 1.25 : 1);
+    M.smile.visible = m === "happy" || m === "proud" || m === "sad"; M.smile.scale.setScalar(m === "proud" ? 1.25 : m === "sad" ? .8 : 1);
+    M.smile.rotation.z = m === "sad" ? 0 : Math.PI; M.smile.position.y = m === "sad" ? -.15 : -.08; // sad: a small frown
     M.open.visible = m === "wow"; M.flat.visible = m === "think";
-    M.brows.forEach((b, i) => { b.visible = m === "think" || m === "wow"; b.rotation.z = Math.PI / 2 + (m === "think" ? (i ? -.35 : .15) : 0); b.position.y = m === "wow" ? .36 : .32; });
+    M.brows.forEach((b, i) => { b.visible = m === "think" || m === "wow" || m === "sad"; b.rotation.z = Math.PI / 2 + (m === "think" ? (i ? -.35 : .15) : m === "sad" ? (i ? -.42 : .42) : 0); b.position.y = m === "wow" ? .36 : m === "sad" ? .3 : .32; });
   };
   const burst = () => {
     const cols = ["#E8AE2E", "#EE6346", "#7653EE", "#3461E6", "#2B9A57", "#C9C1F4"];
@@ -251,9 +252,9 @@ function sathiAnimator(M) {
   return {
     react(name) {
       if (REDUCED) return; // reduce-motion: Sathi stays still, no reactions
-      const dur = { wave: 1.6, celebrate: 1.9, encourage: 1.5, think: 2.2, wow: 1.1 }[name] || 1.2;
+      const dur = { wave: 1.6, celebrate: 1.9, encourage: 1.5, think: 2.2, wow: 1.1, sad: 1.0 }[name] || 1.2;
       st.action = name; st.t0 = performance.now() / 1000; st.dur = REDUCED ? Math.min(dur, .6) : dur;
-      setMood({ celebrate: "proud", think: "think", wow: "wow" }[name] || "happy");
+      setMood({ celebrate: "proud", think: "think", wow: "wow", sad: "sad" }[name] || "happy");
       if (name === "celebrate" && !REDUCED) burst();
     },
     lookAt(x, y) { st.lookT.set(x, y); },
@@ -275,6 +276,7 @@ function sathiAnimator(M) {
       if (a === "celebrate") { const hop = Math.abs(Math.sin(p * Math.PI * 2)); y += hop * .55; sq = 1 + (hop < .15 ? (.15 - hop) * .8 : 0); rotY = ease(clamp01(p)) * Math.PI * 2; armL = -2.5 - Math.sin(p * 20) * .2; armR = 2.5 + Math.sin(p * 20) * .2; }
       if (a === "encourage") { rotX = Math.sin(p * Math.PI * 4) * .14 * (1 - p); armR = .38 + 1.6 * Math.sin(clamp01(p) * Math.PI); }
       if (a === "think") { const k = Math.sin(clamp01(p) * Math.PI); rotZ = .18 * k; rotY = -.2 * k; armR = lerp(.38, -2.3, Math.min(1, k * 1.5)); }
+      if (a === "sad") { const k = Math.sin(clamp01(p) * Math.PI); rotX = .24 * k; y -= .08 * k; armL = -.14; armR = .14; } // wrong answer: brows down, frown, head droop
       if (a === "wow") { y += Math.sin(clamp01(p) * Math.PI) * .25; armL = -1.3; armR = 1.3; }
       // Look toward pointer
       st.look.lerp(REDUCED ? new THREE.Vector2() : st.lookT, .08);

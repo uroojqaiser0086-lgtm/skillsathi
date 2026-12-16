@@ -1,7 +1,8 @@
 "use client";
 // Simulated campaign performance: Ads Manager style results, the metrics explained, daily
 // chart, placement breakdown, campaign quality and the analysis with next steps.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { sathiBus } from "@/components/nav/sathiBus";
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, FlaskConical, HelpCircle, Pencil, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, XCircle, Zap } from "lucide-react";
 import { PLACEMENTS, type Bi, type FbCampaignConfig, type LabBusiness, type LabChallenge } from "@content/lab";
@@ -42,6 +43,8 @@ export function Results(props: Props) {
   const { config, business, challenge, result: r, analysis: a, goals, goalMet, xpAwarded, previous, onEdit, onAsk, onHub } = props;
   const { p } = useApp();
   const [open, setOpen] = useState<string | null>(null);
+  // Sathi reacts to the outcome: celebrate when the goal is met, a short sad face otherwise
+  useEffect(() => sathiBus.emit(goalMet ? "celebrate" : "sad"), [r, goalMet]);
   const conv = p(business.conversionName);
 
   const metrics: { key: string; label: Bi; value: string; help: Bi; prev?: number; cur?: number; lowerBetter?: boolean }[] = [

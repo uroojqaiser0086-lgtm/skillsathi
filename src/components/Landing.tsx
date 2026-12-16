@@ -302,7 +302,7 @@ function HeroArt({ course }: { course: CourseId | null }) {
   const RIGHT = 1;
   const answer = (i: number) => {
     setPick(i);
-    sathiBus.emit(i === RIGHT ? "celebrate" : "encourage");
+    sathiBus.emit(i === RIGHT ? "celebrate" : "sad");
   };
   // a warm light follows the cursor (pointer devices only)
   const move = (e: React.PointerEvent<HTMLDivElement>) => {

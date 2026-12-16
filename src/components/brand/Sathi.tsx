@@ -4,7 +4,7 @@
 // The 3D Sathi (components/three/engine.js buildSathi) has the same proportions.
 import type { SVGProps } from "react";
 
-export type SathiPose = "wave" | "explain" | "think" | "cheer" | "support" | "celebrate";
+export type SathiPose = "wave" | "explain" | "think" | "cheer" | "support" | "celebrate" | "sad";
 export type SathiCourse = "excel" | "canva" | "marketing" | "freelance" | null;
 
 /** Map a course slug (or lab name) to a Sathi variant. */
@@ -49,7 +49,9 @@ function sathiSVG(mood: string = "happy", opts: { mark?: boolean; course?: strin
   const mouth = ({ happy: '<path d="M52 74q8 7 16 0" fill="none" stroke="' + s.eye + '" stroke-width="3.2" stroke-linecap="round"/>',
     wow: '<ellipse cx="60" cy="76" rx="5" ry="6" fill="' + s.eye + '"/>',
     think: '<path d="M53 76h13" stroke="' + s.eye + '" stroke-width="3.2" stroke-linecap="round"/>',
-    proud: '<path d="M50 72q10 11 20 0z" fill="' + s.eye + '"/>' } as Record<string, string>)[mood] || "";
+    proud: '<path d="M50 72q10 11 20 0z" fill="' + s.eye + '"/>',
+    // sad (wrong answer): a small frown and worried brows (added to the prototype's moods)
+    sad: '<path d="M53 79q7-5 14 0" fill="none" stroke="' + s.eye + '" stroke-width="3.2" stroke-linecap="round"/><path d="M41 52l11-4M79 52l-11-4" stroke="' + s.eye + '" stroke-width="2.8" stroke-linecap="round"/>' } as Record<string, string>)[mood] || "";
   const arms = opts.mark ? "" : `<path d="M22 70q-10 4-12 14" stroke="${s.body}" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M98 70q10-6 12-${mood === "proud" ? 26 : 14}" stroke="${s.body}" stroke-width="9" stroke-linecap="round" fill="none"/>`;
   const [behind, front] = opts.mark ? ["", ""] : sathiAcc(opts.course);
   const vb = opts.mark ? "0 0 120 112" : opts.course ? "-22 -10 162 134" : "0 0 120 124";
@@ -68,7 +70,7 @@ function sathiSVG(mood: string = "happy", opts: { mark?: boolean; course?: strin
   </svg>`;
 }
 
-const MOOD: Record<SathiPose, string> = { wave: "happy", support: "happy", explain: "wow", think: "think", cheer: "proud", celebrate: "proud" };
+const MOOD: Record<SathiPose, string> = { wave: "happy", support: "happy", explain: "wow", think: "think", cheer: "proud", celebrate: "proud", sad: "sad" };
 const OUTFIT: Record<string, string> = { excel: "excel", canva: "design", marketing: "social", freelance: "free" };
 
 /** Renders the prototype SVG. `mark` gives the small face-only version. */

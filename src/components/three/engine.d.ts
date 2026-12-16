@@ -1,5 +1,5 @@
 // Types for the ported Three.js engine (engine.js). Client-only.
-export type Reaction = "wave" | "celebrate" | "encourage" | "think" | "wow";
+export type Reaction = "wave" | "celebrate" | "encourage" | "think" | "wow" | "sad";
 export type JourneyItem = { title: string; kind: "lesson" | "practice" | "sim" | "project"; lvl: "beg" | "int" | "adv"; st: "d" | "n" | "o" | "l" };
 export type SathiInst = { react(r: Reaction): void; setCourse(c: string | null): void; dispose(): void };
 export type JourneyView3D = { p: number[]; t: number[] };

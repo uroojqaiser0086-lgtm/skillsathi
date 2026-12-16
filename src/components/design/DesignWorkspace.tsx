@@ -2,6 +2,7 @@
 // One Design Studio exercise: brief, tasks and checks on the left, the editor on the right,
 // Sathi Design Mentor on demand. "Check" runs the rule-based checks instantly; "Submit" sends
 // the design to the server, which re-checks it, stores the attempt and pays XP once.
+import { sathiBus } from "@/components/nav/sathiBus";
 import { Archived } from "../lab/Archived";
 import { isArchived } from "@/lib/labOverrides";
 import { readStart, secondsLeft, timerKey } from "@/lib/design/timer";
@@ -127,6 +128,7 @@ function Workspace({ ex }: { ex: DExercise }) {
     setResults(n);
     setServer({ grade: res.grade, xp: res.xpAwarded, prev: res.previousPercent, best: res.bestPercent, cert: res.certificateId ?? null });
     if (!res.grade.passed) reportMistakes(ex.id, res.grade);
+    sathiBus.emit(res.grade.passed ? "celebrate" : "sad");
     if (res.xpAwarded) setToast(p({ en: `+${res.xpAwarded} XP earned!`, ur: `+${res.xpAwarded} XP mila!` }));
     void refresh();
     reload();

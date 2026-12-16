@@ -86,7 +86,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
       submitGuard.current.end(ex.id);
     }
     update(ex.id, { busy: false, result: r, draft: answer, followUp: "" });
-    if (r.ok) sathiBus.emit(r.verdict === "correct" ? "celebrate" : r.verdict === "unsure" ? "think" : "encourage");
+    if (r.ok) sathiBus.emit(r.verdict === "correct" ? "celebrate" : r.verdict === "unsure" ? "think" : "sad");
     if (r.ok) {
       setSessionXp((x) => x + r.xpAwarded);
       refresh();
