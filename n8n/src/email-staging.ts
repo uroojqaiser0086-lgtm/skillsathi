@@ -26,12 +26,13 @@ const send = node({
   config: {
     name: 'Send email',
     onError: 'continueRegularOutput',
-    parameters: { resource: 'email', operation: 'send', fromEmail: 'SkillSathi <noreply@skillsathi.app>', toEmail: expr('{{ $json.ok ? $json.to : "" }}'), subject: expr('{{ $json.subject }}'), emailFormat: 'both', text: expr('{{ $json.text }}'), html: expr('{{ $json.html }}'), options: { appendAttribution: false } },
+    parameters: { resource: 'email', operation: 'send', fromEmail: 'SkillSathi <skillsathi.team@gmail.com>', toEmail: expr('{{ $json.ok ? $json.to : "" }}'), subject: expr('{{ $json.subject }}'), emailFormat: 'both', text: expr('{{ $json.text }}'), html: expr('{{ $json.html }}'), options: { appendAttribution: false } },
     credentials: { smtp: newCredential('SkillSathi SMTP') }
   }
 });
-// NOTE: in n8n this node is DISABLED until the "SkillSathi SMTP" credential (the same SMTP account
-// Supabase Auth sends with) is attached and the From address set to that account's sender.
+// NOTE: in n8n this node uses the "SkillSathi SMTP" credential: skillsathi.team@gmail.com through
+// smtp.gmail.com port 587 (STARTTLS; port 465 is blocked from the n8n server), From
+// "SkillSathi <skillsathi.team@gmail.com>". Supabase Auth (staging) sends with the same Gmail account.
 
 const result = node({
   type: 'n8n-nodes-base.code',
