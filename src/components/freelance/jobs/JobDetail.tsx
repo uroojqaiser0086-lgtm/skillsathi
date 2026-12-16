@@ -1,6 +1,7 @@
 "use client";
 // One job post, laid out like an Upwork job page: summary, details, deliverables, skills and
 // activity on the left; apply, save, your fit and "about the client" on the right.
+import { sathiBus } from "@/components/nav/sathiBus";
 import Link from "next/link";
 import { useState } from "react";
 import { Flag } from "lucide-react";
@@ -287,8 +288,10 @@ function ReportJob({ slug }: { slug: string }) {
           busy={busy}
           onClick={async () => {
             setBusy(true);
-            setRes(await reportJob(slug));
+            const r = await reportJob(slug);
+            setRes(r);
             setBusy(false);
+            if (r && "correct" in r) sathiBus.emit(r.correct ? "celebrate" : "sad");
           }}
         >
           <Flag className="h-4 w-4 text-red-600" aria-hidden /> {p({ en: "Report as suspicious", ur: "Mashkook report karein" })}

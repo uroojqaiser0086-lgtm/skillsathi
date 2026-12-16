@@ -1,20 +1,20 @@
 "use client";
-// The Freelancing Lab's own workspace: a marketplace-style top bar (like Fiverr and Upwork),
-// branded SkillSathi, with a clear "simulation" strip. Full width, desktop first.
+// The Freelancing Lab's own workspace: under the main SkillSathi top bar (which already has XP and
+// the account menu), a simple lab sub-navigation (Find work, My gigs, Proposals, Contracts, Profile,
+// Practice, search, Freelance mentor) and a clear "simulation" strip.
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Briefcase, Handshake, ChevronDown, FileText, LayoutDashboard, LogOut, Search, Sparkles, Store, User, Zap } from "lucide-react";
-import { FREELANCE_COURSE } from "@content/freelance";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Briefcase, Handshake, FileText, LayoutDashboard, Search, Sparkles, Store, User, Zap } from "lucide-react";
 import { GlobalNav } from "../nav/GlobalNav";
-import { LangToggle } from "../LangToggle";
 import { useApp } from "../AppProvider";
 import { useFreelance } from "./FreelanceProvider";
 import { SathiPanel } from "./SathiPanel";
 import { SathiPanel as GlobalSathiPanel } from "../sathi/SathiPanel";
-import { Avatar, ErrorBox, Toaster, cx } from "./ui";
+import { ErrorBox, Toaster, cx } from "./ui";
 import { CourseTile, MiniLogos, SimBadge } from "../ds/bits";
 import { AmbientSkills } from "../ds/ambient";
+import { SathiMascot } from "../sathi/SathiMascot";
 
 const NAV = [
   { href: "/freelance", label: { en: "Dashboard", ur: "Dashboard" }, icon: LayoutDashboard, exact: true },
@@ -27,24 +27,14 @@ const NAV = [
 ];
 
 export function FreelanceShell({ children }: { children: ReactNode }) {
-  const { p, stats, profile: account, signOut } = useApp();
+  const { p } = useApp();
   const { state, now, openSathi, error, reload } = useFreelance();
   const path = usePathname();
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [menu, setMenu] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
   const active = (href: string, exact?: boolean) => (exact ? path === href : path === href || path.startsWith(href + "/"));
   const replies = state?.proposals.filter((x) => x.status === "submitted" && new Date(x.revealAt).getTime() <= now && !seen(x.id)).length ?? 0;
-  const name = state?.profile?.displayName || account?.fullName || "";
 
-  useEffect(() => {
-    if (!menu) return;
-    const close = (e: MouseEvent) => menuRef.current && !menuRef.current.contains(e.target as Node) && setMenu(false);
-    window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
-  }, [menu]);
-  useEffect(() => setMenu(false), [path]);
   const [, bump] = useState(0);
   useEffect(() => {
     const on = () => bump((n) => n + 1);
@@ -61,7 +51,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen text-slate-900" data-course="free">
       <GlobalNav />
       <header className="border-b border-[rgb(122_85_8/.12)] bg-white/85 backdrop-blur dark:bg-[#132223]/90">
-        <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6 lg:h-[80px]">
           <div className="flex shrink-0 items-center gap-3">
             <Link href="/freelance" className="flex min-h-[44px] items-center gap-2.5 font-display text-[1.05rem] font-bold text-slate-800">
               <CourseTile id="free" size={34} />
@@ -98,45 +88,8 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
               <Sparkles className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">{p({ en: "Freelance mentor", ur: "Freelance mentor" })}</span>
             </button>
-            <span className="ss-xp !hidden sm:!inline-flex" title="XP" data-testid="fl-xp">
-              <Zap className="h-4 w-4" aria-hidden /> {stats?.totalXp ?? 0}
-            </span>
-            <div className="relative" ref={menuRef}>
-              <button type="button" onClick={() => setMenu((m) => !m)} aria-label={p({ en: "Account menu", ur: "Account menu" })} className="flex min-h-[44px] items-center gap-1 rounded-full p-0.5 hover:bg-white" aria-haspopup="menu" aria-expanded={menu} data-testid="fl-account">
-                <Avatar choice={state?.profile?.avatar} name={name} size={36} online />
-                <ChevronDown className="hidden h-4 w-4 text-slate-500 sm:block" aria-hidden />
-              </button>
-              {menu && (
-                <div role="menu" className="ss-dropdown right-0 !top-12 w-64 !min-w-0 !p-0 py-2">
-                  <div className="flex items-center gap-3 px-4 py-2">
-                    <Avatar choice={state?.profile?.avatar} name={name} size={40} />
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{name}</p>
-                      <p className="truncate text-xs text-slate-500">{state?.profile?.title || p({ en: "Freelancer (practice)", ur: "Freelancer (practice)" })}</p>
-                    </div>
-                  </div>
-                  <hr className="my-2 border-slate-100" />
-                  <MenuLink href="/freelance/profile" icon={User} text={p({ en: "Your profile", ur: "Aap ki profile" })} />
-                  <MenuLink href={`/learn/${FREELANCE_COURSE}`} icon={ArrowLeft} text={p({ en: "Back to the Freelancing course", ur: "Freelancing course par wapas" })} />
-                  <MenuLink href="/dashboard" icon={LayoutDashboard} text={p({ en: "SkillSathi home", ur: "SkillSathi home" })} />
-                  <div className="px-4 py-2">
-                    <LangToggle compact />
-                  </div>
-                  <hr className="my-2 border-slate-100" />
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={async () => {
-                      await signOut();
-                      router.replace("/login");
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden /> {p({ en: "Log out", ur: "Log out" })}
-                  </button>
-                </div>
-              )}
-            </div>
+            {/* Sathi in the freelancing outfit; reacts to answers (sad on a wrong one, then encouraging) */}
+            <span className="hidden h-[72px] w-[72px] shrink-0 lg:block"><SathiMascot course="free" size={72} greet /></span>
           </div>
         </div>
         {/* Phones and tablets: scrollable tab row */}
@@ -173,13 +126,6 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
   );
 }
 
-function MenuLink({ href, icon: Icon, text }: { href: string; icon: typeof User; text: string }) {
-  return (
-    <Link role="menuitem" href={href} className="flex items-center gap-3 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
-      <Icon className="h-4 w-4" aria-hidden /> {text}
-    </Link>
-  );
-}
 
 // Which client replies the learner has opened (per browser), for the "new replies" badge.
 const SEEN_KEY = "skillsathi-fl-seen";

@@ -1,6 +1,7 @@
 "use client";
 // One simulated contract: chat with the client on the left, the current step on the right.
 // Steps: interview → offer → work and delivery → revision → payment and review.
+import { sathiBus } from "@/components/nav/sathiBus";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, CircleDollarSign, MessageSquare, Send, Star, XCircle } from "lucide-react";
@@ -60,6 +61,11 @@ export function ContractWorkspace({ id }: { id: string }) {
     if (!r.ok) return toast("error", p(r.message));
     setC(r.contract);
     setNotes(r.notes ?? []);
+    // Sathi reacts: sad (then encouraging) when the client declines or asks for changes, happy when it goes well
+    const stage = r.contract.state.stage;
+    if (stage === "declined" || (stage === "revision" && action === "deliver")) sathiBus.emit("sad");
+    else if (stage === "completed" || (r.notes ?? []).every((n) => n.ok)) sathiBus.emit("celebrate");
+    else if ((r.notes ?? []).some((n) => !n.ok)) sathiBus.emit("sad");
     if (r.xpAwarded) {
       toast("success", `+${r.xpAwarded} XP`);
       void refresh();
