@@ -235,6 +235,8 @@ html.dark .ss-toast { background: #ecf3ef; color: #0f1a1b; }
 /* Sathi stage */
 .ss-sathi-stage { position: relative; width: 100%; height: 100%; }
 .ss-sathi-stage canvas { width: 100% !important; height: 100% !important; cursor: pointer; touch-action: pan-y; display: block; }
+.ss-sathi-glow { position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle, rgba(19, 137, 124, .18) 0%, rgba(232, 174, 46, .12) 45%, transparent 70%); animation: s2Glow 1.6s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes s2Glow { from { opacity: .55; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
 .ss-sathi-2d { display: grid; place-items: center; width: 100%; height: 100%; }
 .ss-sathi-2d > svg { width: 100%; height: 100%; }
 .ss-sathi-2d.r-celebrate > svg { animation: s2Hop .9s var(--ease); }

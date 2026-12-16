@@ -20,26 +20,31 @@ export function LabBar({ course, title, titleHref, titleTestId, sim, links, extr
   const on = (l: LabLink) => (l.exact ? path === l.href : path === l.href || path.startsWith(l.href + "/"));
   return (
     <div className="border-b border-[rgb(122_85_8/.12)] bg-white/80 backdrop-blur dark:bg-[#132223]/90" data-course={course}>
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-3 pt-2 sm:px-5">
-        <Link href={titleHref} className="flex min-h-[44px] shrink-0 items-center gap-2.5" data-testid={titleTestId}>
-          <CourseTile id={course} size={34} />
-          <span className="font-display text-[1.05rem] font-bold">{title}</span>
-        </Link>
-        <span className="hidden sm:inline-flex"><PlatformBadges id={course} /></span>
-        {sim && <SimBadge>{p({ en: "Simulation", ur: "Simulation" })}</SimBadge>}
-        <div className="ml-auto flex items-center gap-2">
-          {extra}
-          <span className="md:hidden"><LangToggle compact /></span>
-          <span className="-my-5 hidden h-[96px] w-[96px] shrink-0 lg:block"><SathiMascot course={course} size={96} greet /></span>
+      <div className="mx-auto flex max-w-[1600px] items-stretch gap-4 px-3 sm:px-5">
+        <div className="flex min-w-0 flex-1 flex-col justify-end">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
+            <Link href={titleHref} className="flex min-h-[44px] shrink-0 items-center gap-2.5" data-testid={titleTestId}>
+              <CourseTile id={course} size={34} />
+              <span className="font-display text-[1.05rem] font-bold">{title}</span>
+            </Link>
+            <span className="hidden sm:inline-flex"><PlatformBadges id={course} /></span>
+            {sim && <SimBadge>{p({ en: "Simulation", ur: "Simulation" })}</SimBadge>}
+            <div className="ml-auto flex items-center gap-2">
+              {extra}
+              <span className="md:hidden"><LangToggle compact /></span>
+            </div>
+          </div>
+          <nav className="ss-tabs !border-b-0 -mx-1.5" aria-label={p({ en: "Lab sections", ur: "Lab ke hissay" })}>
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className="focus-ring" data-testid={l.testId}>
+                {l.icon && <Ic name={l.icon} />} {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
+        {/* 3D Sathi in this lab's outfit, with room to breathe (laptops and up) */}
+        <span className="hidden h-[160px] w-[170px] shrink-0 self-end lg:block"><SathiMascot course={course} size={160} greet /></span>
       </div>
-      <nav className="ss-tabs mx-auto max-w-[1600px] !border-b-0 px-1.5 sm:px-3.5" aria-label={p({ en: "Lab sections", ur: "Lab ke hissay" })}>
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} aria-current={on(l) ? "page" : undefined} className="focus-ring" data-testid={l.testId}>
-            {l.icon && <Ic name={l.icon} />} {l.label}
-          </Link>
-        ))}
-      </nav>
     </div>
   );
 }

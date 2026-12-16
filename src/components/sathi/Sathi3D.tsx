@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { getSS3D, type Reaction, type SathiInst } from "../three/engine";
 import type { CourseId } from "../ds/course";
 
-export function Sathi3D({ course, onReady, onTap }: { course: CourseId | null; onReady: (api: { react: (r: Reaction) => void }) => void; onTap?: () => void }) {
+export function Sathi3D({ course, onReady, onTap, onFail }: { course: CourseId | null; onReady: (api: { react: (r: Reaction) => void }) => void; onTap?: () => void; onFail?: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const inst = useRef<SathiInst | null>(null);
   const ready = useRef(onReady);
@@ -15,11 +15,12 @@ export function Sathi3D({ course, onReady, onTap }: { course: CourseId | null; o
     const host = el.current;
     if (!host) return;
     const api = getSS3D();
-    if (!api.ok) return;
+    if (!api.ok) return onFail?.();
     let i: SathiInst;
     try {
       i = api.sathi(host, { course, onClick: Boolean(onTap) });
     } catch {
+      onFail?.();
       return;
     }
     inst.current = i;

@@ -14,7 +14,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 /* Ported from the SkillSathi design prototype for the Next.js app (client-only, lazy-loaded).
    Changes from the prototype: npm imports instead of the CDN, no globals (getSS3D() returns the
    API), logos come from /public/brand, dark mode is html.dark, reduced motion is html[data-rm],
-   and the mascot model follows the app's real Sathi (round teal body, cream belly, leaf sprout). */
+   and the mascot model is the prototype's buildSathi() (teal body, face plate, gold spark). */
 const webglOK = () => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } };
 const SS_LOGOS = { instagram: "/brand/instagram.png", facebook: "/brand/facebook.png", canva: "/brand/canva.png", fiverr: "/brand/fiverr.png", upwork: "/brand/upwork.png" };
 const SATHI_STYLE = { body: "#13897C", bodyDark: "#0E5C55", face: "#F7F3EA", eye: "#0F1A1B", spark: "#E8AE2E", cheek: "#F3A58F" };

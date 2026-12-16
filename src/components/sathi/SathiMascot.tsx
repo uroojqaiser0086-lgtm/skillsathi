@@ -10,7 +10,15 @@ import { SATHI_REACT_EVENT, type SathiReaction } from "../nav/sathiBus";
 import type { CourseId } from "../ds/course";
 import { useReducedMotion } from "../ds/motion";
 
-const Sathi3D = dynamic(() => import("./Sathi3D").then((m) => m.Sathi3D), { ssr: false });
+const load3D = () => import("./Sathi3D");
+const Sathi3D = dynamic(() => load3D().then((m) => m.Sathi3D), { ssr: false });
+// preload the 3D code as early as possible, so Sathi appears quickly and without a 2D flash
+if (typeof window !== "undefined") {
+  const go = () => void load3D().catch(() => {});
+  const w = window as Window & { requestIdleCallback?: (cb: () => void) => void };
+  if (w.requestIdleCallback) w.requestIdleCallback(go);
+  else setTimeout(go, 1);
+}
 
 const toSathiCourse = (c: CourseId | SathiCourse | null | undefined): SathiCourse =>
   c === "design" ? "canva" : c === "social" ? "marketing" : c === "free" ? "freelance" : c === "excel" || c === "canva" || c === "marketing" || c === "freelance" ? c : null;
@@ -53,7 +61,8 @@ export function SathiMascot({
 }) {
   const reduced = useReducedMotion();
   const [reaction, setReaction] = useState<SathiReaction | null>(greet ? "wave" : null);
-  const [want3D, setWant3D] = useState(false);
+  // null = still deciding (soft-glow placeholder), true = 3D (placeholder until it fades in), false = 2D
+  const [want3D, setWant3D] = useState<boolean | null>(null);
   const [ready3D, setReady3D] = useState(false);
   const api = useRef<{ react: (r: SathiReaction) => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -61,10 +70,10 @@ export function SathiMascot({
   useEffect(() => {
     setWant3D(allow3D && size >= 64 && can3D());
   }, [allow3D, size]);
-  // if the 3D version has not loaded within ~10s, stay with 2D
+  // if the 3D version has not loaded within 4s, use 2D
   useEffect(() => {
     if (!want3D || ready3D) return;
-    const t = setTimeout(() => !api.current && setWant3D(false), 10000);
+    const t = setTimeout(() => !api.current && setWant3D(false), 4000);
     return () => clearTimeout(t);
   }, [want3D, ready3D]);
 
@@ -90,10 +99,12 @@ export function SathiMascot({
   const aria = label ?? "Sathi, your SkillSathi learning companion";
   return (
     <div className={`ss-sathi-stage ${className}`} style={{ minHeight: size }} role="img" aria-label={aria}>
+      {want3D !== false && !ready3D && <div className="ss-sathi-glow" aria-hidden />}
       {want3D && (
-        <div className={`absolute inset-0 transition-opacity duration-500 ${ready3D ? "opacity-100" : "opacity-0"}`}>
+        <div className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-out ${ready3D ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}>
           <Sathi3D
             course={toCourseId(course)}
+            onFail={() => setWant3D(false)}
             onReady={(a) => {
               api.current = a;
               setReady3D(true);
@@ -103,7 +114,7 @@ export function SathiMascot({
           />
         </div>
       )}
-      {!ready3D && (
+      {want3D === false && (
         <button type="button" tabIndex={-1} aria-hidden onClick={() => play("wave")} className={`ss-sathi-2d absolute inset-0 cursor-pointer ${reaction ? `r-${reaction}` : reduced ? "" : "idle"}`}>
           <Sathi pose={reaction ? POSE[reaction] : pose} course={sc} size={size} title="" aria-hidden />
         </button>
