@@ -40,7 +40,7 @@ function sampleSubs(): Submission[] {
 export function ProgressView({ courses }: { courses: PublicCourse[] }) {
   const { t, p, stats, profile } = useApp();
   const { subs, error } = useSubmissions();
-  const isPremium = profile?.plan === "premium";
+  const isPremium = profile?.plan === "premium" || Boolean(profile?.isAdmin); // admins see full Premium content
   // Sample charts only for a brand-new learner: any XP (lessons, labs, simulator) means real activity.
   const noAnswers = subs !== null && subs.length === 0;
   const isSample = noAnswers && (stats?.totalXp ?? 0) === 0;

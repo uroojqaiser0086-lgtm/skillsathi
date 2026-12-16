@@ -4,7 +4,7 @@
 // Guarded like every AI feature (feature "tutor"): monthly allowance, per-minute limit, app cap.
 import { randomUUID } from "node:crypto";
 import { getExercise } from "@content/excel-lab";
-import { tutorLimit, type PlanId } from "@/config/plans";
+import { tutorLimit, type PlanId, effectivePlan } from "@/config/plans";
 import { AI_MODEL_NAME } from "@/config/ai";
 import { costOf } from "@/lib/server/aiCost";
 import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
@@ -57,8 +57,8 @@ export async function POST(req: Request) {
     grade: body.grade && typeof body.grade === "object" && Array.isArray((body.grade as Record<string, unknown>).criteria) ? { percent: Math.max(0, Math.min(100, Number((body.grade as Record<string, unknown>).percent) || 0)), criteria: ((body.grade as Record<string, unknown>).criteria as unknown[]).slice(0, 10).flatMap((x) => (x && typeof x === "object" ? [{ name: clean((x as Record<string, unknown>).name, 30), percent: Math.max(0, Math.min(100, Number((x as Record<string, unknown>).percent) || 0)) }] : [])) } : undefined,
   };
 
-  const { data: prof } = await admin.from("profiles").select("plan").eq("id", userId).single();
-  const limit = tutorLimit((prof?.plan ?? "free") as PlanId);
+  const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", userId).single();
+  const limit = tutorLimit(effectivePlan(prof));
   const res = await reserveAi(admin, { requestId, userId, feature: "tutor", monthlyLimit: limit });
   if (!res.ok) {
     const message = res.code === "limit_reached" ? { en: `You have used all ${limit} Sathi questions for this month. They reset on the 1st. Hints and checks still work.`, ur: `Aap is mahine ke saare ${limit} Sathi sawal use kar chuke hain. Yeh 1 tareekh ko reset honge. Hints aur checks ab bhi chalte hain.` } : res.message;

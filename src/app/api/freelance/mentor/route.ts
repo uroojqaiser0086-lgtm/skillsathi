@@ -5,7 +5,7 @@
 // allowance per plan, the per-minute limit, the app-wide daily cap, and a request id.
 import { randomUUID } from "node:crypto";
 import { getJob } from "@content/freelance";
-import { tutorLimit, type PlanId } from "@/config/plans";
+import { tutorLimit, type PlanId, effectivePlan } from "@/config/plans";
 import { AI_MODEL_NAME } from "@/config/ai";
 import { costOf } from "@/lib/server/aiCost";
 import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
@@ -65,8 +65,8 @@ export async function POST(req: Request) {
   }
   const gig = page === "gig" && body.gig ? sanitizeGig(body.gig) : null;
 
-  const { data: prof } = await admin.from("profiles").select("plan").eq("id", userId).single();
-  const limit = tutorLimit((prof?.plan ?? "free") as PlanId);
+  const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", userId).single();
+  const limit = tutorLimit(effectivePlan(prof));
   const res = await reserveAi(admin, { requestId, userId, feature: "tutor", monthlyLimit: limit });
   if (!res.ok) {
     const message =

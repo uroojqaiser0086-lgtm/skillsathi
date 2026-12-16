@@ -4,7 +4,7 @@
 // recommend actual lessons and practice pages. Uses the existing n8n + AI usage safeguards.
 import { randomUUID } from "node:crypto";
 import { getSetting } from "@/lib/server/settings";
-import { tutorLimit, type PlanId } from "@/config/plans";
+import { tutorLimit, type PlanId, effectivePlan } from "@/config/plans";
 import { AI_MODEL_NAME } from "@/config/ai";
 import { costOf } from "@/lib/server/aiCost";
 import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
@@ -37,11 +37,11 @@ export async function POST(req: Request) {
   if (!(await getSetting(admin, "ask_sathi_enabled", true))) return json({ ok: false, code: "offline", message: OFFLINE }, 503);
 
   const [{ data: prof }, { data: courses }, { data: attempts }] = await Promise.all([
-    admin.from("profiles").select("plan, full_name, preferred_language, learning_goals").eq("id", userId).single(),
+    admin.from("profiles").select("plan, is_admin, full_name, preferred_language, learning_goals").eq("id", userId).single(),
     admin.from("user_courses").select("course_slug, confidence, active").eq("user_id", userId),
     admin.from("practice_attempts").select("lab, exercise_id, passed").eq("user_id", userId).limit(3000),
   ]);
-  const limit = tutorLimit((prof?.plan ?? "free") as PlanId);
+  const limit = tutorLimit(effectivePlan(prof));
   const res = await reserveAi(admin, { requestId, userId, feature: "tutor", monthlyLimit: limit });
   if (!res.ok) return json({ ok: false, code: res.code, message: res.code === "limit_reached" ? { en: `You've used all ${limit} Sathi questions this month. Lessons and labs still work.`, ur: `Is mahine ke saare ${limit} Sathi sawal use ho gaye. Lessons aur labs chalte rahenge.` } : res.message }, res.status);
   if (res.repeated) return json({ ok: false, code: "duplicate", message: { en: "Already answering.", ur: "Jawab aa raha hai." } }, 409);

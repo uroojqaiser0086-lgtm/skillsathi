@@ -4,7 +4,7 @@
 // the contract rules. Counts against the learner's monthly Sathi allowance. Max 12 messages
 // per contract.
 import { randomUUID } from "node:crypto";
-import { tutorLimit, type PlanId } from "@/config/plans";
+import { tutorLimit, type PlanId, effectivePlan } from "@/config/plans";
 import { AI_MODEL_NAME } from "@/config/ai";
 import { costOf } from "@/lib/server/aiCost";
 import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
@@ -42,8 +42,8 @@ export async function POST(req: Request) {
   if (!job) return json({ ok: false, code: "bad_request", message: MSG.bad }, 400);
   if (st.chat.filter((m) => m.from === "you").length >= MAX_PER_CONTRACT) return json({ ok: false, code: "chat_limit", message: { en: "You've used the chat messages for this contract. Use the steps on the right to continue.", ur: "Is contract ke chat paighamat khatam. Aage barhne ke liye daayen qadam use karein." } }, 429);
 
-  const { data: prof } = await admin.from("profiles").select("plan").eq("id", userId).single();
-  const limit = tutorLimit((prof?.plan ?? "free") as PlanId);
+  const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", userId).single();
+  const limit = tutorLimit(effectivePlan(prof));
   const res = await reserveAi(admin, { requestId, userId, feature: "tutor", monthlyLimit: limit });
   if (!res.ok) return json({ ok: false, code: res.code, message: res.code === "limit_reached" ? { en: `You've used all ${limit} AI messages for this month.`, ur: `Aap is mahine ke saare ${limit} AI paighamat use kar chuke hain.` } : res.message }, res.status);
   if (res.repeated) return json({ ok: false, code: "duplicate", message: { en: "Already sending.", ur: "Pehle se bhej rahe hain." } }, 409);

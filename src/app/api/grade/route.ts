@@ -11,7 +11,7 @@ import { getSetting } from "@/lib/server/settings";
 import { NextResponse } from "next/server";
 import { isAdminPreview } from "@/lib/server/preview";
 import { isAiMarked } from "@/config/marking";
-import { planLimit, type PlanId } from "@/config/plans";
+import { planLimit, type PlanId, effectivePlan } from "@/config/plans";
 import { SCORE_BY_VERDICT, XP_BY_VERDICT } from "@/config/scoring";
 import { pkMonth } from "@/lib/dates";
 import { isSupabaseMode } from "@/lib/mode";
@@ -123,8 +123,8 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
   if (useAi) {
     // 2. Reserve one AI-marked answer: monthly limit, burst limit and daily cap, counting
     //    requests still in progress. Nothing is used up until record_submission commits it.
-    const { data: prof } = await admin.from("profiles").select("plan").eq("id", user.id).single();
-    const plan = (prof?.plan ?? "free") as PlanId;
+    const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", user.id).single();
+    const plan = effectivePlan(prof);
     const limit = planLimit(plan);
     const res = await reserveAi(admin, { requestId, userId: user.id, feature: "marking", monthlyLimit: limit });
     if (!res.ok) {

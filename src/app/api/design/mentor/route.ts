@@ -4,7 +4,7 @@
 // Sends an image of the page only when the model endpoint is confirmed to accept images;
 // otherwise Sathi gets a precise description and says so.
 import { randomUUID } from "node:crypto";
-import { tutorLimit, type PlanId } from "@/config/plans";
+import { tutorLimit, type PlanId, effectivePlan } from "@/config/plans";
 import { AI_MODEL_NAME } from "@/config/ai";
 import { costOf } from "@/lib/server/aiCost";
 import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
@@ -47,8 +47,8 @@ export async function POST(req: Request) {
   const img = typeof body.image === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(body.image) && body.image.length <= DS_IMAGE_MAX ? body.image : "";
   const sendImage = designMentorSeesImages() && !!img;
 
-  const { data: prof } = await admin.from("profiles").select("plan").eq("id", userId).single();
-  const limit = tutorLimit((prof?.plan ?? "free") as PlanId);
+  const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", userId).single();
+  const limit = tutorLimit(effectivePlan(prof));
   const res = await reserveAi(admin, { requestId, userId, feature: "tutor", monthlyLimit: limit });
   if (!res.ok) {
     const message = res.code === "limit_reached" ? { en: `You have used all ${limit} Sathi questions for this month. They reset on the 1st. Hints and checks still work.`, ur: `Aap is mahine ke saare ${limit} Sathi sawal use kar chuke hain. Yeh 1 tareekh ko reset honge. Hints aur checks ab bhi chalte hain.` } : res.message;

@@ -54,3 +54,9 @@ export function planLimit(plan: string | null | undefined): number {
 export function tutorLimit(plan: string | null | undefined): number {
   return (PLANS[(plan as PlanId) ?? "free"] ?? PLANS.free).tutorPerMonth;
 }
+
+/** The plan whose limits and content apply. Admins always get Premium; everyone else keeps their own plan. */
+export function effectivePlan(p: { plan?: string | null; is_admin?: boolean | null } | null | undefined): PlanId {
+  if (p?.is_admin) return "premium";
+  return (p?.plan ?? "free") as PlanId;
+}

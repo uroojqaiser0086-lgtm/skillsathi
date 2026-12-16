@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getBusiness, getChallenge } from "@content/lab";
-import { tutorLimit, type PlanId } from "@/config/plans";
+import { tutorLimit, type PlanId, effectivePlan } from "@/config/plans";
 import { pkDate } from "@/lib/dates";
 import { isSupabaseMode } from "@/lib/mode";
 import { costOf } from "@/lib/server/aiCost";
@@ -61,8 +61,8 @@ export async function POST(req: Request) {
   const admin = createAdminSupabase();
   if (!admin) return json({ ok: false, code: "mentor_failed", message: FAILED }, 500);
 
-  const { data: prof } = await admin.from("profiles").select("plan").eq("id", user.id).single();
-  const limit = tutorLimit((prof?.plan ?? "free") as PlanId);
+  const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", user.id).single();
+  const limit = tutorLimit(effectivePlan(prof));
   const res = await reserveAi(admin, { requestId, userId: user.id, feature: "tutor", monthlyLimit: limit });
   if (!res.ok) {
     const message =
