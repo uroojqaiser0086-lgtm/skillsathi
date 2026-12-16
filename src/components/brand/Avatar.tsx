@@ -2,6 +2,7 @@
 // accessory). Saved as a small object on the profile's preferences. Some items unlock through real
 // achievements; unlocked items are never removed.
 import type { Bi } from "@/lib/types";
+import { Sathi } from "./Sathi";
 
 export type AvatarConfig = {
   bg: string;
@@ -54,7 +55,22 @@ export function sanitizeAvatar(raw: unknown): AvatarConfig {
   return out;
 }
 
-export function Avatar({ config, size = 40, label = "Avatar", className }: { config?: Partial<AvatarConfig> | null; size?: number; label?: string; className?: string }) {
+/** True when the learner never made their own avatar (nothing saved, or only the stock default). */
+export function isDefaultAvatar(config?: Partial<AvatarConfig> | null): boolean {
+  if (!config || !Object.keys(config).length) return true;
+  const a = sanitizeAvatar(config);
+  return (Object.keys(DEFAULT_AVATAR) as (keyof AvatarConfig)[]).every((k) => a[k] === DEFAULT_AVATAR[k]);
+}
+
+export function Avatar({ config, size = 40, label = "Avatar", className, builder = false }: { config?: Partial<AvatarConfig> | null; size?: number; label?: string; className?: string; builder?: boolean }) {
+  // Until a learner builds their own avatar, everyone gets Sathi (neutral for every learner).
+  if (!builder && isDefaultAvatar(config)) {
+    return (
+      <span role="img" aria-label={label} className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full ${className ?? ""}`} style={{ width: size, height: size, background: "#cfe7e4" }}>
+        <Sathi mark title="" aria-hidden width={size * 0.84} height={size * 0.84} style={{ marginTop: size * 0.06 }} />
+      </span>
+    );
+  }
   const a = sanitizeAvatar(config ?? {});
   const skin = SKIN[a.skin] ?? SKIN.s3;
   const hc = a.hairColor;

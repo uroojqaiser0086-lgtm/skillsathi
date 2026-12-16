@@ -51,7 +51,7 @@ export function AvatarBuilder() {
   return (
     <div className="grid gap-6 md:grid-cols-[200px_1fr]" data-testid="avatar-builder">
       <div className="flex flex-col items-center gap-3">
-        <Avatar config={cfg} size={180} label={p({ en: "Avatar preview", ur: "Avatar preview" })} />
+        <Avatar builder config={cfg} size={180} label={p({ en: "Avatar preview", ur: "Avatar preview" })} />
         <div className="flex gap-2">
           <button className="btn btn-primary btn-sm" onClick={save} disabled={busy} data-testid="avatar-save">{p({ en: "Save avatar", ur: "Avatar save karein" })}</button>
           <button className="btn btn-ghost btn-sm" onClick={() => setCfg(DEFAULT_AVATAR)} aria-label={p({ en: "Reset avatar", ur: "Avatar reset" })}><RotateCcw className="h-4 w-4" aria-hidden /></button>
@@ -70,7 +70,7 @@ export function AvatarBuilder() {
             const on = (cfg as Record<string, string>)[part.key] === o.id;
             return (
               <button key={o.id} type="button" disabled={locked} aria-pressed={on} onClick={() => setCfg({ ...cfg, [part.key]: o.id })} title={locked ? p(o.unlock!.label) : p(o.label)} className={`relative flex flex-col items-center gap-1 rounded-xl border-2 p-2 text-xs font-semibold ${on ? "border-jade-500 bg-jade-50" : "border-line hover:border-jade-200"} ${locked ? "opacity-50" : ""}`}>
-                <Avatar config={{ ...cfg, [part.key]: o.id }} size={52} label="" />
+                <Avatar builder config={{ ...cfg, [part.key]: o.id }} size={52} label="" />
                 <span className="text-center leading-tight">{p(o.label)}</span>
                 {locked && <Lock className="absolute right-1.5 top-1.5 h-3.5 w-3.5" aria-label={p(o.unlock!.label)} />}
                 {on && <Check className="absolute left-1.5 top-1.5 h-3.5 w-3.5 text-jade-600" aria-hidden />}
