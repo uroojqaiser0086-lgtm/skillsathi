@@ -22,7 +22,7 @@ export const PLANS: Record<PlanId, PlanConfig> = {
     aiMarkedPerMonth: 20,
     tutorPerMonth: 30,
     features: [
-      { en: "Social Media Management for Beginners course", ur: "Beginners ke liye Social Media Management course" },
+      { en: "All four courses: Excel for Work, Social Media Management, Freelancing Basics and Canva for Small Business", ur: "Chaaron courses: Kaam ke liye Excel, Social Media Management, Freelancing ki Bunyaad aur Chhote Businesses ke liye Canva" },
       { en: "20 AI-marked answers per month", ur: "Har mahine 20 AI-marked jawab" },
       { en: "Unlimited multiple choice practice", ur: "Multiple choice ki la mehdood practice" },
       { en: "Marketing Lab simulations, with 30 Mentor questions a month", ur: "Marketing Lab simulations, har mahine 30 Mentor sawal" },

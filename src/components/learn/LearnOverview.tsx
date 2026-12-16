@@ -56,7 +56,7 @@ export function LearnOverview({ courseSlug }: { courseSlug: string }) {
               </ProgressRing>
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--ci)]">{p({ en: "Your learning progress", ur: "Aap ki seekhne ki progress" })}</p>
-                <p className="mt-1 text-sm text-muted">{p({ en: `${completed} of ${total} lessons · ${total - completed} left`, ur: `${total} mein se ${completed} lessons · ${total - completed} baaqi` })}</p>
+                <p className="mt-1 text-sm text-muted">{p({ en: `${completed} of ${total} Learn lessons · ${total - completed} left`, ur: `${total} mein se ${completed} Learn lessons · ${total - completed} baaqi` })}</p>
                 <p className="mt-0.5 text-sm text-muted">
                   {course.modules.length} {p({ en: "modules", ur: "modules" })}
                   {next && <> · {p({ en: "Current module", ur: "Mojooda module" })}: <b className="text-ink">{p(next.m.title)}</b></>}

@@ -103,7 +103,7 @@ const d = {
   question: { en: "Question", ur: "Sawal" },
   of: { en: "of", ur: "mein se" },
   submit: { en: "Check answer", ur: "Jawab check karein" },
-  marking: { en: "Marking your answer...", ur: "Aap ka jawab check ho raha hai..." },
+  marking: { en: "Checking…", ur: "Check ho raha hai…" },
   continue: { en: "Continue", ur: "Aage barhein" },
   previous: { en: "Previous", ur: "Pichla" },
   tryAgain: { en: "Try again", ur: "Dobara koshish" },
@@ -163,7 +163,7 @@ const d = {
   testModeNote: { en: "Test mode: this only changes your plan in the database. No payment is taken.", ur: "Test mode: is se sirf database mein plan badalta hai. Koi payment nahi li jati." },
   // pricing
   pricingTitle: { en: "Simple plans", ur: "Aasaan plans" },
-  pricingBody: { en: "Start free. Upgrade when you need more AI marking.", ur: "Free shuru karein. Zyada AI marking chahiye to upgrade karein." },
+  pricingBody: { en: "All four courses are free. Upgrade only if you need more AI marking.", ur: "Chaaron courses free hain. Sirf zyada AI marking chahiye to upgrade karein." },
   currentPlan: { en: "Current plan", ur: "Mojooda plan" },
   compare: { en: "Compare plans", ur: "Plans ka muqabla" },
   // errors

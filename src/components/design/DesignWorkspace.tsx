@@ -184,6 +184,7 @@ function Workspace({ ex }: { ex: DExercise }) {
         {pr && <span className="text-sm font-semibold text-emerald-700">· best {pr.best}%{pr.passed ? " ✓" : ""}</span>}
         {inst.timerMin ? <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold ${left ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-800"}`}><Clock className="h-4 w-4" aria-hidden /> {left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : p({ en: "Time's up (you can still submit)", ur: "Waqt khatam (phir bhi submit kar sakte hain)" })}</span> : null}
         <div className="ml-auto flex flex-wrap gap-1.5">
+          <span id="concept-slot" className="contents" />
           {!daily && <button onClick={newDataset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New brief", ur: "Naya brief" })}</button>}
           <button onClick={reset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><RotateCcw className="h-4 w-4" aria-hidden /> {p({ en: "Reset", ur: "Reset" })}</button>
           <button onClick={() => setMentor(true)} className="inline-flex items-center gap-1 rounded-lg bg-violet-50 px-2.5 py-1.5 text-sm font-semibold text-violet-700 ring-1 ring-violet-100 hover:bg-violet-100" data-testid="ds-sathi-open"><Sparkles className="h-4 w-4" aria-hidden /> {p({ en: "Ask Sathi", ur: "Sathi se poochein" })}</button>

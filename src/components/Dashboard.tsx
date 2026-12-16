@@ -25,10 +25,8 @@ import { AmbientSkills } from "./ds/ambient";
 import { openSathi } from "./nav/sathiBus";
 import { SATHI_PROMPTS } from "./sathi/SathiPanel";
 import { gymSummary } from "./MistakeGym";
-import { useLabRuns } from "./lab/useLabRuns";
-import { useFreelanceXp } from "./freelance/useFreelanceXp";
-import { useExcelState } from "./excel/useExcelState";
-import { useDesignState } from "./design/useDesignState";
+import { useXpEvents } from "./useXpEvents";
+import { activeDays as xpActiveDays, xpOnDay } from "@/lib/xp/ledger";
 
 const LABS: { href: string; icon: typeof Sheet; en: string; ur: string; blurb: { en: string; ur: string }; tone: string; id: string; course: "excel" | "design" | "social" | "free" }[] = [
   { href: "/excel-lab", icon: Sheet, en: "Excel Lab", ur: "Excel Lab", blurb: { en: "Real spreadsheets, checked cell by cell", ur: "Asal spreadsheets, har cell check" }, tone: "bg-jade-50 text-jade-700", id: "dash-excel-lab", course: "excel" },
@@ -40,10 +38,7 @@ const LABS: { href: string; icon: typeof Sheet; en: string; ur: string; blurb: {
 export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const { t, p, profile, stats, progress, usage, appSettings } = useApp();
   const { subs } = useSubmissions();
-  const { runs: labRuns } = useLabRuns();
-  const flXp = useFreelanceXp();
-  const { state: xl } = useExcelState();
-  const { state: ds } = useDesignState();
+  const xpEvents = useXpEvents();
   const [choices, setChoices] = useState<CourseChoice[] | null>(null);
   const [learnDone, setLearnDone] = useState<Set<string>>(new Set());
   const [q, setQ] = useState("");
@@ -54,12 +49,8 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   }, []);
 
   const today = pkDate();
-  const xpToday =
-    (subs ?? []).filter((s) => pkDate(new Date(s.createdAt)) === today).reduce((a, s) => a + s.xpAwarded, 0) +
-    (labRuns ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xpAwarded, 0) +
-    (flXp ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xp, 0) +
-    (xl?.xp ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xp, 0) +
-    (ds?.xp ?? []).filter((r) => pkDate(new Date(r.createdAt)) === today).reduce((a, r) => a + r.xp, 0);
+  // one XP ledger (every source), Pakistan time
+  const xpToday = xpOnDay(xpEvents ?? [], today);
   const goal = stats?.dailyGoal ?? 30;
   const streak = stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0;
 
@@ -107,10 +98,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   // last 7 days with any saved activity (graded answers, lab runs, freelancing, Excel, design)
   const activeDays = new Set<string>([
     ...(subs ?? []).map((s) => pkDate(new Date(s.createdAt))),
-    ...(labRuns ?? []).map((r) => pkDate(new Date(r.createdAt))),
-    ...(flXp ?? []).map((r) => pkDate(new Date(r.createdAt))),
-    ...(xl?.xp ?? []).map((r) => pkDate(new Date(r.createdAt))),
-    ...(ds?.xp ?? []).map((r) => pkDate(new Date(r.createdAt))),
+    ...xpActiveDays(xpEvents ?? []),
   ]);
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(Date.now() - (6 - i) * 86400000);
@@ -150,13 +138,13 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
                 <p className="mt-1 text-sm text-muted">{p(cont.kind)} · {cont.minutes} {t("minutes")}</p>
                 {curLearn && curLearn.total > 0 && (
                   <div className="mt-4 max-w-sm">
-                    <div className="mb-1 flex justify-between font-mono text-xs text-[#b3c3c1]"><span>{p({ en: "Lessons", ur: "Lessons" })}</span><span>{curLearn.done}/{curLearn.total}</span></div>
+                    <div className="mb-1 flex justify-between font-mono text-xs text-[#b3c3c1]"><span>{p({ en: "Learn lessons", ur: "Learn lessons" })}</span><span>{curLearn.done}/{curLearn.total}</span></div>
                     <SlimBar value={curLearn.pct} className="!bg-white/15" label={p(current.name)} />
                   </div>
                 )}
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link href={cont.href} className="btn btn-gold" data-testid="continue-btn">{p({ en: "Continue", ur: "Jaari rakhein" })} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-                  <Link href={`/journey?course=${current.slug}`} className="btn btn-ghost !border-white/25 !bg-white/5 !text-white hover:!bg-white/15"><Ic name="journey" className="h-4 w-4" /> {p({ en: "Journey map", ur: "Journey map" })}</Link>
+                  <Link href={`/journey?course=${current.slug}`} className="btn btn-on-dark" data-testid="journey-map-btn"><Ic name="journey" className="h-4 w-4" /> {p({ en: "Journey map", ur: "Journey map" })}</Link>
                 </div>
               </>
             ) : (

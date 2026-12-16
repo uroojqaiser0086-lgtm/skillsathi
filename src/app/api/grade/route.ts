@@ -22,6 +22,7 @@ import { callN8n } from "@/lib/server/n8n";
 import { estimateUsage } from "@/lib/server/aiCost";
 import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
 import { randomUUID } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { findStaticExercise } from "@/lib/server/staticExercises";
 import { compareResult, markWritten, obviouslyInvalid, writtenMarkerConfigured, type WrittenRubric } from "@/lib/server/writtenMarker";
 import { createAdminSupabase } from "@/lib/supabase/server";
@@ -34,11 +35,31 @@ export const maxDuration = 60;
 const MAX_ANSWER = 2000;
 const COULD_NOT_MARK: Bi = { en: "We could not mark this, please try again.", ur: "Hum is ko mark nahi kar sake, dobara koshish karein." };
 
+// Server-Timing: where each answer's marking time goes (visible in the browser's network panel).
+// One timer per request (AsyncLocalStorage, so concurrent requests never mix their timings).
+type Timing = { t0: number; last: number; parts: string[] };
+const timingStore = new AsyncLocalStorage<Timing>();
+function mark(name: string) {
+  const timing = timingStore.getStore();
+  if (!timing) return;
+  const now = performance.now();
+  timing.parts.push(`${name};dur=${Math.round(now - timing.last)}`);
+  timing.last = now;
+}
+
 function json(body: GradeResponse, status = 200) {
-  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+  const headers: Record<string, string> = { "Cache-Control": "no-store" };
+  const timing = timingStore.getStore();
+  if (timing) headers["Server-Timing"] = [...timing.parts, `total;dur=${Math.round(performance.now() - timing.t0)}`].join(", ");
+  return NextResponse.json(body, { status, headers });
 }
 
 export async function POST(req: Request) {
+  const t0 = performance.now();
+  return timingStore.run({ t0, last: t0, parts: [] }, () => handle(req));
+}
+
+async function handle(req: Request) {
   let body: { exerciseSlug?: unknown; answer?: unknown; requestId?: unknown };
   try {
     body = await req.json();
@@ -62,7 +83,8 @@ export async function POST(req: Request) {
 function gradeDemoOnly(slug: string, answer: string) {
   const ex = findStaticExercise(slug);
   if (!ex) return json({ ok: false, code: "not_found", message: { en: "Exercise not found.", ur: "Exercise nahi mili." } }, 404);
-  const r = evaluateDemo(ex, answer);
+  // Written answers are never keyword-marked: without the AI marker, show the model answer, no score.
+  const r = ex.checkType === "rubric" ? (obviouslyInvalid(answer) ?? compareResult(ex.explanation ?? null, "unavailable")) : evaluateDemo(ex, answer);
   return json({ ok: true, ...view(r), explanation: r.verdict === "unsure" ? null : ex.explanation, source: "demo", xpAwarded: 0, usage: null });
 }
 
@@ -85,27 +107,32 @@ type ExerciseRow = {
 };
 
 async function gradeWithSupabase(req: Request, slug: string, answer: string, requestId: string) {
-  // 1. Signed in?
-  const user = await getRequestUser(req);
-  if (!user) return json({ ok: false, code: "unauthorized", message: { en: "Please log in again.", ur: "Dobara log in karein." } }, 401);
-
   const admin = createAdminSupabase();
   if (!admin) {
     console.error("[grade] SUPABASE_SERVICE_ROLE_KEY is not set");
     return json({ ok: false, code: "grading_failed", message: COULD_NOT_MARK }, 500);
   }
+  // Independent lookups run together (each one is a round trip to the database):
+  // who is signed in, the exercise with its answer and rubric (service role, never sent to
+  // the browser), and the XP settings.
+  const [user, exRes, xpValues] = await Promise.all([
+    getRequestUser(req),
+    admin
+      .from("exercises")
+      .select("id, slug, type, check_type, options, correct_answer, evaluation_criteria, explanation, question")
+      .eq("slug", slug)
+      .maybeSingle<ExerciseRow>(),
+    getSetting<XpValues>(admin, "xp_values", {}),
+  ]);
+  mark("auth_exercise");
+  if (!user) return json({ ok: false, code: "unauthorized", message: { en: "Please log in again.", ur: "Dobara log in karein." } }, 401);
 
   const logError = async (source: string, message: string, details: Record<string, unknown>) => {
     const { error } = await admin.from("error_log").insert({ source, message, user_id: user.id, details });
     if (error) console.error("[grade] could not write error_log", error.message);
   };
 
-  // Exercise with its answer and rubric (service role, never sent to the browser).
-  const { data: ex, error: exErr } = await admin
-    .from("exercises")
-    .select("id, slug, type, check_type, options, correct_answer, evaluation_criteria, explanation, question")
-    .eq("slug", slug)
-    .maybeSingle<ExerciseRow>();
+  const { data: ex, error: exErr } = exRes;
   if (exErr) {
     await logError("grade", "Could not load exercise: " + exErr.message, { slug });
     return json({ ok: false, code: "grading_failed", message: COULD_NOT_MARK }, 500);
@@ -207,6 +234,7 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
     r = evaluateDemo({ type: ex.type, checkType: ex.check_type, options: ex.options, correctAnswer: ex.correct_answer, criteria: ex.evaluation_criteria }, answer);
   }
 
+  mark(source === "n8n" ? "ai_mark" : "mark");
   // Admin Preview Mode: show the feedback but record nothing (no XP, streak or completion).
   if (await isAdminPreview(req, admin, user.id)) {
     if (ai) await releaseAi(admin, requestId, "admin_preview");
@@ -220,7 +248,7 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
     p_answer: answer,
     p_verdict: r.verdict,
     p_score: SCORE_BY_VERDICT[r.verdict],
-    p_verdict_xp: xpFor(r.verdict, await getSetting<XpValues>(admin, "xp_values", {}), XP_BY_VERDICT),
+    p_verdict_xp: xpFor(r.verdict, xpValues, XP_BY_VERDICT),
     // The rubric version this answer was marked with, so later rubric edits never rewrite history.
     p_feedback: { shown: r.shown, fix: r.fix, follow: r.follow, rubric_version: source === "demo" ? ((ex.evaluation_criteria as { version?: number } | null)?.version ?? 1) : null },
     p_mistakes: r.shown,
@@ -247,6 +275,7 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
     await logError("grade", "Could not save submission: " + saveErr.message, { slug, source, request_id: ai ? requestId : null });
     return json({ ok: false, code: "grading_failed", message: COULD_NOT_MARK }, 500);
   }
+  mark("save");
   const s = saved as { xp_awarded: number; used: number | null; duplicate?: boolean };
   if (usage && s.used !== null) usage = { ...usage, used: s.used };
 

@@ -22,7 +22,8 @@ import { learnFor } from "@content/learn";
 
 /** The course path, drawn as a route with stations (lessons). */
 export function LearningPath({ course }: { course: PublicCourse }) {
-  const { t, p, progress, adminPreview, appSettings } = useApp();
+  const { t, p, progress, adminPreview, appSettings, profile } = useApp();
+  const isAdminViewer = Boolean(profile?.isAdmin); // "Sample content" is an internal note for admins, not students
   const states = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false, appSettings.lessonPrereqs);
   const cc = courseCompletion(course, progress);
 
@@ -48,7 +49,7 @@ export function LearningPath({ course }: { course: PublicCourse }) {
           <p className="mt-3 max-w-xl text-[1.05rem] text-ink/80">{p(course.description)}</p>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink/80">
             {lc.moduleCount > 0 && (
-              <span className="inline-flex items-center gap-1.5"><Ic name="list" className="h-4 w-4 text-[var(--ci)]" /> {lc.moduleCount} {p({ en: "modules", ur: "modules" })} · {lc.lessonCount} {p({ en: "lessons", ur: "lessons" })}</span>
+              <span className="inline-flex items-center gap-1.5"><Ic name="list" className="h-4 w-4 text-[var(--ci)]" /> {lc.moduleCount} {p({ en: "modules", ur: "modules" })} · {lc.lessonCount} {p({ en: "Learn lessons", ur: "Learn lessons" })}</span>
             )}
             {meta.lab && <span className="inline-flex items-center gap-1.5"><Ic name="flask" className="h-4 w-4 text-[var(--ci)]" /> {p(meta.lab.label)}</span>}
             <span className="inline-flex items-center gap-1.5"><Ic name="certificate" className="h-4 w-4 text-[var(--ci)]" /> {p({ en: "Certificate", ur: "Certificate" })}</span>
@@ -60,11 +61,12 @@ export function LearningPath({ course }: { course: PublicCourse }) {
       <Reveal className={`card p-6 ${hasLearn ? "mt-10" : ""}`} id="graded">
         <p className="eyebrow mb-1">{p({ en: "Graded", ur: "Graded" })}</p>
         <h2 className="text-2xl font-bold">{hasLearn ? p({ en: "Graded practice and certificate", ur: "Graded practice aur certificate" }) : p({ en: "Course path", ur: "Course ka raasta" })}</h2>
-        <p className="mt-1 text-sm text-muted">{p({ en: "Short exercises marked by SkillSathi. These count towards mastery and the course certificate; reading lessons alone does not.", ur: "SkillSathi ki check ki hui mashqen. Yeh mastery aur certificate mein ginti hain; sirf lessons parhna nahi." })}</p>
+        <p className="mt-1 text-sm text-muted">{p({ en: "Short exercises marked by SkillSathi. They count towards mastery. For the certificate, finish every Learn lesson above and pass this graded practice.", ur: "SkillSathi ki check ki hui mashqen. Yeh mastery mein ginti hain. Certificate ke liye upar ke saare Learn lessons mukammal karein aur yeh graded practice pass karein." })}</p>
         <div className="mt-4 flex items-center gap-3">
           <ProgressBar value={cc.pct} label={t("courseCompletion")} />
           <span className="shrink-0 font-mono text-sm font-bold">{cc.pct}%</span>
         </div>
+        <p className="mt-1 text-xs text-muted" data-testid="graded-count">{p({ en: `${cc.done} of ${cc.total} graded practice lessons passed`, ur: `${cc.total} mein se ${cc.done} graded practice lessons pass` })}</p>
       </Reveal>
       <CertificateCard course={course} />
       <CourseResources slug={course.slug} />
@@ -77,7 +79,7 @@ export function LearningPath({ course }: { course: PublicCourse }) {
               <span className="ss-tag bg-[var(--ct)] text-[var(--ci)]">
                 {t("module")} {m.sequence}
               </span>
-              {m.contentLevel === "sample" && <span className="ss-tag bg-sand text-muted">{t("sample")}</span>}
+              {m.contentLevel === "sample" && isAdminViewer && <span className="ss-tag bg-sand text-muted">{t("sample")}</span>}
             </div>
             <h2 id={`mod-${m.id}`} className="mt-2 text-2xl font-bold">
               {p(m.title)}

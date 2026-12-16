@@ -11,7 +11,8 @@ import { courseIdOf } from "./ds/course";
 import { Reveal } from "./ds/motion";
 
 export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
-  const { t, p, progress, adminPreview, appSettings } = useApp();
+  const { t, p, progress, adminPreview, appSettings, profile } = useApp();
+  const isAdminViewer = Boolean(profile?.isAdmin); // "Sample content" is an internal note for admins, not students
   const { course, module, lesson } = bundle;
   const state = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false, appSettings.lessonPrereqs).get(lesson.id) ?? "locked";
   const base = `/learn/${course.slug}`;
@@ -38,7 +39,7 @@ export function LessonView({ bundle }: { bundle: LessonBundleClient }) {
       <div className="float-right ml-4 hidden h-28 w-28 sm:block"><SathiMascot course={courseIdOf(course.slug)} size={112} pose="explain" greet /></div>
       <p className="eyebrow mt-4 !text-[var(--ci)]">
         {p(course.name)} · {t("module")} {module.sequence}
-        {module.contentLevel === "sample" && <span className="ss-tag ml-2 bg-sand text-muted">{t("sample")}</span>}
+        {module.contentLevel === "sample" && isAdminViewer && <span className="ss-tag ml-2 bg-sand text-muted">{t("sample")}</span>}
       </p>
       <h1 className="mt-2 text-[clamp(1.9rem,3.6vw,2.8rem)] font-bold leading-[1.08]">{p(lesson.title)}</h1>
       <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">

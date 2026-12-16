@@ -7,6 +7,8 @@ import { masteryByModule } from "@/lib/path";
 import type { PublicCourse, Submission, Verdict } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { useSubmissions } from "./useSubmissions";
+import { useXpEvents } from "./useXpEvents";
+import { xpByDay } from "@/lib/xp/ledger";
 import { useState } from "react";
 import { CourseTile } from "./ds/bits";
 import { courseIdOf } from "./ds/course";
@@ -40,6 +42,7 @@ function sampleSubs(): Submission[] {
 export function ProgressView({ courses }: { courses: PublicCourse[] }) {
   const { t, p, stats, profile } = useApp();
   const { subs, error } = useSubmissions();
+  const xpEvents = useXpEvents();
   const isPremium = profile?.plan === "premium" || Boolean(profile?.isAdmin); // admins see full Premium content
   // Sample charts only for a brand-new learner: any XP (lessons, labs, simulator) means real activity.
   const noAnswers = subs !== null && subs.length === 0;
@@ -47,11 +50,13 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
   const data = isSample ? sampleSubs() : subs ?? [];
 
   // XP per day, last 14 days (Pakistan time)
-  const today = pkDate();
-  const xpDays = Array.from({ length: 14 }, (_, k) => {
-    const d = addDays(today, k - 13);
-    return { day: d.slice(5), xp: data.filter((s) => pkDate(new Date(s.createdAt)) === d).reduce((a, s) => a + s.xpAwarded, 0) };
-  });
+  // from the one XP ledger (graded answers, labs, Freelancing, Learn lessons, practice)
+  const xpDays = isSample
+    ? Array.from({ length: 14 }, (_, k) => {
+        const d = addDays(pkDate(), k - 13);
+        return { day: d.slice(5), xp: data.filter((s) => pkDate(new Date(s.createdAt)) === d).reduce((a, s) => a + s.xpAwarded, 0) };
+      })
+    : xpByDay(xpEvents ?? [], 14).map((d) => ({ day: d.day.slice(5), xp: d.xp }));
 
   const masteryGroups: MasteryGroup[] = isSample
     ? courses.map((c) => ({ course: c, rows: c.modules.map((m, i) => ({ id: m.id, name: p(m.title), value: [72, 40, 15][i] ?? 0 })) }))

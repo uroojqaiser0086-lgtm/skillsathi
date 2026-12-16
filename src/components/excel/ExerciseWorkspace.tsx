@@ -169,6 +169,7 @@ function Workspace({ ex }: { ex: Exercise }) {
         <span className="text-sm text-slate-600">· {inst.business} · {p({ en: `Dataset #${variant + 1}`, ur: `Dataset #${variant + 1}` })}</span>
         {pr && <span className="text-sm font-semibold text-emerald-700">· {p({ en: `best ${pr.best}%`, ur: `best ${pr.best}%` })}{pr.passed ? " ✓" : ""}</span>}
         <div className="ml-auto flex flex-wrap gap-1.5">
+          <span id="concept-slot" className="contents" />
           <button onClick={newDataset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50" data-testid="xl-new-dataset"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New dataset", ur: "Naya dataset" })}</button>
           <button onClick={reset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><RotateCcw className="h-4 w-4" aria-hidden /> {p({ en: "Reset", ur: "Reset" })}</button>
           <button onClick={() => downloadXlsx(api.wb, `${ex.code.replace(/\s+/g, "-")}-${inst.business.replace(/\W+/g, "-")}`).catch(() => setToast("Download failed"))} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><Download className="h-4 w-4" aria-hidden /> .xlsx</button>

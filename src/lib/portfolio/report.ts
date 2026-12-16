@@ -12,6 +12,9 @@ const BAND: Record<Competency["band"], Bi> = {
   developing: { en: "Developing", ur: "Behtar ho raha" },
   not_started: { en: "Not started", ur: "Shuru nahi" },
 };
+/** "Strong" needs 80%+ over at least two attempted exercises (the rule shown on the portfolio). */
+export const STRONG_SCORE = 80;
+export const STRONG_MIN_EXERCISES = 2;
 export const bandLabel = (b: Competency["band"]) => BAND[b];
 
 /** Per skill: the average best score over exercises that teach it (unattempted ones count as 0 for coverage, not for the score). */
@@ -30,7 +33,7 @@ export function competencies(best: Record<string, Best>, labs?: Lab[]): Competen
   return [...by.entries()]
     .map(([skill, v]) => {
       const score = v.scores.length ? Math.round(v.scores.reduce((a, x) => a + x, 0) / v.scores.length) : 0;
-      const band: Competency["band"] = !v.scores.length ? "not_started" : score >= 80 && v.scores.length >= Math.min(2, v.total) ? "strong" : score >= 60 ? "competent" : "developing";
+      const band: Competency["band"] = !v.scores.length ? "not_started" : score >= STRONG_SCORE && v.scores.length >= STRONG_MIN_EXERCISES ? "strong" : score >= 60 ? "competent" : "developing";
       return { skill, score, done: v.scores.length, total: v.total, band };
     })
     .sort((a, b) => b.done - a.done || b.score - a.score);
