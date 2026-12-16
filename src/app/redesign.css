@@ -378,6 +378,8 @@ html.dark .ss-footer { background: none; border-color: var(--color-line); }
 .ss-jcanvas { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgb(122 85 8 / .16); height: var(--jh, min(72vh, 640px)); min-height: 380px; background: linear-gradient(180deg, #f3b07e 0%, #f2c79c 40%, #f2cfa8 70%); }
 .ss-jzoom { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
 .ss-jzoom .ss-iconbtn { width: 40px; height: 40px; font: 700 1.25rem/1 var(--font-sans); color: #14201f; background: rgba(255, 250, 240, .95); box-shadow: 0 6px 16px -8px rgba(80, 40, 10, .45); }
+html.dark .ss-jzoom .ss-iconbtn { background: #1e3a3a; border-color: #3d6a66; color: #ffffff; }
+html.dark .ss-jzoom .ss-iconbtn:hover { background: #24504c; color: #ffffff; }
 .ss-jcanvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .ss-jcanvas[data-locked] canvas { pointer-events: none; touch-action: pan-y; }
 .ss-jcanvas[data-world="island"] { background: linear-gradient(180deg, #6cc9e8 0%, #a9e0f0 45%, #bfe9f5 70%); }
