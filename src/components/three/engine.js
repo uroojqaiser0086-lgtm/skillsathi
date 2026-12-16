@@ -800,7 +800,7 @@ function journey(el, opts) {
         T.list.forEach(([x, z, r, s2], i) => { m4.compose(v3.set(x, 0, z), q.setFromAxisAngle(UPV, r), sc.set(s2, .75 + s2 * .4, s2)); im.setMatrixAt(i, m4); }); im.receiveShadow = true; cityG.add(im); });
       // instanced outskirts trees
       const canopy = mergeGeometries([new THREE.IcosahedronGeometry(.6, 1).translate(0, 1.05, 0), new THREE.CylinderGeometry(.07, .1, .6, 6).translate(0, .3, 0).toNonIndexed()]); const tm = new THREE.InstancedMesh(canopy, std(ST.tree === "sakura" ? "#F2A9C0" : ST.tree === "palm" ? "#4E9A50" : ST.tree === "dark" ? "#2F4A48" : "#6A9446", { flatShading: true }), LOWQ ? 220 : 480); let k = 0;
-      for (let i = 0; i < tm.count * 3 && k < tm.count; i++) { const x = -78 + rng() * 156, z = -108 + rng() * 120; if (z > -19.5 && Math.abs(x) < 28.5) continue; m4.compose(v3.set(x, 0, z), q.identity(), sc.setScalar(.7 + rng() * .7)); tm.setMatrixAt(k++, m4); }
+      for (let i = 0; i < tm.count * 3 && k < tm.count; i++) { const x = -78 + rng() * 156, z = -108 + rng() * 120; if (z > -19.5 && Math.abs(x) < 28.5) continue; if (pos.some(p => Math.hypot(p.x - x, p.z - z) < 4) || nearRoad(x, z).d < 3) continue; m4.compose(v3.set(x, 0, z), q.identity(), sc.setScalar(.7 + rng() * .7)); tm.setMatrixAt(k++, m4); }
       tm.count = k; cityG.add(tm);
       if (curWorld === "lahore") for (let i = 0; i < 12; i++) { const x = -70 + rng() * 140, z = -40 - rng() * 60; const t = new THREE.Group(); t.position.set(x, 0, z); stat.add(t); if (i % 3) { add(t, new THREE.BoxGeometry(2.4, 2.2, 2.4), std("#E3B596"), 0, 1.1, 0); chhatri(t, 0, 2.2, 0, 1.6, "#E7C2A2", "#F3E8DA"); } else { add(t, new THREE.CylinderGeometry(.35, .5, 6 + rng() * 3, 10), std("#D9A386"), 0, 3.5, 0); chhatri(t, 0, 6.6, 0, .9, "#E7C2A2", "#F3E8DA"); } }
     }
@@ -833,6 +833,14 @@ function journey(el, opts) {
         b.position.set(-18 + i * 5, 7 + (i % 3) * 2, -6 - (i % 2) * 6); b.rotation.y = i; cityG.add(b); const by = b.position.y, ph = i; cityTickers.push((dt, t) => { b.position.y = by + Math.sin(t * .8 + ph) * .4; b.rotation.y += dt * .3; b.children.forEach((hf, j) => hf.rotation.z = (j ? 1 : -1) * (.35 + Math.sin(t * 2.4 + ph) * .12)); }); }
       particles(LOWQ ? 120 : 240, [-26, 26, 0, 16, -20, 16], "#FFD98A", .14, [0, .45, 0, .2], true); }
     // merge static geometry
+    // Final clearance pass (every world): nothing tall may stand by the road or around a checkpoint,
+    // so checkpoints and mini Sathi (who walks just beside the road) are never hidden.
+    { const bb = new THREE.Box3(), sz = new THREE.Vector3(), c = new THREE.Vector3(); stat.updateMatrixWorld(true);
+      const blocks = o => { bb.setFromObject(o); if (bb.isEmpty() || bb.max.y < .55) return false; bb.getSize(sz); bb.getCenter(c);
+        const half = Math.max(sz.x, sz.z) / 2; if (sz.x < .35 && sz.z < .35) return false; // thin poles (lamps) are fine
+        return pos.some(p => Math.hypot(p.x - c.x, p.z - c.z) < 3.4 + half) || nearRoad(c.x, c.z).d < 2.2 + half; };
+      const clear = g => { [...g.children].forEach(o => { bb.setFromObject(o); bb.getSize(sz); if (sz.x > 7 || sz.z > 7) { clear(o); return; } if (blocks(o)) g.remove(o); }); };
+      clear(stat); }
     mergeInto(stat, cityG);
     // traffic on the side streets
     if (ST.vehicle) { const lanes = [[0, .42, 1], [0, -.42, -1], [1, .42, 1], [1, -.42, -1]];

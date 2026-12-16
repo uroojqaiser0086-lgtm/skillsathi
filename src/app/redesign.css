@@ -374,7 +374,8 @@ html.dark .ss-footer { background: none; border-color: var(--color-line); }
 
 /* ---------- journey map ---------- */
 .ss-journey { --jh: min(72vh, 640px); }
-@media (min-width: 1024px) { .ss-journey { --jh: clamp(380px, calc(100svh - 330px), 680px); } }
+@media (min-width: 1024px) { .ss-journey { --jh: clamp(400px, min(75svh, calc(100svh - 262px)), 980px); } }
+.ss-jcanvas:fullscreen { height: 100% !important; min-height: 0; border-radius: 0; border: 0; }
 .ss-jcanvas { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgb(122 85 8 / .16); height: var(--jh, min(72vh, 640px)); min-height: 380px; background: linear-gradient(180deg, #f3b07e 0%, #f2c79c 40%, #f2cfa8 70%); }
 .ss-jzoom { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
 .ss-jzoom .ss-iconbtn { width: 40px; height: 40px; font: 700 1.25rem/1 var(--font-sans); color: #14201f; background: rgba(255, 250, 240, .95); box-shadow: 0 6px 16px -8px rgba(80, 40, 10, .45); }

@@ -69,6 +69,18 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
   const [celebrate, setCelebrate] = useState<Bi | null>(null);
   const city = useRef<CityHandle>(null);
   const [opening, setOpening] = useState(-1);
+  const [listOpen, setListOpen] = useState(true);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("ss_jlist") === "0") setListOpen(false);
+    } catch {}
+  }, []);
+  const toggleList = (v: boolean) => {
+    setListOpen(v);
+    try {
+      localStorage.setItem("ss_jlist", v ? "1" : "0");
+    } catch {}
+  };
   // coming back from a lesson opened here: same course, step and camera view
   const restore = useRef<{ slug: string; sel: number; view: JourneyView3D | null } | null>(null);
   if (restore.current === null && typeof window !== "undefined") {
@@ -180,16 +192,16 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
 
   return (
     <div className="ss-journey mx-auto max-w-[1300px]" data-course={cid}>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-4">
+      <header className="mb-4 flex flex-wrap items-end justify-between gap-4 lg:mb-3 lg:flex-nowrap lg:items-center">
         <div>
-          <p className="eyebrow flex items-center gap-2"><Ic name="journey" className="h-4 w-4 text-[var(--cc)]" /> {p({ en: "Learning journey", ur: "Seekhne ka safar" })}</p>
-          <h1 className="mt-1 text-[clamp(1.8rem,3.4vw,2.6rem)] font-bold leading-tight">{course ? p(course.name) : ""}</h1>
-          <p className="mt-1 text-muted">{steps ? p({ en: `${done} of ${steps.length} checkpoints done`, ur: `${steps.length} mein se ${done} checkpoints mukammal` }) : "…"}</p>
+          <p className="eyebrow flex items-center gap-2 lg:hidden"><Ic name="journey" className="h-4 w-4 text-[var(--cc)]" /> {p({ en: "Learning journey", ur: "Seekhne ka safar" })}</p>
+          <h1 className="mt-1 text-[clamp(1.8rem,3.4vw,2.6rem)] font-bold leading-tight lg:mt-0 lg:truncate lg:text-[1.7rem]">{course ? p(course.name) : ""}</h1>
+          <p className="mt-1 text-muted lg:mt-0 lg:text-sm">{steps ? p({ en: `${done} of ${steps.length} checkpoints done`, ur: `${steps.length} mein se ${done} checkpoints mukammal` }) : "…"}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* compact "Next step" card up here, so the step list beside the map has room */}
           <div className="card flex min-w-0 items-center gap-2 !rounded-[16px] py-1 pl-1 pr-2.5" data-testid="journey-next">
-            <span className="h-[72px] w-[72px] shrink-0"><SathiMascot course={cid} size={72} greet /></span>
+            <span className="h-[64px] w-[64px] shrink-0"><SathiMascot course={cid} size={64} greet /></span>
             <div className="min-w-0 max-w-[230px]">
               <p className="eyebrow !text-[10px]">{p({ en: "Next step", ur: "Agla qadam" })}</p>
               <p className="truncate text-sm font-bold" title={steps && nextIdx >= 0 ? steps[nextIdx].title : undefined}>{steps && nextIdx >= 0 ? steps[nextIdx].title : p({ en: "All checkpoints done!", ur: "Saare checkpoints mukammal!" })}</p>
@@ -222,7 +234,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
         </div>
       </header>
 
-      <nav className="ss-tabs mb-4" aria-label={p({ en: "Courses", ur: "Courses" })}>
+      <nav className="ss-tabs mb-4 lg:mb-3" aria-label={p({ en: "Courses", ur: "Courses" })}>
         {ordered.map((c) => {
           const id = courseIdOf(c.slug) ?? "excel";
           return (
@@ -240,7 +252,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className={`grid gap-5 ${listOpen ? "lg:grid-cols-[1fr_320px]" : "lg:grid-cols-[1fr_auto]"}`}>
         <div className="min-w-0">
           {!steps || !initItems ? (
             <div className="ss-jcanvas animate-pulse" aria-busy="true" />
@@ -263,7 +275,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
               tapLabel={p({ en: "Tap to explore the map", ur: "Map dekhne ke liye tap karein" })}
               doneLabel={p({ en: "Done", ur: "Bas" })}
               legend={legend}
-              zoomLabels={{ group: p({ en: "Map zoom", ur: "Map zoom" }), in: p({ en: "Zoom in", ur: "Zoom in" }), out: p({ en: "Zoom out", ur: "Zoom out" }), reset: p({ en: "Reset view", ur: "View reset karein" }) }}
+              zoomLabels={{ group: p({ en: "Map zoom", ur: "Map zoom" }), in: p({ en: "Zoom in", ur: "Zoom in" }), out: p({ en: "Zoom out", ur: "Zoom out" }), reset: p({ en: "Reset view", ur: "View reset karein" }), full: p({ en: "Full screen", ur: "Full screen" }), exitFull: p({ en: "Exit full screen", ur: "Full screen band karein" }) }}
               tools={
                 <>
                   <button type="button" className="btn btn-sm" onClick={() => selected >= 0 && city.current?.select(selected, false)}><Ic name="target" className="h-4 w-4" /> {p({ en: "Focus", ur: "Focus" })}</button>
@@ -277,9 +289,24 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
         </div>
 
         {/* Side: levels and the step list (keyboard-friendly) */}
-        <aside className="min-w-0 space-y-4 lg:flex lg:h-[var(--jh)] lg:flex-col lg:gap-4 lg:space-y-0">
+        {/* desktop: the step list can be folded away to give the map more room */}
+        {!listOpen && (
+          <button type="button" onClick={() => toggleList(true)} className="card hidden h-[var(--jh)] w-12 flex-col items-center gap-3 py-4 text-sm font-bold hover:!border-[var(--cc)] lg:flex" aria-expanded={false} data-testid="journey-list-open" title={p({ en: "Show steps", ur: "Steps dikhayein" })}>
+            <Ic name="list" className="h-4 w-4" />
+            <span className="[writing-mode:vertical-rl]">{p({ en: "Steps", ur: "Steps" })} · {done}/{steps?.length ?? 0}</span>
+          </button>
+        )}
+        <aside className={`min-w-0 space-y-4 lg:flex lg:h-[var(--jh)] lg:flex-col lg:gap-4 lg:space-y-0 ${listOpen ? "" : "lg:!hidden"}`}>
           <div className="card flex min-w-0 flex-col p-4 lg:min-h-0 lg:flex-1">
-            <div className="mb-2 flex items-center justify-between gap-2"><PlatformBadges id={cid} /><span className="font-mono text-xs text-muted">{done}/{steps?.length ?? 0}</span></div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <PlatformBadges id={cid} />
+              <span className="flex items-center gap-1.5">
+                <span className="font-mono text-xs text-muted">{done}/{steps?.length ?? 0}</span>
+                <button type="button" onClick={() => toggleList(false)} className="ss-iconbtn hidden !h-8 !w-8 lg:inline-grid" aria-expanded aria-label={p({ en: "Hide steps", ur: "Steps chhupayein" })} title={p({ en: "Hide steps", ur: "Steps chhupayein" })} data-testid="journey-list-close">
+                  <Ic name="close" className="h-4 w-4" />
+                </button>
+              </span>
+            </div>
             <ol className="max-h-[420px] min-w-0 space-y-3 overflow-y-auto overflow-x-hidden pr-1 lg:max-h-none lg:min-h-0 lg:flex-1">
               {(["beg", "int", "adv"] as const).map((l) => {
                 const list = steps?.map((s, i) => [s, i] as const).filter(([s]) => s.lvl === l) ?? [];
