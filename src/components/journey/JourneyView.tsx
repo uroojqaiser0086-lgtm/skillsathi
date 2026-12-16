@@ -263,6 +263,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
               tapLabel={p({ en: "Tap to explore the map", ur: "Map dekhne ke liye tap karein" })}
               doneLabel={p({ en: "Done", ur: "Bas" })}
               legend={legend}
+              zoomLabels={{ group: p({ en: "Map zoom", ur: "Map zoom" }), in: p({ en: "Zoom in", ur: "Zoom in" }), out: p({ en: "Zoom out", ur: "Zoom out" }), reset: p({ en: "Reset view", ur: "View reset karein" }) }}
               tools={
                 <>
                   <button type="button" className="btn btn-sm" onClick={() => selected >= 0 && city.current?.select(selected, false)}><Ic name="target" className="h-4 w-4" /> {p({ en: "Focus", ur: "Focus" })}</button>

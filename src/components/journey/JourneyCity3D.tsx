@@ -8,7 +8,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { getSS3D, type JourneyInst, type JourneyItem, type JourneyView3D } from "../three/engine";
 import type { CourseId } from "../ds/course";
 
-export type CityHandle = { select(i: number, move?: boolean): void; getView(): JourneyView3D | null; reset(): void; setWorld(id: string): void; update(items: JourneyItem[], doneI: number, nextI: number): void };
+export type CityHandle = { zoom(f: number): void; select(i: number, move?: boolean): void; getView(): JourneyView3D | null; reset(): void; setWorld(id: string): void; update(items: JourneyItem[], doneI: number, nextI: number): void };
 
 export const JourneyCity3D = forwardRef<CityHandle, {
   course: CourseId;
@@ -25,7 +25,8 @@ export const JourneyCity3D = forwardRef<CityHandle, {
   doneLabel: string;
   legend: React.ReactNode;
   tools: React.ReactNode;
-}>(function JourneyCity3D({ course, items, world, selected, view, levelNames, kindNames, onSelect, onFail, onReady, tapLabel, doneLabel, legend, tools }, ref) {
+  zoomLabels: { group: string; in: string; out: string; reset: string };
+}>(function JourneyCity3D({ course, items, world, selected, view, levelNames, kindNames, onSelect, onFail, onReady, tapLabel, doneLabel, legend, tools, zoomLabels }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
@@ -57,6 +58,7 @@ export const JourneyCity3D = forwardRef<CityHandle, {
   }, [course, items.length]);
 
   useImperativeHandle(ref, () => ({
+    zoom: (f) => inst.current?.zoom(f),
     select: (i, move) => inst.current?.select(i, move),
     getView: () => inst.current?.getView() ?? null,
     reset: () => inst.current?.reset(),
@@ -69,6 +71,11 @@ export const JourneyCity3D = forwardRef<CityHandle, {
     <div ref={host} className="ss-jcanvas" data-world={world} data-locked={lockMap ? "" : undefined}>
       <div ref={labels} className="ss-jlabels" aria-hidden />
       <div ref={tip} className="ss-jtip" aria-hidden />
+      <div className="ss-jzoom" role="group" aria-label={zoomLabels.group}>
+        <button type="button" className="ss-iconbtn" onClick={() => inst.current?.zoom(0.6)} aria-label={zoomLabels.in} title={zoomLabels.in} data-testid="journey-zoom-in">+</button>
+        <button type="button" className="ss-iconbtn" onClick={() => inst.current?.zoom(1.6)} aria-label={zoomLabels.out} title={zoomLabels.out} data-testid="journey-zoom-out">−</button>
+        <button type="button" className="ss-iconbtn" onClick={() => inst.current?.reset()} aria-label={zoomLabels.reset} title={zoomLabels.reset} data-testid="journey-zoom-reset">⟲</button>
+      </div>
       <div className="ss-jtools">
         {tools}
         {coarse && !locked && (

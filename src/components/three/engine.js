@@ -451,8 +451,8 @@ function journey(el, opts) {
   const fill = new THREE.DirectionalLight("#B9C8F0", .35); fill.position.set(18, 10, -14); scene.add(fill);
   const camera = new THREE.PerspectiveCamera(34, 1, .5, 400);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 8; controls.maxDistance = 90;
-  controls.minPolarAngle = .3; controls.maxPolarAngle = 1.25; controls.rotateSpeed = .6; controls.zoomSpeed = .8; controls.screenSpacePanning = false;
+  controls.enableDamping = true; controls.dampingFactor = .08; controls.minDistance = 3.5; controls.maxDistance = 90; // closer zoom allowed
+  controls.minPolarAngle = .3; controls.maxPolarAngle = 1.25; controls.rotateSpeed = .6; controls.zoomSpeed = 1.8; controls.screenSpacePanning = false;
   const world = new THREE.Group(); scene.add(world);
   const levels = ["beg", "int", "adv"];
 
@@ -860,6 +860,8 @@ function journey(el, opts) {
   const inst = {
     select(i, move = true) { setSelected(i); focusNode(i); if (move) walkTo(i); },
     reset() { const H = home(); flyTo(H.pos, H.target); },
+    // +/- buttons: fly the camera towards / away from what it is looking at
+    zoom(f) { const off = camera.position.clone().sub(controls.target); const d = Math.max(controls.minDistance, Math.min(controls.maxDistance, off.length() * f)); flyTo(controls.target.clone().add(off.setLength(d)), controls.target.clone(), .45); },
     getView() { return { p: camera.position.toArray(), t: controls.target.toArray() }; },
     resize: size,
     setWorld(id) { applyWorld(id); SA.react("wow"); },
