@@ -504,7 +504,7 @@ async function Security({ ctx }: { ctx: AdminCtx }) {
     <>
       <Card title="Configuration status" sub="Shows only whether each secret is set. Values are never displayed here." id="admin-security">
         <ul className="grid gap-1 text-sm sm:grid-cols-2">
-          {["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "N8N_API_KEY", "N8N_GRADE_URL", "N8N_ASK_SATHI_URL"].map((k) => <li key={k} className="flex justify-between rounded-lg bg-sand/60 px-3 py-1.5"><code>{k}</code><b>{configured(k)}</b></li>)}
+          {["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "N8N_API_KEY", "N8N_GRADE_URL", "N8N_ASK_SATHI_URL", "N8N_EMAIL_URL"].map((k) => <li key={k} className="flex justify-between rounded-lg bg-sand/60 px-3 py-1.5"><code>{k}</code><b>{configured(k)}</b></li>)}
           <li className="flex justify-between rounded-lg bg-sand/60 px-3 py-1.5"><span>Password reset email (SMTP)</span><b>Check Supabase dashboard</b></li>
         </ul>
         <p className="mt-2 text-xs text-muted">See docs/password-reset-setup.md for the email setup steps.</p>

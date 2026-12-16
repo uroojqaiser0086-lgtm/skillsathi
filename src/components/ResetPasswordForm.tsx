@@ -1,16 +1,21 @@
 "use client";
-// Forgot password: email -> code from the email -> new password. Bilingual, same look as AuthForm.
+// Forgot password: (1) email -> "Send code"; (2) one "Reset password" screen with the email, the
+// 6-digit code from the email, a new password and the confirmation. On submit the code is checked
+// with verifyOtp(type "recovery") and the password saved with updateUser. Opening the emailed link
+// instead skips the code (it lands here with ?mode=link). Bilingual, same look as AuthForm.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, Loader2, MailCheck } from "lucide-react";
 import * as authService from "@/services/authService";
+import { newPasswordProblem } from "@/lib/authRules";
 import type { Bi } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { Logo } from "./Logo";
+import { SathiMascot } from "./sathi/SathiMascot";
 import { LangToggle } from "./LangToggle";
 
-type Step = "email" | "code" | "password" | "done";
+type Step = "email" | "reset" | "password" | "done";
 
 export function ResetPasswordForm() {
   const { t, p, refresh } = useApp();
@@ -24,6 +29,8 @@ export function ResetPasswordForm() {
   const [error, setError] = useState<Bi | null>(null);
   const [info, setInfo] = useState<Bi | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [verified, setVerified] = useState(false); // code already accepted (e.g. the password then failed a rule)
+  const [loggedIn, setLoggedIn] = useState(false);
 
   // Arriving from the emailed link: /auth/callback or /auth/confirm has already set a recovery
   // session, so go straight to "choose a new password". A bad link comes back with ?error=link.
@@ -70,20 +77,46 @@ export function ResetPasswordForm() {
 
   async function onEmail(e: FormEvent) {
     e.preventDefault();
-    if (await sendCode()) setStep("code");
+    if (await sendCode()) {
+      setVerified(false);
+      setStep("reset");
+    }
   }
 
-  async function onCode(e: FormEvent) {
+  /** One submit: check the password rules first (so a typo doesn't use up the code), then the code, then save. */
+  async function onReset(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
     clearMessages();
-    const r = await authService.verifyResetCode(email, code);
+    const bad = newPasswordProblem(password, confirm);
+    if (bad) return setError(bad);
+    setBusy(true);
+    if (!verified) {
+      const v = await authService.verifyResetCode(email, code);
+      if (!v.ok) {
+        setBusy(false);
+        setError(v.error);
+        return;
+      }
+      setVerified(true);
+    }
+    const r = await authService.setNewPassword(email, password, confirm);
     setBusy(false);
     if (!r.ok) {
       setError(r.error);
       return;
     }
-    setStep("password");
+    finish();
+  }
+
+  function finish() {
+    setPassword("");
+    setConfirm("");
+    setStep("done");
+    void refresh();
+    void authService.getUser().then((u) => {
+      setLoggedIn(Boolean(u));
+      setTimeout(() => router.replace(u ? "/dashboard" : "/login"), 2500);
+    });
   }
 
   async function onPassword(e: FormEvent) {
@@ -96,10 +129,7 @@ export function ResetPasswordForm() {
       setError(r.error);
       return;
     }
-    setPassword("");
-    setConfirm("");
-    setStep("done");
-    await refresh();
+    finish();
   }
 
   const messages = (
@@ -125,7 +155,8 @@ export function ResetPasswordForm() {
         <Logo />
         <LangToggle compact />
       </div>
-      <div className="card mt-10 w-full max-w-md p-6 sm:p-8" data-testid={`reset-${step}`}>
+      <span className="relative z-10 mt-8 -mb-6 block h-[84px] w-[84px]" aria-hidden><SathiMascot size={84} allow3D={false} pose={step === "done" ? "cheer" : "wave"} /></span>
+      <div className="card w-full max-w-md !rounded-[22px] p-6 sm:p-8" data-testid={`reset-${step}`}>
         {step === "email" && (
           <form onSubmit={onEmail} className="space-y-4" noValidate>
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
@@ -133,7 +164,7 @@ export function ResetPasswordForm() {
             </span>
             <h1 className="text-3xl font-extrabold">{p({ en: "Reset your password", ur: "Password reset karein" })}</h1>
             <p className="text-sm text-muted">
-              {p({ en: "Enter the email you signed up with. We will email you a reset link and a 6-digit code: use whichever is easier.", ur: "Woh email likhein jis se account banaya tha. Hum reset link aur 6 digit code bhejenge: jo aasaan ho woh use karein." })}
+              {p({ en: "Enter the email you signed up with and we'll send you a 6-digit code.", ur: "Woh email likhein jis se account banaya tha, hum aap ko 6 digit ka code bhejenge." })}
             </p>
             <label className="block">
               <span className="mb-1 block text-sm font-bold">{t("email")}</span>
@@ -142,22 +173,26 @@ export function ResetPasswordForm() {
             {messages}
             <button type="submit" className="btn btn-primary w-full" disabled={busy} data-testid="reset-send-btn">
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-              {p({ en: "Send reset code", ur: "Reset code bhejein" })}
+              {p({ en: "Send code", ur: "Code bhejein" })}
             </button>
           </form>
         )}
 
-        {step === "code" && (
-          <form onSubmit={onCode} className="space-y-4" noValidate>
+        {step === "reset" && (
+          <form onSubmit={onReset} className="space-y-4" noValidate>
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-jade-50 text-jade-700">
               <MailCheck className="h-6 w-6" aria-hidden />
             </span>
-            <h1 className="text-3xl font-extrabold">{p({ en: "Check your email", ur: "Apni email dekhein" })}</h1>
+            <h1 className="text-3xl font-extrabold">{p({ en: "Reset password", ur: "Password reset karein" })}</h1>
             <p className="text-sm text-muted">
-              {p({ en: "Click the link in the email, or type the reset code we sent to", ur: "Email wala link kholein, ya woh reset code likhein jo hum ne bheja" })} <strong className="text-ink">{email}</strong>. {p({ en: "Check spam too. If nothing arrives in 2 minutes, resend.", ur: "Spam bhi dekhein. 2 minute mein na aaye to dobara bhejein." })}
+              {p({ en: "Type the 6-digit code from the email and choose a new password. Check spam too. The code works for a few minutes only.", ur: "Email wala 6 digit code likhein aur naya password chunein. Spam bhi dekhein. Code sirf kuch minute chalta hai." })}
             </p>
             <label className="block">
-              <span className="mb-1 block text-sm font-bold">{p({ en: "Reset code", ur: "Reset code" })}</span>
+              <span className="mb-1 block text-sm font-bold">{t("email")}</span>
+              <input className="input" type="email" name="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setVerified(false); }} required data-testid="reset-email-input" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-bold">{p({ en: "6-digit code", ur: "6 digit code" })}</span>
               <input
                 className="input text-center font-display text-2xl tracking-[0.4em]"
                 name="code"
@@ -165,16 +200,26 @@ export function ResetPasswordForm() {
                 autoComplete="one-time-code"
                 maxLength={8}
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => { setCode(e.target.value.replace(/\D/g, "")); setVerified(false); }}
                 data-testid="reset-code-input"
                 autoFocus
                 required
+                disabled={verified}
               />
             </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-bold">{p({ en: "New password", ur: "Naya password" })}</span>
+              <input className="input" type="password" name="new-password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} data-testid="reset-password-input" />
+              <span className="mt-1 block text-xs text-muted">{t("passwordHint")}</span>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-bold">{p({ en: "Confirm new password", ur: "Naya password dobara likhein" })}</span>
+              <input className="input" type="password" name="confirm-password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} data-testid="reset-confirm-input" />
+            </label>
             {messages}
-            <button type="submit" className="btn btn-primary w-full" disabled={busy || code.length < 6} data-testid="reset-verify-btn">
+            <button type="submit" className="btn btn-primary w-full" disabled={busy || (!verified && code.length < 6)} data-testid="reset-save-btn">
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-              {p({ en: "Check code", ur: "Code check karein" })}
+              {p({ en: "Reset password", ur: "Password reset karein" })}
             </button>
             <div className="flex items-center justify-between text-sm">
               <button
@@ -183,14 +228,15 @@ export function ResetPasswordForm() {
                 onClick={() => {
                   setStep("email");
                   setCode("");
+                  setVerified(false);
                   clearMessages();
                 }}
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden /> {p({ en: "Change email", ur: "Email badlein" })}
               </button>
-              <button type="button" className="font-bold text-jade-700 disabled:text-muted" onClick={sendCode} disabled={cooldown > 0 || busy} data-testid="reset-resend-btn">
+              <button type="button" className="font-bold text-jade-700 disabled:text-muted" onClick={() => void sendCode().then((ok) => ok && setVerified(false))} disabled={cooldown > 0 || busy} data-testid="reset-resend-btn">
                 {cooldown > 0
-                  ? p({ en: `Resend in ${cooldown}s`, ur: `${cooldown}s mein dobara bhejein` })
+                  ? p({ en: `Resend code in ${cooldown}s`, ur: `${cooldown}s mein code dobara bhejein` })
                   : p({ en: "Resend code", ur: "Code dobara bhejein" })}
               </button>
             </div>
@@ -227,9 +273,11 @@ export function ResetPasswordForm() {
             </span>
             <h1 className="text-3xl font-extrabold">{p({ en: "Password changed", ur: "Password badal gaya" })}</h1>
             <p className="text-sm text-muted">
-              {p({ en: "You are logged in. Any other device using the old password has been logged out.", ur: "Aap log in hain. Purane password wale baqi devices se log out kar diya gaya hai." })}
+              {loggedIn
+                ? p({ en: "You're logged in. Taking you to your dashboard… Other devices using the old password have been logged out.", ur: "Aap log in hain. Dashboard par le ja rahe hain… Purane password wale baqi devices se log out kar diya gaya hai." })
+                : p({ en: "Taking you to log in with your new password…", ur: "Naye password se log in ke liye le ja rahe hain…" })}
             </p>
-            <button type="button" className="btn btn-primary w-full" onClick={() => router.replace("/dashboard")} data-testid="reset-continue-btn">
+            <button type="button" className="btn btn-primary w-full" onClick={() => router.replace(loggedIn ? "/dashboard" : "/login")} data-testid="reset-continue-btn">
               {t("continue")}
             </button>
           </div>

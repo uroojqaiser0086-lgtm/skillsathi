@@ -162,7 +162,7 @@ export async function verifyResetCode(rawEmail: string, rawCode: string): Promis
   if (!error) return { ok: true };
   const m = error.message.toLowerCase();
   if (m.includes("expired") || m.includes("invalid") || m.includes("not found"))
-    return { ok: false, error: { en: "That code is wrong or has expired. Check the latest email or send a new code.", ur: "Yeh code ghalat hai ya expire ho gaya. Nayi email dekhein ya naya code mangwayein." } };
+    return { ok: false, error: { en: "Code is wrong or expired. Check the latest email or tap Resend code.", ur: "Code ghalat hai ya expire ho gaya! Nayi email dekhein ya code dobara mangwayein." } };
   const f = friendlyAuthError(error.message);
   return f.ok ? { ok: true } : { ok: false, error: f.error };
 }
