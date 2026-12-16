@@ -65,7 +65,7 @@ svg.lucide { stroke-width: 1.8; }
 
 /* ---------- sunlit gradient (Original theme, light mode) ---------- */
 html[data-theme="original"]:not(.dark) { background: #fff3d2; }
-html[data-theme="original"]:not(.dark) body { background: transparent; }
+html[data-theme="original"]:not(.dark) body { background: transparent !important; }
 html[data-theme="original"]:not(.dark) body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
@@ -80,7 +80,7 @@ html[data-theme="original"]:not(.dark) body::after {
   animation: sunDrift 38s ease-in-out infinite alternate;
 }
 @keyframes sunDrift { 0% { transform: translate(0, 0); } 50% { transform: translate(55vw, 25vh); } 100% { transform: translate(20vw, 60vh); } }
-html.dark body { background: transparent; }
+html.dark body { background: transparent !important; }
 html.dark { background: #0f1a1b; }
 html.dark body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
@@ -340,9 +340,9 @@ html.dark .ss-float { background: #172728; color: #ecf3ef; }
 .ss-path.on .p-vert { opacity: 0; }
 .ss-path .p-body { opacity: 0; transform: translateY(10px); transition: opacity .3s .1s, transform .4s .1s var(--ease); position: absolute; left: 22px; right: 22px; bottom: 22px; pointer-events: none; }
 .ss-path.on .p-body { opacity: 1; transform: none; pointer-events: auto; }
-.ss-path .p-orbs { position: absolute; right: 22px; top: 64px; display: flex; gap: 10px; opacity: 0; transform: translateY(8px); transition: opacity .35s .15s, transform .45s .15s var(--ease); pointer-events: none; }
+.ss-path .p-orbs { position: static; margin-left: auto; display: flex; gap: 8px; opacity: 0; transform: translateY(8px); transition: opacity .35s .15s, transform .45s .15s var(--ease); pointer-events: none; }
 .ss-path.on .p-orbs { opacity: 1; transform: none; }
-.ss-path .p-orbs .logo-orb:nth-child(2) { margin-top: 34px; }
+
 @media (max-width: 960px) {
   .ss-paths { flex-direction: row; height: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
   .ss-paths::-webkit-scrollbar { display: none; }
@@ -406,9 +406,10 @@ html[data-rm] .rv { opacity: 1 !important; transform: none !important; }
 html[data-rm] .ss-hero h1 .w { opacity: 1; transform: none; }
 html[data-rm] body::after { animation: none !important; }
 
-/* Top bar: below 1440px the main links show icons only (names stay as aria-label and tooltip) so
-   the right-hand controls never overlap them. Roman Urdu labels are longer, so they wait until 1600px. */
-@media (min-width: 1024px) and (max-width: 1439px) { .ss-navlink > span { display: none; } }
-@media (min-width: 1024px) and (max-width: 1599px) { html[lang="ur-Latn"] .ss-navlink > span { display: none; } }
+/* Top bar: below 1280px the main links show icons only (names stay as aria-label and tooltip) so
+   the right-hand controls never overlap them. Roman Urdu labels are longer, so they wait until 1366px. */
+@media (min-width: 1024px) and (max-width: 1279px) { .ss-navlink > span { display: none; } }
+@media (min-width: 1024px) and (max-width: 1365px) { html[lang="ur-Latn"] .ss-navlink > span { display: none; } }
+@media (min-width: 1280px) and (max-width: 1439px) { .ss-navlink { padding: 8px 8px; gap: 5px; } }
 
 } /* end @layer components */

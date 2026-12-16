@@ -152,16 +152,17 @@ export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlin
                 >
                   <div className="flex items-start justify-between gap-3">
                     <CourseTile id={id} size={44} />
+                    {/* platform logos sit in the header row so they never cover the title */}
+                    {COURSE_LOGOS[id].length > 0 && (
+                      <div className="p-orbs" aria-hidden>
+                        {COURSE_LOGOS[id].map((k, j) => (
+                          <LogoOrb key={k} k={k} size={46} float delay={j === 1} />
+                        ))}
+                      </div>
+                    )}
                     <span className="font-mono text-[12px] font-semibold opacity-75">0{i + 1}</span>
                   </div>
-                  <span className="p-vert" aria-hidden>{p(c.name)}</span>
-                  {COURSE_LOGOS[id].length > 0 && (
-                    <div className="p-orbs" aria-hidden>
-                      {COURSE_LOGOS[id].map((k, j) => (
-                        <LogoOrb key={k} k={k} size={58} float delay={j === 1} />
-                      ))}
-                    </div>
-                  )}
+                  <span className="p-vert" aria-hidden>{p(SHORT_NAME[id])}</span>
                   <div className="p-body">
                     <h3 className="text-[clamp(1.4rem,2.4vw,2rem)] font-bold leading-tight">{p(c.name)}</h3>
                     <p className="mt-2 text-sm opacity-90">{p(c.description)}</p>
@@ -285,6 +286,14 @@ export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlin
 }
 
 /** Hero visual: Sathi (3D where possible, 2D otherwise) with floating cards and a live mini question. */
+/** Short course names for the collapsed (vertical) path cards. */
+const SHORT_NAME: Record<CourseId, { en: string; ur: string }> = {
+  excel: { en: "Excel for Work", ur: "Excel for Work" },
+  design: { en: "Canva", ur: "Canva" },
+  social: { en: "Social Media", ur: "Social Media" },
+  free: { en: "Freelancing", ur: "Freelancing" },
+};
+
 function HeroArt({ course }: { course: CourseId | null }) {
   const { p, t } = useApp();
   const [pick, setPick] = useState<number | null>(null);
@@ -304,28 +313,29 @@ function HeroArt({ course }: { course: CourseId | null }) {
   };
   return (
     <div ref={card} onPointerMove={move} className="ss-hero-visual ss-hero-art mx-auto w-full max-w-[520px]">
-      <div className="absolute inset-[10%_4%_22%_12%]">
+      <div className="absolute inset-[6%_0%_17%_34%] max-sm:inset-[18%_0%_19%_30%]">
         <SathiMascot course={course} size={300} greet label={p({ en: "Sathi, your learning companion", ur: "Sathi, aap ka learning saathi" })} />
       </div>
-      <div className="ss-float left-[3%] top-[8%] w-[200px] max-sm:w-[170px]">
-        <p className="eyebrow !text-[10px]">Excel · SUMIF</p>
-        <p className="mt-1 text-[13px] font-semibold">{p({ en: "Total the sales for Lahore only.", ur: "Sirf Lahore ki sales ka total nikalein." })}</p>
-      </div>
-      <div className="ss-float right-[4%] top-[6%] flex items-center gap-2 [animation-delay:-2s] max-sm:hidden">
+      <div className="ss-float right-[4%] top-[5%] flex items-center gap-2 [animation-delay:-2s] max-sm:hidden">
         <span className="ss-xp !h-7 !px-2.5">+10 XP</span>
         <span className="ss-streak !h-7 !px-2.5"><Ic name="flame" /> 7</span>
       </div>
-      <div className="ss-float bottom-[4%] left-[6%] right-[6%] !animate-none" role="group" aria-label={p({ en: "Try it: a mini Excel question", ur: "Try karein: chhota Excel sawal" })}>
-        <p className="text-[12px] font-bold">{p({ en: "Try it: which formula is right?", ur: "Try karein: kaun sa formula sahi hai?" })}</p>
-        <div className="ss-tryq mt-2 grid gap-1.5">
+      {/* the "Try it" card sits beside Sathi (never over him), like the prototype */}
+      <div className="ss-float left-[3%] top-[14%] w-[236px] max-sm:top-[3%] max-sm:w-[200px]" role="group" aria-label={p({ en: "Try it: a mini Excel question", ur: "Try karein: chhota Excel sawal" })}>
+        <p className="eyebrow flex items-center justify-between !text-[10px]"><span>Excel · SUMIF</span><span>{p({ en: "Try it", ur: "Try karein" })}</span></p>
+        <p className="mt-1 text-[13px] font-semibold">{p({ en: "Total the sales for Lahore only.", ur: "Sirf Lahore ki sales ka total nikalein." })}</p>
+        <div className="ss-tryq mt-2 grid gap-1.5 [&_button]:!px-2 [&_button]:!text-[11px]">
           {OPTS.map((o, i) => (
             <button key={o} type="button" onClick={() => answer(i)} className={pick === i ? (i === RIGHT ? "right" : "wrong") : ""} aria-pressed={pick === i}>
               {o}
             </button>
           ))}
         </div>
-        <p className="mt-2 min-h-[1.2em] text-[12px] font-semibold" aria-live="polite">
-          {pick == null ? <span className="text-[#5c6662]">{p(ex)}</span> : pick === RIGHT ? <span className="text-[#1f7a46]">{p({ en: "Shabaash! Criteria in quotes, then the sum range.", ur: "Shabaash! Shart quotes mein, phir sum range." })}</span> : <span className="text-[#b2362c]">{t("incorrect")} {p({ en: "Hint: Lahore needs double quotes.", ur: "Ishara: Lahore ko double quotes chahiye." })}</span>}
+      </div>
+      <div className="ss-float bottom-[4%] left-[6%] right-[6%] flex items-center gap-3 !animate-none">
+        <span className="font-mono text-[11px] font-bold tracking-wider text-[#5c6662]">SATHI</span>
+        <p className="min-h-[1.2em] text-[13px] font-semibold" aria-live="polite">
+          {pick == null ? <span className="text-[#14201f]">{p({ en: "Pick a formula. I'll tell you if it's right.", ur: "Formula chunein. Main bataunga sahi hai ya nahi." })} <span className="text-[#5c6662]">({p(ex)})</span></span> : pick === RIGHT ? <span className="text-[#1f7a46]">{p({ en: "Shabaash! Criteria in quotes, then the sum range.", ur: "Shabaash! Shart quotes mein, phir sum range." })}</span> : <span className="text-[#b2362c]">{t("incorrect")} {p({ en: "Hint: Lahore needs double quotes.", ur: "Ishara: Lahore ko double quotes chahiye." })}</span>}
         </p>
       </div>
     </div>
