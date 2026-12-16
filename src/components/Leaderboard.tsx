@@ -60,9 +60,7 @@ export function Leaderboard() {
   return (
     <div className="mx-auto max-w-3xl" data-testid="league-page">
       <PageTitle icon={<Trophy />} mascot="cheer" sub={p({ en: "Earn XP this week to climb. The table resets every Monday.", ur: "Is hafte XP kamayein aur upar jayein. Table har Monday reset hota hai." })}>
-        <span className="inline-flex items-center gap-2">
-          <Trophy className="h-8 w-8 text-gold-500" aria-hidden /> {p({ en: "Weekly league", ur: "Haftawar league" })}
-        </span>
+        {p({ en: "Weekly league", ur: "Haftawar league" })}
       </PageTitle>
       {error && <p className="mb-4 rounded-xl bg-coral-50 p-3 text-sm text-coral-700">{error}</p>}
 

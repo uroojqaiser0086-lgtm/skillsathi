@@ -57,6 +57,31 @@ export function AmbientSkills({ course, max = 6, opacity = 0.42 }: { course: Cou
     if (!root) return;
     let px = 0, py = 0, tx = 0, ty = 0, sy = 0, raf = 0;
     const els = [...root.querySelectorAll<HTMLElement>(".amb")];
+    // Keep every piece in the empty side margins beside the page content; hide it where there is no room,
+    // so it never sits over a title or text.
+    const layout = () => {
+      const m = document.getElementById("main");
+      let left = (innerWidth - 1240) / 2, right = left;
+      if (m) {
+        const r = m.getBoundingClientRect(), cs = getComputedStyle(m);
+        if (r.width < innerWidth - 2) {
+          left = r.left + parseFloat(cs.paddingLeft);
+          right = innerWidth - r.right + parseFloat(cs.paddingRight);
+        }
+      }
+      els.forEach((el) => {
+        const l = el.dataset.side === "l";
+        const room = (l ? left : right) - 20;
+        const want = Number(el.dataset.sz), min = el.dataset.logo ? 60 : 40;
+        const sz = Math.min(want, room);
+        if (sz < min) return void (el.style.display = "none");
+        el.style.display = "";
+        el.style.setProperty("--sz", `${sz}px`);
+        el.style.left = `${l ? (left - sz) / 2 : innerWidth - right + (right - sz) / 2}px`;
+      });
+    };
+    layout();
+    addEventListener("resize", layout);
     const move = (e: PointerEvent) => {
       tx = e.clientX / innerWidth - 0.5;
       ty = e.clientY / innerHeight - 0.5;
@@ -69,7 +94,7 @@ export function AmbientSkills({ course, max = 6, opacity = 0.42 }: { course: Cou
       sy += (scrollY - sy) * 0.12;
       els.forEach((el) => {
         const d = Number(el.dataset.depth);
-        el.style.transform = `translate3d(${-px * 26 * d}px, ${-py * 20 * d - sy * 0.12 * d}px, 0)`;
+        el.style.transform = `translate3d(${-px * 6 * d}px, ${-py * 20 * d - sy * 0.12 * d}px, 0)`;
       });
     };
     addEventListener("pointermove", move, { passive: true });
@@ -77,6 +102,7 @@ export function AmbientSkills({ course, max = 6, opacity = 0.42 }: { course: Cou
     return () => {
       cancelAnimationFrame(raf);
       removeEventListener("pointermove", move);
+      removeEventListener("resize", layout);
     };
   }, [course]);
 
@@ -85,9 +111,8 @@ export function AmbientSkills({ course, max = 6, opacity = 0.42 }: { course: Cou
       {pieces.map((o, k) => {
         const [x, y] = SPOTS[k];
         const style: Record<string, string | number> = {
-          left: `${x}%`,
           top: `${y}%`,
-          marginLeft: x > 50 ? "-40px" : "-10px",
+          display: "none", // placed in the side margins once measured
           "--sz": o.logo ? "60px" : `${58 + (k % 3) * 14}px`,
           "--t": `${8 + (k % 4) * 1.5}s`,
           "--dl": `${-k * 1.3}s`,
@@ -96,7 +121,7 @@ export function AmbientSkills({ course, max = 6, opacity = 0.42 }: { course: Cou
           "--op": o.logo ? 0.95 : opacity,
         };
         return (
-          <div key={k} className={`amb ${k > 1 ? "hide-sm" : ""}`} data-depth={0.3 + (k % 3) * 0.35} style={style}>
+          <div key={k} className="amb" data-depth={0.3 + (k % 3) * 0.35} data-side={x < 50 ? "l" : "r"} data-sz={o.logo ? 60 : 58 + (k % 3) * 14} data-logo={o.logo ? "" : undefined} style={style}>
             {o.logo ? (
               <div className="amb-f">
                 <LogoOrb k={o.logo} size={60} />

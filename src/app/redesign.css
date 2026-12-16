@@ -308,8 +308,7 @@ html.ss-seen .ss-loader, html[data-rm] .ss-loader { display: none; }
 .ss-ambient .amb svg, .ss-ambient .amb .logo-orb { filter: drop-shadow(0 10px 18px rgba(15, 26, 27, .12)); }
 .ss-ambient .amb svg { width: 100%; height: auto; display: block; }
 html.dark .ss-ambient .amb { --op: .22 !important; }
-@media (max-width: 1320px) { .ss-ambient .amb { --sz: 52px !important; } }
-@media (max-width: 960px) { .ss-ambient .amb.hide-sm { display: none; } .ss-ambient .amb { --op: .25 !important; } }
+/* size and place are set in ambient.tsx: side margins only, hidden when there is no room */
 @keyframes ambFloat { 0%, 100% { transform: translateY(0) rotate(var(--r0, -4deg)); } 50% { transform: translateY(-16px) rotate(var(--r1, 4deg)); } }
 .a-blink { animation: aBlink 2.4s ease-in-out infinite; }
 .a-grow { transform-box: fill-box; transform-origin: bottom; animation: aGrow 3.2s var(--ease) infinite; }

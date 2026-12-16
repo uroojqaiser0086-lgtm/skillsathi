@@ -75,9 +75,7 @@ export function MistakeGym({ courses }: { courses: PublicCourse[] }) {
   return (
     <div className="mx-auto max-w-4xl" data-testid="gym-page">
       <PageTitle icon={<Dumbbell />} mascot="support" sub={p({ en: "Short workouts made only from questions you got wrong. Fix them, get stronger.", ur: "Sirf un sawalon se bana workout jo aap se ghalat hue. Theek karein, mazboot banein." })}>
-        <span className="inline-flex items-center gap-2">
-          <Dumbbell className="h-8 w-8 text-coral-500" aria-hidden /> Mistake Gym
-        </span>
+        Mistake Gym
       </PageTitle>
       {error && <p className="mb-4 rounded-xl bg-coral-50 p-3 text-sm text-coral-700">{error}</p>}
 
