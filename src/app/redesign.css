@@ -327,7 +327,7 @@ html.dark .ss-ambient .amb { --op: .22 !important; }
 
 
 /* ---------- homepage ---------- */
-.ss-hero-art { position: relative; aspect-ratio: 1 / 1.02; border-radius: 28px; overflow: hidden; isolation: isolate;
+.ss-hero-art { position: relative; aspect-ratio: 1 / 1.08; border-radius: 28px; overflow: hidden; isolation: isolate;
   background: radial-gradient(120% 90% at 70% 15%, color-mix(in srgb, var(--teal-300) 55%, transparent) 0, transparent 60%), linear-gradient(160deg, var(--teal-700), var(--ink-0)); }
 .ss-hero-art::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); z-index: -1; }
 .ss-float { position: absolute; background: #fffbee; color: #14201f; border-radius: 14px; padding: 12px 14px; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .45); font-size: .82rem; animation: ssFloat 6s ease-in-out infinite; z-index: 2; }
@@ -376,6 +376,8 @@ html.dark .ss-footer { background: none; border-color: var(--color-line); }
 .ss-journey { --jh: min(72vh, 640px); }
 @media (min-width: 1024px) { .ss-journey { --jh: clamp(380px, calc(100svh - 330px), 680px); } }
 .ss-jcanvas { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid rgb(122 85 8 / .16); height: var(--jh, min(72vh, 640px)); min-height: 380px; background: linear-gradient(180deg, #f3b07e 0%, #f2c79c 40%, #f2cfa8 70%); }
+.ss-jzoom { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.ss-jzoom .ss-iconbtn { width: 40px; height: 40px; font: 700 1.25rem/1 var(--font-sans); color: #14201f; background: rgba(255, 250, 240, .95); box-shadow: 0 6px 16px -8px rgba(80, 40, 10, .45); }
 .ss-jcanvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .ss-jcanvas[data-locked] canvas { pointer-events: none; touch-action: pan-y; }
 .ss-jcanvas[data-world="island"] { background: linear-gradient(180deg, #6cc9e8 0%, #a9e0f0 45%, #bfe9f5 70%); }
@@ -418,3 +420,5 @@ html[data-rm] body::after { animation: none !important; }
 @media (min-width: 1280px) and (max-width: 1439px) { .ss-navlink { padding: 8px 8px; gap: 5px; } }
 
 } /* end @layer components */
+
+@media (max-width: 640px) { .ss-hero-art { aspect-ratio: 3 / 4; } }
