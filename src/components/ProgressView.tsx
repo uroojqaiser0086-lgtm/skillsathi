@@ -7,6 +7,10 @@ import { masteryByModule } from "@/lib/path";
 import type { PublicCourse, Submission, Verdict } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { useSubmissions } from "./useSubmissions";
+import { useState } from "react";
+import { CourseTile } from "./ds/bits";
+import { courseIdOf } from "./ds/course";
+import { SathiMascot } from "./sathi/SathiMascot";
 import { PageTitle, StatCard } from "./ui";
 
 const VERDICT_COLOR: Record<Verdict, string> = { correct: "#0a8458", partly: "#df9a12", incorrect: "#e0573f", unsure: "#5866d6" };
@@ -49,9 +53,9 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
     return { day: d.slice(5), xp: data.filter((s) => pkDate(new Date(s.createdAt)) === d).reduce((a, s) => a + s.xpAwarded, 0) };
   });
 
-  const mastery = isSample
-    ? courses.flatMap((c) => c.modules.slice(0, 3).map((m, i) => ({ name: p(m.title), value: [72, 40, 15][i] ?? 0 })))
-    : masteryByModule(courses, data).map((m) => ({ name: p(m.module.title), value: m.mastery, attempted: m.attempted, total: m.total, avg: m.attemptedAvg }));
+  const masteryGroups: MasteryGroup[] = isSample
+    ? courses.map((c) => ({ course: c, rows: c.modules.map((m, i) => ({ id: m.id, name: p(m.title), value: [72, 40, 15][i] ?? 0 })) }))
+    : courses.map((c) => ({ course: c, rows: masteryByModule([c], data).map((m) => ({ id: m.module.id, name: p(m.module.title), value: m.mastery })) }));
 
   const verdictMix = (["correct", "partly", "incorrect", "unsure"] as Verdict[]).map((v) => ({ name: t(v), verdict: v, count: data.filter((s) => s.verdict === v).length }));
 
@@ -86,37 +90,8 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <section className="card p-5">
-          <h2 className="text-lg font-extrabold">{t("xpLast14")}</h2>
-          <div className="mt-4 h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={xpDays} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke={GRID} />
-                <XAxis dataKey="day" tick={AXIS} tickLine={false} axisLine={false} interval={1} />
-                <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
-                <Tooltip cursor={{ fill: "#f3ecdc" }} formatter={(v) => [`${v} XP`, "XP"]} />
-                <Bar dataKey="xp" fill="#12a06c" radius={[4, 4, 0, 0]} maxBarSize={22} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-
-        <section className="card p-5">
-          <h2 className="text-lg font-extrabold">{t("masteryByTopic")}</h2>
-          <div className="mt-4" style={{ height: Math.max(220, mastery.length * 34) }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mastery} layout="vertical" margin={{ top: 0, right: 36, left: 0, bottom: 0 }}>
-                <CartesianGrid horizontal={false} stroke={GRID} />
-                <XAxis type="number" domain={[0, 100]} tick={AXIS} tickLine={false} axisLine={false} unit="%" />
-                <YAxis type="category" dataKey="name" width={150} tick={{ ...AXIS, fontSize: 11 }} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: "#f3ecdc" }} formatter={(v) => [`${v}%`, t("masteryByTopic")]} />
-                <Bar dataKey="value" fill="#0a8458" radius={[0, 4, 4, 0]} maxBarSize={16}>
-                  <LabelList dataKey="value" position="right" formatter={(v: unknown) => `${v}%`} style={{ fontSize: 11, fill: "#11241d", fontWeight: 700 }} />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
+        <XpChart days={xpDays} />
+        <MasteryList groups={masteryGroups} sample={isSample} />
       </div>
 
       {/* Detailed insights: Premium */}
@@ -197,5 +172,90 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+type MasteryGroup = { course: PublicCourse; rows: { id: string; name: string; value: number }[] };
+
+/** XP per day for the last 14 days: total on top, rounded teal bars, light grid. */
+function XpChart({ days }: { days: { day: string; xp: number }[] }) {
+  const { t, p } = useApp();
+  const total = days.reduce((a, d) => a + d.xp, 0);
+  const active = days.filter((d) => d.xp > 0).length;
+  return (
+    <section className="card p-5" data-testid="xp-chart">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-extrabold">{t("xpLast14")}</h2>
+        <p className="font-mono text-sm text-muted"><b className="font-display text-2xl text-ink">{total}</b> XP</p>
+      </div>
+      {active < 2 ? (
+        <div className="mt-6 flex items-center gap-4 rounded-[16px] bg-sand p-4">
+          <span className="h-[72px] w-[72px] shrink-0"><SathiMascot size={72} pose="cheer" allow3D={false} listen={false} /></span>
+          <p className="text-sm font-semibold">
+            {active === 0
+              ? p({ en: "No XP in the last two weeks yet. One short lesson today starts your chart.", ur: "Pichle do hafton mein abhi XP nahi. Aaj ek chhota lesson aap ka chart shuru kar dega." })
+              : p({ en: "Good start! Learn on one more day and your chart will begin to show a trend.", ur: "Achha aaghaaz! Ek aur din seekhein aur chart trend dikhana shuru karega." })}
+          </p>
+        </div>
+      ) : (
+        <div className="mt-4 h-60">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={days} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke="var(--color-line)" strokeOpacity={0.6} strokeDasharray="3 4" />
+              <XAxis dataKey="day" tick={AXIS} tickLine={false} axisLine={false} interval={1} />
+              <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} width={44} />
+              <Tooltip cursor={{ fill: "rgba(19,137,124,.08)" }} formatter={(v) => [`${v} XP`, "XP"]} />
+              <Bar dataKey="xp" fill="#13897C" radius={[7, 7, 7, 7]} maxBarSize={18} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Mastery by topic: one clean row per topic, grouped by course, 5 per course until "Show all". */
+function MasteryList({ groups, sample }: { groups: MasteryGroup[]; sample: boolean }) {
+  const { t, p } = useApp();
+  const [all, setAll] = useState<Record<string, boolean>>({});
+  const empty = !sample && groups.every((g) => g.rows.every((r) => r.value === 0));
+  return (
+    <section className="card p-5" data-testid="mastery-list">
+      <h2 className="text-lg font-extrabold">{t("masteryByTopic")}</h2>
+      {empty ? (
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+          <span className="h-[110px] w-[110px]"><SathiMascot size={110} pose="wave" allow3D={false} listen={false} /></span>
+          <p className="max-w-xs text-sm font-semibold">{p({ en: "Your topics will fill up here as you practise. Let's start with one lesson.", ur: "Practice ke saath yahan aap ke topics bharte jayenge. Chaliye ek lesson se shuru karein." })}</p>
+          <Link href="/learn" className="btn btn-primary btn-sm">{p({ en: "Start a lesson", ur: "Lesson shuru karein" })}</Link>
+        </div>
+      ) : (
+        <div className="mt-3 space-y-5">
+          {groups.filter((g) => g.rows.length).map((g) => {
+            const id = courseIdOf(g.course.slug) ?? "excel";
+            const open = all[g.course.slug];
+            const rows = open ? g.rows : g.rows.slice(0, 5);
+            return (
+              <div key={g.course.slug} data-course={id}>
+                <p className="mb-1.5 flex items-center gap-2 text-sm font-bold"><CourseTile id={id} size={22} /> {p(g.course.name)}</p>
+                <ul className="grid gap-1">
+                  {rows.map((r) => (
+                    <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(60px,34%)_40px] items-center gap-3 text-sm">
+                      <span className="truncate" title={r.name}>{r.name}</span>
+                      <span className="h-1.5 overflow-hidden rounded-full bg-[var(--ct)]" aria-hidden><span className="block h-full rounded-full bg-[var(--cc)]" style={{ width: `${r.value}%` }} /></span>
+                      <span className="text-right font-mono text-xs font-bold">{r.value}%</span>
+                    </li>
+                  ))}
+                </ul>
+                {g.rows.length > 5 && (
+                  <button type="button" className="mt-1 text-xs font-bold text-[var(--cc)] hover:underline" onClick={() => setAll((x) => ({ ...x, [g.course.slug]: !open }))} aria-expanded={!!open}>
+                    {open ? p({ en: "Show less", ur: "Kam dikhayein" }) : p({ en: `Show all (${g.rows.length})`, ur: `Sab dikhayein (${g.rows.length})` })}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
