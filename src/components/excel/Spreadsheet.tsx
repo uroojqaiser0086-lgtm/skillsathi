@@ -404,6 +404,21 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
   const totalW = HEAD_W + colX[colX.length - 1];
   const totalH = HEAD_H + rowY[rowY.length - 1];
   const charts = wb.charts.filter((c) => c.sheet === sheet.name);
+  // A new chart appears under the grid: bring it into view and put the cursor in its title.
+  const chartCount = useRef(charts.length);
+  const lastChartId = charts.length ? charts[charts.length - 1].id : null;
+  useEffect(() => {
+    const grew = charts.length > chartCount.current;
+    chartCount.current = charts.length;
+    if (!grew || !lastChartId) return;
+    const el = document.querySelector<HTMLElement>(`[data-chart-id="${lastChartId}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    el.classList.add("ring-2", "ring-emerald-500");
+    const t = window.setTimeout(() => el.classList.remove("ring-2", "ring-emerald-500"), 1800);
+    return () => window.clearTimeout(t);
+  }, [charts.length, lastChartId]);
   const filterCols = filterG ? Array.from({ length: filterG.c2 - filterG.c1 + 1 }, (_, i) => filterG.c1 + i) : [];
 
   const btn = "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-md px-1.5 text-[13px] text-slate-700 hover:bg-slate-100 disabled:opacity-40";
@@ -604,7 +619,7 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
       {charts.length > 0 && (
         <div className="grid gap-3 border-t border-slate-200 bg-slate-50 p-3 md:grid-cols-2">
           {charts.map((ch) => (
-            <div key={ch.id} className="rounded-lg border border-slate-200 bg-white p-2">
+            <div key={ch.id} data-chart-id={ch.id} className="rounded-lg border border-slate-200 bg-white p-2 transition-shadow">
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
                 <input aria-label={T("Chart title", "Chart title")} className="h-7 min-w-0 flex-1 rounded border border-slate-200 px-1.5 text-[12px]" value={ch.title} onChange={(e) => api.updateChart(ch.id, { title: e.target.value.slice(0, 80) })} placeholder={T("Chart title", "Chart ka title")} />
                 <select aria-label={T("Chart type", "Chart type")} className="h-7 rounded border border-slate-200 text-[12px]" value={ch.type} onChange={(e) => api.updateChart(ch.id, { type: e.target.value as typeof ch.type })}>

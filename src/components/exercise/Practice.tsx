@@ -235,8 +235,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
 
       <div className="card pop-in mt-3 !rounded-[22px] p-5 sm:p-7" key={ex.id} data-course={courseIdOf(course.slug) ?? undefined}>
         <div className="float-right -mr-2 -mt-3 ml-3 hidden h-24 w-24 sm:block"><SathiMascot course={courseIdOf(course.slug)} size={96} pose="explain" /></div>
-        {ex.scenario && <p className="mb-3 rounded-[12px] border border-line bg-sand p-3 text-sm leading-relaxed">{p(ex.scenario)}</p>}
-        {(gym ? gym.sheetOf[ex.id] : lesson.sheet) && (ex.checkType === "formula" || ex.checkType === "number") && (
+        {(gym ? gym.sheetOf[ex.id] : lesson.sheet) && usesSheet(ex) && (
           <details className="mb-4" open>
             <summary className="cursor-pointer text-sm font-bold text-jade-700">{t("sampleSheet")}</summary>
             <div className="mt-2">
@@ -244,6 +243,8 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
             </div>
           </details>
         )}
+        {/* the note comes after the sheet, so "the sample sheet above" is true */}
+        {ex.scenario && <p className="mb-3 rounded-[12px] border border-line bg-sand p-3 text-sm leading-relaxed">{p(ex.scenario)}</p>}
         <h1 className="text-xl font-bold leading-snug sm:text-2xl" data-testid="question-text">
           {p(ex.question)}
         </h1>
@@ -373,4 +374,10 @@ function ConfettiOnce() {
     confetti();
   }, []);
   return null;
+}
+
+/** Questions that work on the lesson's sample sheet: formula and number answers, and any question that mentions the sheet. */
+export function usesSheet(ex: { checkType: string; question: { en: string }; scenario?: { en: string } | null }): boolean {
+  if (ex.checkType === "formula" || ex.checkType === "number") return true;
+  return /\bsheet\b/i.test(ex.question.en) || /\bsheet\b/i.test(ex.scenario?.en ?? "");
 }

@@ -56,7 +56,7 @@ export const socialMediaCourse: CourseDef = {
           example: {
             title: { en: "A home bakery in Lahore", ur: "Lahore ki ek home bakery" },
             body: {
-              en: "Sana runs a home bakery in Johar Town. Before, she posted cake photos whenever she had time. Her new social media manager made a weekly plan, answered DMs within an hour, added a 'Order on WhatsApp' button, and checked which posts brought orders. Orders from Instagram became easy to track.",
+              en: "Sana runs a home bakery in Johar Town. Before, she posted cake photos whenever she had time. Her new social media manager made a weekly plan, answered DMs within an hour, added an 'Order on WhatsApp' button, and checked which posts brought orders. Orders from Instagram became easy to track.",
               ur: "Sana Johar Town mein home bakery chalati hai. Pehle woh jab waqt milta cake ki photos post kar deti thi. Naye social media manager ne weekly plan banaya, DMs ka jawab ek ghante mein diya, 'WhatsApp par order karein' button lagaya, aur dekha ke kaun si posts se orders aaye. Instagram se aane wale orders track karna aasaan ho gaya.",
             },
           },

@@ -239,13 +239,13 @@ export const excelCourse: CourseDef = {
               type: "true_false",
               checkType: "choice",
               difficulty: 1,
-              question: { en: "IF needs a condition, a value if true and a value if false.", ur: "IF ko shart, sahi value aur ghalat value chahiye." },
+              question: { en: "In =IF(condition, value_if_true, value_if_false), the value if false is optional: if you leave it out, Excel shows FALSE when the condition isn't met.", ur: "=IF(condition, value_if_true, value_if_false) mein value_if_false optional hai: agar aap ise chhor dein to shart poori na hone par Excel FALSE dikhata hai." },
               options: [
                 { id: "true", text: { en: "True", ur: "Sahi" } },
                 { id: "false", text: { en: "False", ur: "Ghalat" } },
               ],
               correctAnswer: "true",
-              explanation: { en: "Those are its three parts.", ur: "Yehi is ke teen hissay hain." },
+              explanation: { en: "IF has three parts, but only the condition and the value if true are required. It's still good practice to give a value if false, so the cell never shows a bare FALSE.", ur: "IF ke teen hissay hain, magar sirf shart aur value_if_true zaroori hain. Phir bhi value_if_false dena acha hai, taake cell mein sirf FALSE na aaye." },
             },
             {
               slug: "xl-if-q2",
