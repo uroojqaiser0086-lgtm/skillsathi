@@ -84,7 +84,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
             </label>
           </form>
           <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0 lg:ml-auto xl:ml-0">
-            <button type="button" onClick={() => openSathi()} className="btn btn-sm !min-h-[40px] !bg-[var(--cc)] !text-white" data-testid="sathi-open">
+            <button type="button" onClick={() => openSathi()} className="btn btn-sm !min-h-[40px] !bg-[var(--cc)] !text-[#fff]" data-testid="sathi-open">
               <Sparkles className="h-4 w-4" aria-hidden />
               <span className="hidden whitespace-nowrap sm:inline">{p({ en: "Freelance mentor", ur: "Freelance mentor" })}</span>
             </button>

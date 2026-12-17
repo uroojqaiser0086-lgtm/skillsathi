@@ -332,7 +332,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
               })}
             </ol>
             {selected >= 0 && steps?.[selected] && (
-              <button type="button" onClick={() => open(selected)} disabled={opening >= 0} className="btn btn-primary btn-sm mt-3 w-full min-w-0 !bg-[var(--cc)] !text-white" data-testid="journey-open">
+              <button type="button" onClick={() => open(selected)} disabled={opening >= 0} className="btn btn-primary btn-sm mt-3 w-full min-w-0 !bg-[var(--cc)] !text-[#fff]" data-testid="journey-open">
                 {opening === selected ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Ic name="arrow" className="h-4 w-4" />}
                 <span className="min-w-0 truncate">{opening === selected ? p({ en: "Opening…", ur: "Khul raha hai…" }) : `${p({ en: "Open", ur: "Kholein" })}: ${steps[selected].title}`}</span>
               </button>
