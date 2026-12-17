@@ -9,11 +9,13 @@ import { isAdminPreview } from "@/lib/server/preview";
 import { getActivity, weeklyOpen } from "@content/activities";
 import { cleanAnswers, gradeActivity } from "@/lib/activity/grade";
 import type { ASubmitResponse } from "@/lib/activity/api";
+import { reviewIdeas } from "@/lib/server/ideaMarker";
 import { issueLabCertificate } from "@/lib/server/labCertificate";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const b = await readBody(req, 120_000);
@@ -35,6 +37,10 @@ export async function POST(req: Request) {
   const answers = cleanAnswers(inst, body.answers);
   let g = gradeActivity(act, inst, answers);
   if (ctx.demo) return json<ASubmitResponse>({ ok: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
+  // Rules say pass: one more look at tables of ideas, by meaning (weak or off-topic ideas don't pass).
+  const reviewed = await reviewIdeas(ctx.admin, ctx.userId, act, inst, answers, g);
+  if (!reviewed.ok) return json<ASubmitResponse>({ ok: false, code: "rate_limited", message: reviewed.message }, reviewed.status);
+  g = reviewed.grade;
   if (await isAdminPreview(req, ctx.admin, ctx.userId)) return json<ASubmitResponse>({ ok: true, preview: true, grade: g, xpAwarded: 0, bestPercent: g.percent, attempts: 0, previousPercent: null });
   // Admin console → Simulations: archived exercises and pass-mark changes apply to learners.
   const ov = await getSetting<LabOverrides>(ctx.admin, "lab_overrides", {});

@@ -252,6 +252,7 @@ function ItemCard({ n, it, value, onChange, outcome, onCheck, onAsk }: { n: numb
           </>
         )}
         {it.k === "grid" && <Grid it={it} value={Array.isArray(value) ? (value as string[][]) : []} onChange={onChange} />}
+        {it.k === "grid" && <p className="mt-2 text-[12px] text-slate-500">{p({ en: "Check looks at the rules. When you submit, Sathi also reads each row and checks that the idea is specific and fits the business.", ur: "Check sirf rules dekhta hai. Submit par Sathi har row parh kar dekhta hai ke idea wazeh aur business ke mutabiq hai." })}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5">
           <button onClick={onCheck} className="rounded-md bg-indigo-700 px-2.5 py-1 text-[12px] font-semibold text-white hover:bg-indigo-800">{p({ en: "Check", ur: "Check" })}</button>
           <button onClick={onAsk} className="rounded-md border border-indigo-200 px-2.5 py-1 text-[12px] text-indigo-700 hover:bg-indigo-50">{p({ en: "Ask Sathi about this", ur: "Is ke baare mein Sathi se poochein" })}</button>

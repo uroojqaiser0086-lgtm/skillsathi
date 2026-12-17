@@ -36,6 +36,12 @@ export function useCourseProgress(courses: PublicCourse[]) {
     };
   }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    const on = () => setN((x) => x + 1);
+    window.addEventListener("ss-progress-changed", on);
+    return () => window.removeEventListener("ss-progress-changed", on);
+  }, []);
+
   const saved = useMemo<SavedProgress>(() => ({ progress, learnDone: new Set((data?.log ?? []).map((x) => x.id)), best: data?.best ?? {} }), [progress, data]);
   // learnReady: the lesson list itself can be replaced once the published version has loaded
   const byCourse = useMemo(() => Object.fromEntries(courses.map((c) => [c.slug, courseProgress(c, saved)])), [courses, saved, learnReady]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -1,6 +1,6 @@
 import "server-only";
 import { hasUrduScript, languageInstruction, stripUrduScript, type Lang } from "@/lib/langGuard";
-import { courseContext, feelingsReply, LAB_SKILL, matchPraise, sathiRules, type SkillId } from "@/lib/sathi/scope";
+import { courseContext, feelingsReply, isOwnBusiness, LAB_SKILL, OWN_NOTE, matchPraise, sathiRules, type SkillId } from "@/lib/sathi/scope";
 import { n8nTimeoutMs, redactForLog } from "./n8n";
 
 // Calls the n8n "Sathi Marketing Mentor" workflow. Server only: the key never reaches the browser.
@@ -82,7 +82,7 @@ async function callSathi(url: string | undefined, payload: { question: string; l
   if (kind) return { ok: true, reply: kind, meta: { promptVersion: "fixed-feelings", executionId: null, inputChars: 0, outputChars: 0 }, latencyMs: 0 };
   // Rules first: the workflows cut long contexts at the end.
   const context = [sathiRules(payload.lang), skill ? courseContext(skill) : "", payload.context].filter(Boolean).join("\n\n");
-  const r = await callMentorAt(url, { ...payload, context });
+  const r = await callMentorAt(url, { ...payload, context, question: isOwnBusiness(payload.question) ? `${payload.question}\n\n${OWN_NOTE}` : payload.question });
   return r.ok ? { ...r, reply: matchPraise(r.reply, payload.lang) } : r;
 }
 

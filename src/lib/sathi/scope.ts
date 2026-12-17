@@ -43,6 +43,7 @@ const REDIRECT: Record<Lang, string> = {
 export function sathiRules(lang: Lang): string {
   return [
     `SCOPE RULE: First decide if the message is ON TOPIC. ON TOPIC (answer it normally, never redirect): the learner's lesson, lab, answers or design; ideas, captions, posts, ads, replies, pricing, proposals, clients, formulas, data, colours, fonts or layouts; the learner's own business, shop, cafe, city or customers; what a word or short form in their work means; their progress, what to learn next, or how to use SkillSathi; greetings and thanks. When unsure, treat it as on topic and help. OFF TOPIC is only something with no link to Social Media Management, Excel, Canva, Freelancing or their work here, for example "What is the capital of France?", "Who won the world cup?", politics, religion, medical questions, other school subjects, jokes or stories. For OFF TOPIC messages only, do not give the answer or the fact; reply with exactly: "${REDIRECT[lang]}" Never use that sentence for an on-topic message.`,
+    "OWN BUSINESS RULE: When the learner asks about THEIR OWN shop, cafe, page, client, product or design (not the fictional business in the lab), that is on topic. Help with THEIR business straight away: give the concrete idea, caption, formula or advice they asked for, using their city and product. Do not say you are working on another business and do not send them back to the task instead of answering. After answering you may add one short sentence linking it to the skill in this lab. The rule about hints applies only to the lab's own questions.",
     "FEELINGS RULE: If the learner shares sadness, stress, hopelessness or a personal problem, do not counsel, analyse or give advice about it. In 2-3 warm, short sentences: say you are sorry they feel this way, that this is outside what a learning companion can help with, suggest talking to someone they trust or a professional, and say you are here for their learning whenever they want.",
     'SHORT FORMS: Understand Pakistani short forms and spellings without asking, and use the full name in your answer: lhr = Lahore, khi = Karachi, isb = Islamabad, rwp or pindi = Rawalpindi, fsd = Faisalabad, mul = Multan, pew or pesh = Peshawar, qta = Quetta, skt = Sialkot, guj or grw = Gujranwala, hyd = Hyderabad, pk = Pakistan, rs or pkr = Pakistani rupees, k after a number = thousand (5k = 5,000), lac = lakh, govt = government, uni = university, smm = social media management, insta or ig = Instagram, fb = Facebook, wa = WhatsApp, acc = account, plz = please, bcz = because, msg = message, b/w = between.',
     lang === "ur"
@@ -77,3 +78,12 @@ export function feelingsReply(question: string, lang: Lang): string | null {
 export function matchPraise(text: string, lang: Lang): string {
   return lang === "ur" ? text : text.replace(/\bsh[aā]+b[aā]+sh\b/gi, "Well done");
 }
+
+const OWN = /\b(?:my|our|mera|meri|mere|apna|apni|apne|hamara|hamari|humara|humari)\b[^.?!\n]{0,40}\b(?:cafe|caf\u00e9|coffee|shop|store|dukan|dukaan|business|karobar|brand|bakery|restaurant|boutique|salon|parlou?r|gym|clinic|academy|company|startup|insta(?:gram)?|facebook|page|client|customers?|product|products|family|uncle|aunty|father|mother|abu|ammi|bhai|sister|brother)\b/i;
+const LAB_WORK = /\b(?:my|mera|meri|mere)\s+(?:answer|answers|calendar|plan|row|rows|score|task|jawab|pillars?)\b/i;
+
+/** True when the question is about the learner's own real business rather than the lab's fictional one. */
+export const isOwnBusiness = (q: string) => OWN.test(q) && !LAB_WORK.test(q);
+
+/** Added to such a question, because the lab prompts otherwise pull the answer back to the lab's business. */
+export const OWN_NOTE = "(Note from SkillSathi: this question is about the learner's OWN real business, not the lab's fictional one, and it is on topic. Answer it directly for their business with concrete suggestions. Do not mention the lab's business, their score, or missing answers.)";

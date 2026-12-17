@@ -46,28 +46,35 @@ const MEANING_RULE = "MARKING RULE: If the answer is random letters, nonsense, u
 
 type Call = { ok: true; result: EvalResult; latencyMs: number; meta: Record<string, unknown> | null } | { ok: false; error: string; latencyMs: number };
 
-export async function markWritten(question: Bi | null, model: Bi | null, rubric: WrittenRubric, answer: string): Promise<Call> {
-  const url = process.env.N8N_WRITTEN_URL!;
-  const key = process.env.N8N_API_KEY!;
+type Raw = { ok: true; verdict: string; met: string[]; note?: Bi; latencyMs: number; meta: Record<string, unknown> | null } | { ok: false; error: string; latencyMs: number };
+
+/** One request to the AI marker in n8n: which of these points does the answer really meet? */
+export async function askMarker(x: { question: string; model: string; points: { id: string; label: string }[]; answer: string }): Promise<Raw> {
   const start = Date.now();
-  const points = rubric.points.map((p, i) => ({ id: `p${i + 1}`, label: p.label.en }));
   try {
-    const r = await fetch(url, {
+    const r = await fetch(process.env.N8N_WRITTEN_URL!, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Api-Key": key },
-      body: JSON.stringify({ question: `${question?.en ?? ""}\n\n${MEANING_RULE}`, model_answer: model?.en ?? "", points, answer }),
+      headers: { "Content-Type": "application/json", "X-Api-Key": process.env.N8N_API_KEY! },
+      body: JSON.stringify({ question: x.question, model_answer: x.model, points: x.points, answer: x.answer }),
       signal: AbortSignal.timeout(20_000),
       cache: "no-store",
     });
     const latencyMs = Date.now() - start;
     const j = (await r.json().catch(() => null)) as { verdict?: string; met?: string[]; note?: Bi; meta?: Record<string, unknown>; error?: string } | null;
     if (!r.ok || !j || j.error || !["correct", "partly", "incorrect"].includes(String(j.verdict))) return { ok: false, error: j?.error ?? `HTTP ${r.status}`, latencyMs };
-    const met = new Set(j.met ?? []);
-    const missing = rubric.points.filter((_, i) => !met.has(`p${i + 1}`));
-    const shown: Bi[] = missing.map((p) => ({ en: `Your answer does not cover ${p.label.en}.`, ur: `Aap ke jawab mein ${p.label.ur} nahi hai.` }));
-    if (j.note?.en) shown.unshift({ en: j.note.en, ur: j.note.ur || j.note.en });
-    return { ok: true, result: { verdict: j.verdict as EvalResult["verdict"], confidence: 0.85, shown, fix: missing.map((p) => p.fix), follow: null }, latencyMs, meta: j.meta ?? null };
+    return { ok: true, verdict: String(j.verdict), met: j.met ?? [], note: j.note, latencyMs, meta: j.meta ?? null };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e), latencyMs: Date.now() - start };
   }
+}
+
+export async function markWritten(question: Bi | null, model: Bi | null, rubric: WrittenRubric, answer: string): Promise<Call> {
+  const points = rubric.points.map((p, i) => ({ id: `p${i + 1}`, label: p.label.en }));
+  const j = await askMarker({ question: `${question?.en ?? ""}\n\n${MEANING_RULE}`, model: model?.en ?? "", points, answer });
+  if (!j.ok) return j;
+  const met = new Set(j.met);
+  const missing = rubric.points.filter((_, i) => !met.has(`p${i + 1}`));
+  const shown: Bi[] = missing.map((p) => ({ en: `Your answer does not cover ${p.label.en}.`, ur: `Aap ke jawab mein ${p.label.ur} nahi hai.` }));
+  if (j.note?.en) shown.unshift({ en: j.note.en, ur: j.note.ur || j.note.en });
+  return { ok: true, result: { verdict: j.verdict as EvalResult["verdict"], confidence: 0.85, shown, fix: missing.map((p) => p.fix), follow: null }, latencyMs: j.latencyMs, meta: j.meta };
 }
