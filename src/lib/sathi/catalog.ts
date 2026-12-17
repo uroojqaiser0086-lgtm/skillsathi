@@ -32,8 +32,8 @@ export function catalogText(courses?: string[], cat?: LearnCourse[]): string {
 
 export type SathiLink = { kind: "lesson" | "page"; href: string; label: { en: string; ur: string } };
 
-/** Replace valid tokens with numbered markers and return the links; invalid tokens are removed. */
-export function resolveTokens(reply: string, cat?: LearnCourse[]): { text: string; links: SathiLink[] } {
+/** Replace valid tokens with the lesson or page name in the learner's language and return the links; invalid tokens are removed. */
+export function resolveTokens(reply: string, cat?: LearnCourse[], lang: "en" | "ur" = "en"): { text: string; links: SathiLink[] } {
   const links: SathiLink[] = [];
   const lessons = new Map(allLessons(cat).map((x) => [x.lesson.id, x]));
   const text = reply.replace(/\[\[(lesson|page):([^\]\s]{1,80})\]\]/g, (_m, kind: string, ref: string) => {
@@ -41,7 +41,7 @@ export function resolveTokens(reply: string, cat?: LearnCourse[]): { text: strin
       const x = lessons.get(ref);
       if (!x) return "";
       if (!links.some((l) => l.href === lessonHref(x.course, ref))) links.push({ kind: "lesson", href: lessonHref(x.course, ref), label: x.lesson.title });
-      return `“${x.lesson.title.en}”`;
+      return `“${x.lesson.title[lang]}”`;
     }
     const pg = SATHI_PAGES.find((p) => p.path === ref);
     if (!pg) return "";

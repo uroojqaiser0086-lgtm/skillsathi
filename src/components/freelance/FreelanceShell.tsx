@@ -55,7 +55,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
           <div className="flex shrink-0 items-center gap-3">
             <Link href="/freelance" className="flex min-h-[44px] items-center gap-2.5 font-display text-[1.05rem] font-bold text-slate-800">
               <CourseTile id="free" size={34} />
-              <span className="hidden sm:inline">{p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}</span>
+              <span className="hidden whitespace-nowrap sm:inline">{p({ en: "Freelancing Lab", ur: "Freelancing Lab" })}</span>
               <span className="hidden items-center gap-1 xl:inline-flex"><MiniLogos keys={["fiverr", "upwork"]} size={20} /></span>
             </Link>
           </div>
@@ -65,31 +65,31 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active(n.href, n.exact) ? "page" : undefined}
-                className={cx("relative inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-2 text-[15px] font-semibold transition", active(n.href, n.exact) ? "text-[var(--ci)]" : "text-slate-600 hover:bg-white hover:text-slate-900")}
+                className={cx("relative inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm xl:px-3 xl:text-[15px] font-semibold transition", active(n.href, n.exact) ? "text-[var(--ci)]" : "text-slate-600 hover:bg-white hover:text-slate-900")}
                 data-testid={`flnav-${n.href.split("/").pop()}`}
               >
                 {p(n.label)}
-                {n.href === "/freelance/jobs" && <MiniLogos keys={["upwork"]} size={16} />}
-                {n.href === "/freelance/gigs" && <MiniLogos keys={["fiverr"]} size={16} />}
+                {n.href === "/freelance/jobs" && <span className="hidden xl:inline-flex"><MiniLogos keys={["upwork"]} size={16} /></span>}
+                {n.href === "/freelance/gigs" && <span className="hidden xl:inline-flex"><MiniLogos keys={["fiverr"]} size={16} /></span>}
                 {n.href === "/freelance/proposals" && replies > 0 && <span className="ml-1.5 rounded-full bg-[var(--cc)] px-1.5 py-0.5 text-[10px] font-bold text-white">{replies}</span>}
                 {active(n.href, n.exact) && <span className="absolute inset-x-3 -bottom-[9px] h-0.5 rounded-full bg-[var(--cc)]" aria-hidden />}
               </Link>
             ))}
           </nav>
-          <form onSubmit={search} className="ml-auto hidden max-w-sm flex-1 md:block" role="search">
+          <form onSubmit={search} className="ml-auto hidden max-w-sm flex-1 md:block lg:hidden xl:block" role="search">
             <label className="relative block">
               <span className="sr-only">{p({ en: "Search jobs", ur: "Jobs search karein" })}</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={p({ en: "Search jobs", ur: "Jobs search karein" })} className="h-11 w-full rounded-full border border-[rgb(122_85_8/.24)] bg-white pl-9 pr-4 text-base outline-none focus:border-[var(--cc)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--cc)_20%,transparent)] sm:text-sm" />
             </label>
           </form>
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:ml-0 lg:ml-auto xl:ml-0">
             <button type="button" onClick={() => openSathi()} className="btn btn-sm !min-h-[40px] !bg-[var(--cc)] !text-white" data-testid="sathi-open">
               <Sparkles className="h-4 w-4" aria-hidden />
-              <span className="hidden sm:inline">{p({ en: "Freelance mentor", ur: "Freelance mentor" })}</span>
+              <span className="hidden whitespace-nowrap sm:inline">{p({ en: "Freelance mentor", ur: "Freelance mentor" })}</span>
             </button>
             {/* Sathi in the freelancing outfit; reacts to answers (sad on a wrong one, then encouraging) */}
-            <span className="hidden h-[72px] w-[72px] shrink-0 lg:block"><SathiMascot course="free" size={72} greet /></span>
+            <span className="hidden h-[72px] w-[72px] shrink-0 xl:block"><SathiMascot course="free" size={72} greet /></span>
           </div>
         </div>
         {/* Phones and tablets: scrollable tab row */}

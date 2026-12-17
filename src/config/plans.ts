@@ -9,7 +9,7 @@ export type PlanConfig = {
   priceNote?: { en: string; ur: string };
   /** AI-marked (n8n) answers allowed per calendar month. */
   aiMarkedPerMonth: number;
-  /** Questions to an AI tutor (Sathi Marketing Mentor) per calendar month (roadmap Part E). */
+  /** Questions to any AI mentor (Ask Sathi, lab mentors, simulated client chat) per calendar month. */
   tutorPerMonth: number;
   features: { en: string; ur: string }[];
 };
@@ -25,7 +25,8 @@ export const PLANS: Record<PlanId, PlanConfig> = {
       { en: "All four courses: Excel for Work, Social Media Management, Freelancing Basics and Canva for Small Business", ur: "Chaaron courses: Kaam ke liye Excel, Social Media Management, Freelancing ki Bunyaad aur Chhote Businesses ke liye Canva" },
       { en: "20 AI-marked answers per month", ur: "Har mahine 20 AI-marked jawab" },
       { en: "Unlimited multiple choice practice", ur: "Multiple choice ki la mehdood practice" },
-      { en: "Marketing Lab simulations, with 30 Mentor questions a month", ur: "Marketing Lab simulations, har mahine 30 Mentor sawal" },
+      { en: "All four practice labs", ur: "Chaaron practice labs" },
+      { en: "30 AI mentor questions a month, shared by Ask Sathi and the lab mentors", ur: "Har mahine 30 AI mentor sawal, Ask Sathi aur lab mentors ke liye mila kar" },
       { en: "Basic progress: XP, streak, lessons", ur: "Basic progress: XP, streak, lessons" },
     ],
   },
@@ -39,9 +40,8 @@ export const PLANS: Record<PlanId, PlanConfig> = {
     features: [
       { en: "Everything in Free", ur: "Free ki har cheez" },
       { en: "300 AI-marked answers per month", ur: "Har mahine 300 AI-marked jawab" },
-      { en: "300 Marketing Mentor questions per month", ur: "Har mahine 300 Marketing Mentor sawal" },
+      { en: "300 AI mentor questions per month", ur: "Har mahine 300 AI mentor sawal" },
       { en: "Detailed insights on every topic", ur: "Har topic par tafseeli insights" },
-      { en: "Personalised practice recommendations", ur: "Aap ke liye khaas practice suggestions" },
       { en: "New learning paths as they are added", ur: "Naye learning paths jaise hi shamil hon" },
     ],
   },

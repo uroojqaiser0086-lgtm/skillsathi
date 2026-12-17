@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Heart, Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, JOBS, type ExperienceLevel, type FlJob } from "@content/freelance";
-import { jobFit } from "@/lib/freelance/match";
+import { bestMatchRank, jobFit } from "@/lib/freelance/match";
 import { useApp } from "../../AppProvider";
 import { useFreelance, useSathiPage } from "../FreelanceProvider";
 import { JobCard } from "./JobCard";
@@ -59,7 +59,7 @@ export function JobBoard() {
       const order = state?.saved.map((s) => s.jobSlug) ?? [];
       jobs = jobs.filter((j) => order.includes(j.slug)).sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
     } else if (tab === "recent") jobs = [...jobs].sort((a, b) => a.postedHoursAgo - b.postedHoursAgo);
-    else jobs = [...jobs].sort((a, b) => (fits.get(b.slug) ?? 0) - (fits.get(a.slug) ?? 0) || a.postedHoursAgo - b.postedHoursAgo);
+    else jobs = [...jobs].sort((a, b) => bestMatchRank(b, fits.get(b.slug) ?? 0) - bestMatchRank(a, fits.get(a.slug) ?? 0) || a.postedHoursAgo - b.postedHoursAgo);
     return jobs;
   }, [query, f, tab, state?.saved, fits]);
 

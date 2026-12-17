@@ -81,6 +81,6 @@ export async function POST(req: Request) {
   const outputTokens = Math.round((call.meta.outputChars ?? call.reply.length) / 4);
   const cost = costOf(inputTokens, outputTokens);
   await admin.from("ai_evaluation_logs").insert({ user_id: userId, feature: "tutor", reservation_id: requestId, status: "success", model: AI_MODEL_NAME, tokens: inputTokens + outputTokens, input_tokens: inputTokens, output_tokens: outputTokens, tokens_estimated: true, estimated_cost: cost.commercialCost, actual_cost: cost.actualCost, commercial_cost_est: cost.commercialCost, latency_ms: call.latencyMs, prompt_version: call.meta.promptVersion, n8n_execution_id: call.meta.executionId });
-  const { text, links } = resolveTokens(call.reply, cat);
+  const { text, links } = resolveTokens(call.reply, cat, lang);
   return json({ ok: true, reply: text, links });
 }

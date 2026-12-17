@@ -52,7 +52,7 @@ export function PortfolioSections({ d, p, publicView, onToggleHide, achText }: {
 
       <section className="card p-5" data-testid="pf-competency">
         <h2 className="text-xl font-extrabold">{p({ en: "Competency report", ur: "Competency report" })}</h2>
-        <p className="mt-1 text-sm text-muted">{p({ en: "Average best score in practical exercises for each skill. Strong = 80%+ over at least two exercises; Competent = 60%+.", ur: "Har skill ki practical exercises mein ausat behtareen score. Mazboot = kam az kam do mein 80%+; Qabil = 60%+." })}</p>
+        <p className="mt-1 text-sm text-muted">{p({ en: "Average best score in practical exercises for each skill. Strong = 80%+ over at least two exercises; Competent = 60%+ with two exercises passed (one, if only one teaches the skill).", ur: "Har skill ki practical exercises mein ausat behtareen score. Mazboot = kam az kam do mein 80%+; Qabil = 60%+ aur do exercises paas (ek, agar us skill ki ek hi exercise ho)." })}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {comp.length === 0 && <p className="text-sm text-muted">{p({ en: "Finish a few practical exercises to see your skills here.", ur: "Kuch practical exercises karein, skills yahan nazar aayengi." })}</p>}
           {comp.slice(0, 24).map((c) => (

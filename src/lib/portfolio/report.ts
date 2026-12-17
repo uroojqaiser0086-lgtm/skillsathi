@@ -15,25 +15,31 @@ const BAND: Record<Competency["band"], Bi> = {
 /** "Strong" needs 80%+ over at least two attempted exercises (the rule shown on the portfolio). */
 export const STRONG_SCORE = 80;
 export const STRONG_MIN_EXERCISES = 2;
+/** "Competent" needs 60%+ and two passed exercises (one, when only one exercise teaches the skill). */
+export const COMPETENT_SCORE = 60;
+export const COMPETENT_MIN_PASSED = 2;
 export const bandLabel = (b: Competency["band"]) => BAND[b];
 
 /** Per skill: the average best score over exercises that teach it (unattempted ones count as 0 for coverage, not for the score). */
 export function competencies(best: Record<string, Best>, labs?: Lab[]): Competency[] {
-  const by = new Map<string, { scores: number[]; total: number }>();
+  const by = new Map<string, { scores: number[]; passed: number; total: number }>();
   for (const c of CATALOG) {
     if (labs && !labs.includes(c.lab)) continue;
     for (const s of c.skills) {
-      const cur = by.get(s) ?? { scores: [], total: 0 };
+      const cur = by.get(s) ?? { scores: [], passed: 0, total: 0 };
       cur.total++;
       const b = best[c.id];
-      if (b) cur.scores.push(b.best);
+      if (b) {
+        cur.scores.push(b.best);
+        if (b.passed) cur.passed++;
+      }
       by.set(s, cur);
     }
   }
   return [...by.entries()]
     .map(([skill, v]) => {
       const score = v.scores.length ? Math.round(v.scores.reduce((a, x) => a + x, 0) / v.scores.length) : 0;
-      const band: Competency["band"] = !v.scores.length ? "not_started" : score >= STRONG_SCORE && v.scores.length >= STRONG_MIN_EXERCISES ? "strong" : score >= 60 ? "competent" : "developing";
+      const band: Competency["band"] = !v.scores.length ? "not_started" : score >= STRONG_SCORE && v.scores.length >= STRONG_MIN_EXERCISES ? "strong" : score >= COMPETENT_SCORE && v.passed >= Math.min(COMPETENT_MIN_PASSED, v.total) ? "competent" : "developing";
       return { skill, score, done: v.scores.length, total: v.total, band };
     })
     .sort((a, b) => b.done - a.done || b.score - a.score);
