@@ -2,6 +2,7 @@
 // The Excel Analytics Lab's own full-width workspace (no SkillSathi sidebar), like a desktop
 // spreadsheet app, with the learner's XP and a way back to the course.
 import type { ReactNode } from "react";
+import { Footer } from "../Footer";
 import { GlobalNav } from "../nav/GlobalNav";
 import { SathiPanel } from "../sathi/SathiPanel";
 import { EXCEL_COURSE } from "@content/excel-lab";
@@ -12,7 +13,7 @@ import { useApp } from "../AppProvider";
 export function ExcelShell({ children }: { children: ReactNode }) {
   const { p } = useApp();
   return (
-    <div className="min-h-screen text-slate-900" data-course="excel">
+    <div className="flex min-h-screen flex-col text-slate-900" data-course="excel">
       <GlobalNav />
       <LabBar
         width={1500}
@@ -27,7 +28,8 @@ export function ExcelShell({ children }: { children: ReactNode }) {
           { href: "/excel-lab/sandbox", label: p({ en: "Sandbox", ur: "Sandbox" }), icon: "grid" },
         ]}
       />
-      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto max-w-[1500px] px-3 py-4 sm:px-5">{children}</main>
+      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto w-full flex-1 max-w-[1500px] px-3 py-4 sm:px-5">{children}</main>
+      <Footer />
       <AmbientSkills course="excel" max={2} opacity={0.28} />
       <SathiPanel />
     </div>

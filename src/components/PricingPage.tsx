@@ -2,7 +2,8 @@
 import { Check, Minus } from "lucide-react";
 import { PLANS } from "@/config/plans";
 import { useApp } from "./AppProvider";
-import { PublicNav, Footer } from "./PublicNav";
+import { Footer } from "./Footer";
+import { PublicNav } from "./PublicNav";
 import { PricingCards } from "./PricingCards";
 
 export function PricingPage() {

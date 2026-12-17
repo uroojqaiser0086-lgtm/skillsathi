@@ -11,6 +11,7 @@ import { courseMeta } from "@/lib/courseMeta";
 import { lessonHref, masteryByModule, nextLesson, weakAreas } from "@/lib/path";
 import type { PublicCourse } from "@/lib/types";
 import { CONFIDENCE } from "@/services/courseChoiceService";
+import { ContactCard } from "./ContactLinks";
 import { useApp } from "./AppProvider";
 import { useSubmissions } from "./useSubmissions";
 import { AnnouncementsCard } from "./nav/AnnouncementBar";
@@ -315,6 +316,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
           </div>
         </section>
       </div>
+      <ContactCard />
     </div>
   );
 }

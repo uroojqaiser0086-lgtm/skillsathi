@@ -10,8 +10,9 @@ import type { courseOutline } from "@content/learn";
 import { countText } from "@/lib/plural";
 import type { Bi, PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
-import { ContactLinks } from "./ContactLinks";
-import { PublicNav, Footer } from "./PublicNav";
+import { ContactCard } from "./ContactLinks";
+import { Footer } from "./Footer";
+import { PublicNav } from "./PublicNav";
 import { PricingCards } from "./PricingCards";
 import { Ic, type IconName } from "./ds/Icon";
 import { CourseTile, LogoOrb, PlatformBadges, SimBadge, LevelPill } from "./ds/bits";
@@ -284,15 +285,7 @@ export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlin
         </section>
 
         {/* Contact */}
-        <section id="contact" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-6 sm:px-6" aria-labelledby="contact-h">
-          <div className="card flex flex-wrap items-center justify-between gap-x-10 gap-y-3 p-6 sm:p-8">
-            <div className="max-w-md">
-              <h2 id="contact-h" className="text-2xl font-bold">{p({ en: "Questions? Talk to us", ur: "Sawal hain? Hum se baat karein" })}</h2>
-              <p className="mt-1 text-muted">{p({ en: "Follow us on Instagram or send an email. We read every message.", ur: "Instagram par follow karein ya email bhejein. Hum har message parhte hain." })}</p>
-            </div>
-            <ContactLinks />
-          </div>
-        </section>
+        <ContactCard className="mx-auto max-w-6xl px-4 pb-6 sm:px-6" />
       </main>
       <Footer />
     </div>

@@ -230,7 +230,7 @@ export function JobDetail({ slug }: { slug: string }) {
         </div>
       </div>
       {/* Phones: keep Apply and Save in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] lg:hidden">
+      <div className="sticky bottom-[calc(61px+env(safe-area-inset-bottom))] z-30 -mx-4 mt-6 flex items-center gap-3 border-t border-slate-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] lg:hidden">
         <SaveButton slug={job.slug} size="lg" />
         {applied ? (
           <LinkButton href={`/freelance/proposals/${applied.id}`} className="flex-1">
