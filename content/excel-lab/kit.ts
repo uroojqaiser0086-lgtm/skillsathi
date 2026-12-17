@@ -55,6 +55,19 @@ export function answerBlock(sh: Sheet, col: string, row: number, labels: string[
   sh.cols = Math.max(sh.cols, c + 4);
 }
 
+/**
+ * Answer cell for exercises that use a filter. A filter hides whole rows (as in Excel), so an
+ * answer cell beside the table would vanish when its row is filtered out. Row 1 (the header row)
+ * is never hidden, so the label and answer cell go there.
+ */
+export function filterSafeAnswer(sh: Sheet, col: string, label: string, fmt?: Cell["fmt"]) {
+  const c = colIndex(col);
+  sh.cells[addr(0, c)] = { input: label, fmt: { ...LABEL } };
+  sh.cells[addr(0, c + 1)] = { input: "", fmt: { ...ANSWER, ...(fmt ?? {}) } };
+  sh.widths = { ...(sh.widths ?? {}), [c]: 260, [c + 1]: 130 };
+  sh.cols = Math.max(sh.cols, c + 4);
+}
+
 export const wbOf = (...sheets: Sheet[]): Workbook => ({ sheets, charts: [] });
 
 // ---------------------------------------------------------------- structural checks

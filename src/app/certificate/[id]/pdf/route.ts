@@ -1,6 +1,7 @@
 // GET /certificate/<id>/pdf: the course certificate as a PDF (same visibility as the page).
 import { certificatePdf, pdfResponse } from "@/lib/server/certPdf";
-import { courseMeta } from "@/lib/courseMeta";
+import { certKind, certWording } from "@/lib/certRule";
+import { learnFor } from "@content/learn";
 import { isSupabaseMode } from "@/lib/mode";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -19,11 +20,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     id: c.id,
     name: c.full_name,
     title: c.course_name.en,
-    line: "has completed every lesson of",
-    details: [`${c.lessons} lessons`, ...(c.score != null ? [`Average score ${c.score}%`] : [])],
+    ...(() => {
+      const w = certWording(certKind(c.issued_at), c.lessons, learnFor(c.course_slug)?.modules.reduce((a, m) => a + m.lessons.length, 0) ?? 0);
+      return { line: w.line, details: [...w.facts, ...(c.score != null ? [`Average score ${c.score}%`] : [])] };
+    })(),
     issuedAt: c.issued_at,
     verifyUrl: `${origin}/certificate/${c.id}`,
-    skills: courseMeta(c.course_slug).skills.map((x) => x.en),
   });
   return pdfResponse(bytes, `SkillSathi-certificate-${c.id.slice(0, 8)}.pdf`);
 }

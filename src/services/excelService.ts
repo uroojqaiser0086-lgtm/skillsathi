@@ -110,11 +110,14 @@ const safe = <T,>(fn: () => T, fallback: T): T => {
 export const getVariant = (userKey: string, ex: string) => safe(() => Number(localStorage.getItem(`xl-variant:${userKey}:${ex}`) ?? 0) || 0, 0);
 export const setVariant = (userKey: string, ex: string, v: number) => safe(() => localStorage.setItem(`xl-variant:${userKey}:${ex}`, String(v)), undefined);
 export type Draft = { wb: Workbook; insight: string; savedAt: string };
+/** Bump an exercise's number when its starting sheet layout changes, so an old draft isn't reopened. */
+const LAYOUT: Record<string, number> = { "xl-b4-sort": 2 };
+const draftKey = (userKey: string, ex: string, v: number) => `xl-draft:${userKey}:${ex}:${v}${LAYOUT[ex] ? `:L${LAYOUT[ex]}` : ""}`;
 export const loadDraft = (userKey: string, ex: string, v: number): Draft | null =>
   safe(() => {
-    const d = JSON.parse(localStorage.getItem(`xl-draft:${userKey}:${ex}:${v}`) ?? "null") as Draft | null;
+    const d = JSON.parse(localStorage.getItem(draftKey(userKey, ex, v)) ?? "null") as Draft | null;
     const wb = d ? sanitizeWorkbook(d.wb) : null;
     return d && wb ? { wb, insight: typeof d.insight === "string" ? d.insight.slice(0, 3000) : "", savedAt: d.savedAt } : null;
   }, null);
-export const saveDraft = (userKey: string, ex: string, v: number, d: Draft) => safe(() => localStorage.setItem(`xl-draft:${userKey}:${ex}:${v}`, JSON.stringify(d)), undefined);
-export const clearDraft = (userKey: string, ex: string, v: number) => safe(() => localStorage.removeItem(`xl-draft:${userKey}:${ex}:${v}`), undefined);
+export const saveDraft = (userKey: string, ex: string, v: number, d: Draft) => safe(() => localStorage.setItem(draftKey(userKey, ex, v), JSON.stringify(d)), undefined);
+export const clearDraft = (userKey: string, ex: string, v: number) => safe(() => localStorage.removeItem(draftKey(userKey, ex, v)), undefined);

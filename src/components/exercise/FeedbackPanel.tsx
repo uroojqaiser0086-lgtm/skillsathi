@@ -7,7 +7,7 @@ import { VERDICT_STYLE } from "../ui";
 const ICON = { correct: CheckCircle2, partly: AlertTriangle, incorrect: XCircle, unsure: CircleHelp };
 
 /** Shows the verdict, the exact mistakes, how to fix them, and any follow-up question. */
-export function FeedbackPanel({ result }: { result: GradeSuccess }) {
+export function FeedbackPanel({ result, written = true }: { result: GradeSuccess; written?: boolean }) {
   const { t, p } = useApp();
   const style = VERDICT_STYLE[result.verdict];
   const Icon = ICON[result.verdict];
@@ -23,13 +23,15 @@ export function FeedbackPanel({ result }: { result: GradeSuccess }) {
               <Zap className="h-4 w-4" aria-hidden /> +{result.xpAwarded} XP
             </span>
           )}
-          <span
-            className={`ss-tag ${result.source === "n8n" ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
-            data-testid="eval-source"
-          >
-            {result.source === "n8n" ? <Bot className="h-3.5 w-3.5" aria-hidden /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden />}
-            {result.source === "n8n" ? t("sourceAi") : t("sourceDemo")}
-          </span>
+          {written && (
+            <span
+              className={`ss-tag ${result.source === "n8n" ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
+              data-testid="eval-source"
+            >
+              {result.source === "n8n" ? <Bot className="h-3.5 w-3.5" aria-hidden /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden />}
+              {result.source === "n8n" ? t("sourceAi") : t("sourceDemo")}
+            </span>
+          )}
         </div>
       </div>
 

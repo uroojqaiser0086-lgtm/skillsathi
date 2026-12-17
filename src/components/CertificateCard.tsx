@@ -1,21 +1,22 @@
 "use client";
-// Shown on a course page. Locked until every lesson is done, then issues a shareable certificate.
+// Shown on a course page. Locked until every Learn lesson is done and every graded practice lesson
+// is passed (lib/certRule), then issues a shareable certificate.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Award, Loader2, Lock } from "lucide-react";
-import { courseCompletion } from "@/lib/path";
+import { useCertEligibility } from "./cert/useCertEligibility";
 import type { PublicCourse } from "@/lib/types";
 import { issueCertificate } from "@/services/leagueService";
 import { useApp } from "./AppProvider";
 
 export function CertificateCard({ course }: { course: PublicCourse }) {
-  const { p, progress } = useApp();
+  const { p } = useApp();
   const router = useRouter();
   const [busy, setBusy] = useState<false | "issue" | "write">(false);
   const [err, setErr] = useState<string | null>(null);
-  const cc = courseCompletion(course, progress);
-  const ready = cc.total > 0 && cc.done >= cc.total;
-  // The rule (issue_certificate): every graded practice lesson of the course is completed.
+  const el = useCertEligibility(course);
+  const cc = el.graded;
+  const ready = el.ready;
   const titles = course.modules.flatMap((m) => m.lessons.map((l) => l.title));
   const graded = { en: titles.map((x) => x.en).join(", "), ur: titles.map((x) => x.ur).join(", ") };
 
@@ -47,10 +48,10 @@ export function CertificateCard({ course }: { course: PublicCourse }) {
         <h2 className="font-extrabold">{p({ en: "Course certificate", ur: "Course certificate" })}</h2>
         <p className="text-sm text-muted">
           {ready
-            ? p({ en: "You completed every graded practice lesson. Claim a certificate you can share on LinkedIn or WhatsApp.", ur: "Aap ne har graded practice lesson mukammal kiya. Certificate lein aur LinkedIn ya WhatsApp par share karein." })
+            ? p({ en: "You finished every lesson and passed all the graded practice. Claim a certificate you can share on LinkedIn or WhatsApp.", ur: "Aap ne saare lessons mukammal kiye aur saari graded practice paas ki. Certificate lein aur LinkedIn ya WhatsApp par share karein." })
             : p({
-                en: `Unlocks when you complete all ${cc.total} graded practice ${cc.total === 1 ? "lesson" : "lessons"} (${graded.en}). ${cc.done} of ${cc.total} done. Learn lessons and lab exercises don't count towards this certificate.`,
-                ur: `Saare ${cc.total} graded practice lessons (${graded.ur}) mukammal karne par khulta hai. ${cc.total} mein se ${cc.done} ho gaye. Learn lessons aur lab exercises is certificate mein shamil nahi.`,
+                en: `Unlocks when you finish all ${el.learn.total} lessons (${el.learn.done} done) and pass all ${cc.total} graded practice ${cc.total === 1 ? "lesson" : "lessons"}: ${graded.en} (${cc.done} done). Lab exercises don't count towards this certificate.`,
+                ur: `Saare ${el.learn.total} lessons (${el.learn.done} ho gaye) mukammal karne aur saari ${cc.total} graded practice (${graded.ur}) paas karne par khulta hai (${cc.done} ho gayi). Lab exercises is certificate mein shamil nahi.`,
               })}
         </p>
         {err && <p className="mt-1 text-sm font-semibold text-coral-600">{err}</p>}

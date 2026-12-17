@@ -11,13 +11,19 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
-  const nextRaw = url.searchParams.get("next") ?? (type === "recovery" ? "/reset-password?mode=link" : "/dashboard");
+  const nextRaw = url.searchParams.get("next") ?? (type === "recovery" ? "/reset-password?mode=link" : "/onboarding");
   const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/dashboard";
   if (tokenHash && type && TYPES.includes(type)) {
     const sb = await createServerSupabase();
     const { error } = await sb.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL(next, url.origin));
+    if (!error) return NextResponse.redirect(new URL(type === "recovery" ? next : withVerified(next), url.origin));
   }
   if (type === "recovery") return NextResponse.redirect(new URL("/reset-password?error=link", url.origin));
-  return NextResponse.redirect(new URL("/login?error=" + encodeURIComponent("The link is invalid or expired. Please try again."), url.origin));
+  // expired, already used or broken sign-up link: the login page explains and offers a new email
+  return NextResponse.redirect(new URL("/login?error=verify", url.origin));
+}
+
+/** After a sign-up confirmation, tell the next page so it can say "Email verified". */
+function withVerified(next: string) {
+  return next + (next.includes("?") ? "&" : "?") + "verified=1";
 }

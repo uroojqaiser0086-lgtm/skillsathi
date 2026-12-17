@@ -6,10 +6,10 @@ import { useFormStatus } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useApp } from "../AppProvider";
 
-export function ConfirmSubmit({ children, confirm, className = "btn btn-ghost btn-sm", testId }: { children: React.ReactNode; confirm?: string; className?: string; testId?: string }) {
+export function ConfirmSubmit({ children, confirm, className = "btn btn-ghost btn-sm", testId, name, value }: { children: React.ReactNode; confirm?: string; className?: string; testId?: string; name?: string; value?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={className} data-testid={testId} onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
+    <button type="submit" name={name} value={value} disabled={pending} className={className} data-testid={testId} onClick={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
       {pending ? "Saving…" : children}
     </button>
   );

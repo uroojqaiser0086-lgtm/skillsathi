@@ -221,19 +221,21 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
         <p className="eyebrow" data-testid="question-counter">
           {t("question")} {i + 1} {t("of")} {exercises.length} · {p(TYPE_LABEL[ex.type])}
         </p>
-        <span
-          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold ${ex.aiMarked ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
-          title={ex.aiMarked ? t("sourceAi") : t("sourceDemo")}
-        >
-          {ex.aiMarked ? <Bot className="h-3.5 w-3.5" aria-hidden /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden />}
-          {ex.aiMarked ? t("aiBadge") : t("demoBadge")}
-        </span>
+        {/* a marking label only on written answers; choices and numbers are checked exactly */}
+        {(ex.checkType === "rubric" || ex.checkType === "formula") && (
+          <span
+            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold ${ex.aiMarked ? "bg-iris-100 text-iris-700" : "bg-sand text-muted"}`}
+            title={ex.aiMarked ? t("sourceAi") : t("sourceDemo")}
+          >
+            {ex.aiMarked ? <Bot className="h-3.5 w-3.5" aria-hidden /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden />}
+            {ex.aiMarked ? t("aiBadge") : t("demoBadge")}
+          </span>
+        )}
       </div>
 
       <div className="card pop-in mt-3 !rounded-[22px] p-5 sm:p-7" key={ex.id} data-course={courseIdOf(course.slug) ?? undefined}>
         <div className="float-right -mr-2 -mt-3 ml-3 hidden h-24 w-24 sm:block"><SathiMascot course={courseIdOf(course.slug)} size={96} pose="explain" /></div>
-        {ex.scenario && <p className="mb-3 rounded-[12px] border border-line bg-sand p-3 text-sm leading-relaxed">{p(ex.scenario)}</p>}
-        {(gym ? gym.sheetOf[ex.id] : lesson.sheet) && (ex.checkType === "formula" || ex.checkType === "number") && (
+        {(gym ? gym.sheetOf[ex.id] : lesson.sheet) && usesSheet(ex) && (
           <details className="mb-4" open>
             <summary className="cursor-pointer text-sm font-bold text-jade-700">{t("sampleSheet")}</summary>
             <div className="mt-2">
@@ -241,6 +243,8 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
             </div>
           </details>
         )}
+        {/* the note comes after the sheet, so "the sample sheet above" is true */}
+        {ex.scenario && <p className="mb-3 rounded-[12px] border border-line bg-sand p-3 text-sm leading-relaxed">{p(ex.scenario)}</p>}
         <h1 className="text-xl font-bold leading-snug sm:text-2xl" data-testid="question-text">
           {p(ex.question)}
         </h1>
@@ -280,7 +284,7 @@ export function Practice({ bundle, gym }: { bundle: LessonBundleClient; gym?: Gy
 
         {success && (
           <div className="mt-5">
-            <FeedbackPanel result={success} />
+            <FeedbackPanel result={success} written={ex.checkType === "rubric" || ex.checkType === "formula"} />
             {success.verdict === "unsure" && success.follow && (
               <div className="mt-4">
                 <label className="block">
@@ -370,4 +374,10 @@ function ConfettiOnce() {
     confetti();
   }, []);
   return null;
+}
+
+/** Questions that work on the lesson's sample sheet: formula and number answers, and any question that mentions the sheet. */
+export function usesSheet(ex: { checkType: string; question: { en: string }; scenario?: { en: string } | null }): boolean {
+  if (ex.checkType === "formula" || ex.checkType === "number") return true;
+  return /\bsheet\b/i.test(ex.question.en) || /\bsheet\b/i.test(ex.scenario?.en ?? "");
 }

@@ -5,15 +5,13 @@ import { NextResponse } from "next/server";
 import { getRequestUser } from "@/lib/server/auth";
 import { n8nUrl } from "@/lib/server/n8nAuth";
 import { createAdminSupabase } from "@/lib/supabase/server";
+import { certKind, certShareText } from "@/lib/certRule";
 
 type Share = { linkedin: string; whatsapp: string; source: "n8n" | "template" };
 
-function template(name: string, course: string, lessons: number, score: number | null): Share {
-  return {
-    linkedin: `I just finished ${course} on SkillSathi: ${lessons} short lessons with AI feedback on my answers${score != null ? `, with an average score of ${score}%` : ""}. Small steps, real skills. #SkillSathi #LearningInPakistan`,
-    whatsapp: `${name.split(" ")[0]} ne SkillSathi par ${course} mukammal kar liya! ${lessons} lessons, AI feedback ke saath. 🎉`,
-    source: "template",
-  };
+// Worded by the certificate rule (lib/certRule) so it never claims more than the certificate does.
+function template(name: string, course: string, lessons: number, score: number | null, issuedAt: string): Share {
+  return { ...certShareText(certKind(issuedAt), name.split(" ")[0], course, lessons, score), source: "template" };
 }
 
 export async function POST(req: Request) {
@@ -24,7 +22,7 @@ export async function POST(req: Request) {
   const { id } = (await req.json().catch(() => ({}))) as { id?: string };
   if (!id) return NextResponse.json({ error: "Missing certificate id" }, { status: 400 });
 
-  const { data: cert } = await admin.from("certificates").select("id, user_id, full_name, score, share_text, course_id").eq("id", id).maybeSingle();
+  const { data: cert } = await admin.from("certificates").select("id, user_id, full_name, score, share_text, course_id, issued_at").eq("id", id).maybeSingle();
   if (!cert || cert.user_id !== user.id) return NextResponse.json({ error: "Certificate not found" }, { status: 404 });
   if (cert.share_text) return NextResponse.json({ ok: true, share: cert.share_text });
 
@@ -32,7 +30,7 @@ export async function POST(req: Request) {
   const courseName = (course?.name as { en: string } | undefined)?.en ?? "a SkillSathi course";
   const { count: lessons } = await admin.from("lessons").select("id, modules!inner(course_id)", { count: "exact", head: true }).eq("modules.course_id", cert.course_id);
 
-  let share: Share = template(cert.full_name, courseName, lessons ?? 0, cert.score);
+  let share: Share = template(cert.full_name, courseName, lessons ?? 0, cert.score, cert.issued_at);
   const url = n8nUrl("N8N_SHARE_URL", "skillsathi-share");
   const key = process.env.N8N_API_KEY;
   if (url && key) {
@@ -40,7 +38,7 @@ export async function POST(req: Request) {
       const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Api-Key": key },
-        body: JSON.stringify({ name: cert.full_name, course: courseName, score: cert.score, lessons: lessons ?? 0 }),
+        body: JSON.stringify({ name: cert.full_name, course: courseName, score: cert.score, lessons: lessons ?? 0, achievement: certKind(cert.issued_at) === "full" ? "completed every lesson and passed the graded practice" : "passed the graded practice lessons only (do not say they finished or completed the course)" }),
         signal: AbortSignal.timeout(25_000),
       });
       const j = (await r.json().catch(() => null)) as { linkedin?: unknown; whatsapp?: unknown } | null;

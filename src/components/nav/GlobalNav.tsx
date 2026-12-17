@@ -4,7 +4,7 @@
 // language, motion, light/dark, Ask Sathi and the profile menu. Phones get a compact top bar and a
 // bottom tab bar (Home, Courses, My learning, Journey, Labs). Every destination from before is kept.
 import Link from "next/link";
-import { AnnouncementBar, SuspendedNotice } from "./AnnouncementBar";
+import { AnnouncementBar, AnnouncementBell, SuspendedNotice } from "./AnnouncementBar";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Bi } from "@/lib/types";
@@ -166,6 +166,7 @@ export function GlobalNav() {
             <button type="button" onClick={toggleMode} className="ss-iconbtn focus-ring max-[400px]:hidden" aria-label={dark ? p({ en: "Switch to light mode", ur: "Roshan mode" }) : p({ en: "Switch to dark mode", ur: "Andhera mode" })} title={appearance.mode === "system" ? p({ en: "Following your system setting", ur: "System ke mutabiq" }) : undefined} data-testid="gnav-mode">
               <Ic name={dark ? "sun" : "moon"} />
             </button>
+            <AnnouncementBell />
             <button type="button" onClick={() => openSathi()} className="btn btn-primary btn-sm !min-h-[40px] !px-3" data-testid="gnav-ask-sathi">
               <Ic name="chat" className="h-4 w-4" /> <span className="hidden sm:inline">{p({ en: "Ask Sathi", ur: "Sathi se poochein" })}</span>
               <span className="sr-only sm:hidden">{p({ en: "Ask Sathi", ur: "Sathi se poochein" })}</span>

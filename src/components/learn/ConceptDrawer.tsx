@@ -2,6 +2,7 @@
 // "Learn this concept": a floating button on practical activities that opens a reference drawer
 // with the matching Learn lesson(s). The drawer sits on top of the workspace, so nothing the
 // learner has typed is lost; the full lesson opens in a new tab.
+import { createPortal } from "react-dom";
 import { FeatureGate } from "../FeatureGate";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -80,14 +81,33 @@ function ConceptDrawerInner({ exerciseId, tags = [] }: { exerciseId: string; tag
   }, [exerciseId, tags, learnVersion, focus]); // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(0);
+  // The workspace header has <span id="concept-slot">; it can appear after the workspace loads.
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    let tries = 0;
+    const find = () => {
+      const el = document.getElementById("concept-slot");
+      if (el) return setSlot(el);
+      if (++tries < 40) t = window.setTimeout(find, 250);
+    };
+    let t = window.setTimeout(find, 0);
+    return () => window.clearTimeout(t);
+  }, [exerciseId]);
   if (!items.length) return null;
   const cur = items[Math.min(sel, items.length - 1)];
   const l = cur.lesson;
   return (
     <>
-      <button type="button" onClick={() => { setSel(0); setOpen(true); }} title={focus.length ? p({ en: `Review: ${focus[0].lesson.title.en}`, ur: `Dobara parhein: ${focus[0].lesson.title.ur}` }) : p({ en: "Learn this concept", ur: "Yeh concept seekhein" })} className={`fixed left-0 top-1/2 z-40 inline-flex max-w-[60vw] -translate-y-1/2 items-center gap-2 rounded-r-xl py-2.5 pl-2 pr-3 text-sm font-bold shadow-lg sm:max-w-[16rem] ${focus.length ? "animate-pulse bg-gold-400 text-ink hover:bg-gold-300" : "bg-jade-700 text-white hover:bg-jade-800"}`} data-testid="concept-open">
-        <BookOpen className="h-4 w-4 shrink-0" aria-hidden /> <span className="sr-only truncate sm:not-sr-only">{focus.length ? p({ en: `Review: ${focus[0].lesson.title.en}`, ur: `Dobara parhein: ${focus[0].lesson.title.ur}` }) : p({ en: "Learn this concept", ur: "Yeh concept seekhein" })}</span>
-      </button>
+      {(() => {
+        const btn = (
+          <button type="button" onClick={() => { setSel(0); setOpen(true); }} title={focus.length ? p({ en: `Review: ${focus[0].lesson.title.en}`, ur: `Dobara parhein: ${focus[0].lesson.title.ur}` }) : p({ en: "Learn this concept", ur: "Yeh concept seekhein" })} data-testid="concept-open"
+            className={`inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold ${slot ? "" : "fixed bottom-4 left-3 z-40 shadow-lg"} ${focus.length ? "bg-gold-400 text-ink hover:bg-gold-300" : "bg-jade-700 text-white hover:bg-jade-800"}`}>
+            <BookOpen className="h-4 w-4 shrink-0" aria-hidden /> <span className={slot ? "truncate" : "sr-only"}>{focus.length ? p({ en: `Review: ${focus[0].lesson.title.en}`, ur: `Dobara parhein: ${focus[0].lesson.title.ur}` }) : p({ en: "Learn this concept", ur: "Yeh concept seekhein" })}</span>
+          </button>
+        );
+        // In the lab's header when it has a slot (never on top of the grid or canvas).
+        return slot ? createPortal(btn, slot) : btn;
+      })()}
       {open && (
         <div className="fixed inset-0 z-50 flex justify-start" role="dialog" aria-modal="true" aria-label={p({ en: "Concept reference", ur: "Concept reference" })}>
           <button className="absolute inset-0 bg-black/30" aria-label={p({ en: "Close", ur: "Band karein" })} onClick={() => setOpen(false)} />

@@ -3,6 +3,7 @@
 // expanding four-path course rail, a Learn → Practise → Simulate → Prove stepper, who it's for,
 // what you get, a journey teaser, pricing and a closing call to action. Course names, counts and
 // modules are the real catalogue; the small mock-ups are labelled as examples.
+import { FloatingDecor } from "./ds/FloatingDecor";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { courseOutline } from "@content/learn";
@@ -67,7 +68,8 @@ export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlin
       <PublicNav />
       <main id="main" tabIndex={-1} className="relative z-[1] flex-1">
         {/* Hero */}
-        <section className="ss-hero relative overflow-hidden">
+        <section className="ss-hero relative isolate overflow-hidden">
+          <FloatingDecor variant="sky" count={8} />
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <p className="eyebrow inline-flex items-center gap-2 !text-gold-700">

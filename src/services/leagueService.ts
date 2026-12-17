@@ -22,7 +22,9 @@ export async function weeklyLeaderboard(): Promise<LeaderRow[]> {
 /** Issues (or returns) the certificate for a finished course. Returns its id. */
 export async function issueCertificate(courseId: string): Promise<string> {
   if (!isSupabaseMode) throw new Error("Certificates need an online account (Supabase).");
-  const { data, error } = await browserSupabase().rpc("issue_certificate", { p_course_id: courseId });
-  if (error) throw new Error(error.message);
-  return data as string;
+  // through the server, which also checks the Learn lessons (lib/certRule)
+  const r = await fetch("/api/certificate/issue", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ courseId }) });
+  const j = (await r.json().catch(() => ({}))) as { id?: string; error?: string };
+  if (!r.ok || !j.id) throw new Error(j.error ?? "Couldn't issue the certificate. Please try again.");
+  return j.id;
 }

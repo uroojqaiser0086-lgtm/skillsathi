@@ -102,9 +102,26 @@ export type FormulaSpec = {
   absolute?: { sheet?: string; cell: string }[];
   tol?: number;
   allowText?: boolean;
+  /**
+   * Cells this formula builds on that are marked by their own tasks (e.g. F4 = F2/F3 builds on F2
+   * and F3). For this check they are set to their correct value for the data, so a mistake in F3
+   * (such as a typed number) is reported on F3 only and never fails a correct F4.
+   */
+  inputs?: { cell: string; value: (wb: Workbook) => number }[];
 };
 
-export function checkFormula(wb: Workbook, s: FormulaSpec): TaskResult {
+/** A copy of the workbook with each input cell holding its correct value for that workbook's data. */
+function withInputs(wb: Workbook, sheet: string, inputs: FormulaSpec["inputs"]): Workbook {
+  if (!inputs?.length) return wb;
+  const sheets = wb.sheets.map((sh) => (sh.name.toLowerCase() === sheet.toLowerCase() ? { ...sh, cells: { ...sh.cells } } : sh));
+  const sh = sheets.find((x) => x.name.toLowerCase() === sheet.toLowerCase());
+  if (!sh) return wb;
+  for (const i of inputs) sh.cells[i.cell] = { ...(sh.cells[i.cell] ?? {}), input: String(i.value(wb)) };
+  return { ...wb, sheets };
+}
+
+export function checkFormula(learnerWb: Workbook, s: FormulaSpec): TaskResult {
+  const wb = withInputs(learnerWb, s.sheet, s.inputs);
   const input = cellInput(wb, s.sheet, s.cell);
   if (!input) return fail("empty", bi(`${s.cell} is empty. Type a formula there, starting with =.`, `${s.cell} khaali hai. Wahan = se shuru karke formula likhein.`));
   if (!input.startsWith("=")) return fail("not_formula", bi(`${s.cell} has a typed value. This task needs a formula that calculates it, so it still works when the data changes.`, `${s.cell} mein value type ki gayi hai. Is task mein formula chahiye jo khud calculate kare, taake data badalne par bhi sahi rahe.`));
@@ -128,7 +145,7 @@ export function checkFormula(wb: Workbook, s: FormulaSpec): TaskResult {
     if (!hit || !hit.abs[0] || !hit.abs[1]) return fail("absolute_reference", bi(`Right answer, but lock ${a.cell} with dollar signs ($${a.cell.replace(/(\d)/, "$$$1")}) so it doesn't move when the formula is copied.`, `Jawab sahi hai, magar ${a.cell} ko dollar signs se lock karein taake copy karne par yeh na hile.`), { got: show(got) });
   }
   // hardcoding / wrong-reference test
-  const alt = perturb(wb, s.sources, `${s.sheet}!${s.cell}`);
+  const alt = withInputs(perturb(wb, s.sources, `${s.sheet}!${s.cell}`), s.sheet, s.inputs);
   const altCalc = new Calc(alt);
   const got2 = cellValue(alt, s.sheet, s.cell, altCalc);
   const want2 = s.expect(alt, altCalc);
@@ -224,6 +241,8 @@ export type ColumnSpec = {
   sources: { sheet: string; range: string }[];
   absolute?: { sheet?: string; cell: string }[];
   tol?: number;
+  /** cells each row builds on that other tasks mark (see FormulaSpec.inputs) */
+  inputsRow?: (row: number) => NonNullable<FormulaSpec["inputs"]>;
 };
 
 /** A formula filled down a whole column: every row must be a formula with the right value. */
@@ -231,7 +250,7 @@ export function checkColumn(wb: Workbook, s: ColumnSpec): TaskResult {
   let done = 0;
   for (let r = s.r1; r <= s.r2; r++) {
     const a = `${s.col}${r}`;
-    const res = checkFormula(wb, { sheet: s.sheet, cell: a, fns: s.fns, anyOf: s.anyOf, sources: s.sources, absolute: s.absolute, tol: s.tol, expect: (w, c) => s.expectRow(w, c, r) });
+    const res = checkFormula(wb, { sheet: s.sheet, cell: a, fns: s.fns, anyOf: s.anyOf, sources: s.sources, absolute: s.absolute, tol: s.tol, inputs: s.inputsRow?.(r), expect: (w, c) => s.expectRow(w, c, r) });
     if (!res.ok) {
       const total = s.r2 - s.r1 + 1;
       const partial = done / total;

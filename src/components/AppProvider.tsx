@@ -116,13 +116,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         } catch {}
         // The profile's saved appearance wins over this browser's copy (cross-device consistency);
         // with neither, the admin's default theme applies.
-        if (!pr?.preferences?.theme && !hasLocal && defaultTheme !== "original") {
-          const a = { ...readLocalAppearance(), theme: defaultTheme as Appearance["theme"] };
-          setAppearanceState(a);
-          applyAppearance(a, false);
-        }
-        if (pr?.preferences?.theme || pr?.preferences?.mode) {
-          const a = { ...readLocalAppearance(), ...(pr.preferences.theme ? { theme: pr.preferences.theme as Appearance["theme"] } : {}), ...(pr.preferences.mode ? { mode: pr.preferences.mode } : {}) };
+        // Only light/dark is a choice now; a saved decorative theme falls back to the SkillSathi palette.
+        void hasLocal;
+        if (pr?.preferences?.mode) {
+          const a = { ...readLocalAppearance(), mode: pr.preferences.mode };
           setAppearanceState(a);
           applyAppearance(a);
         }

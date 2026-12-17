@@ -5,7 +5,6 @@ import { xpFor, type XpValues } from "@/lib/adminConfig";
 import { revalidatePath } from "next/cache";
 import { audit, requireAdmin } from "@/lib/server/adminGuard";
 import { clearSettingsCache } from "@/lib/server/settings";
-import { THEMES } from "@/lib/themes";
 import { SCORE_BY_VERDICT, XP_BY_VERDICT, type Verdict } from "@/config/scoring";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -88,27 +87,64 @@ export async function setSwitch(fd: FormData) {
   await putSetting(key, str(fd, "on") === "1");
 }
 
-export async function setDefaultTheme(fd: FormData) {
-  const theme = str(fd, "theme");
-  if (!THEMES.some((t) => t.id === theme)) return;
-  await putSetting("default_theme", theme);
+/** A datetime-local value typed by the admin is Pakistan time. */
+const pkTime = (v: string) => {
+  if (!v) return null;
+  const withZone = /T\d\d:\d\d$/.test(v) ? `${v}:00+05:00` : /T\d\d:\d\d:\d\d$/.test(v) ? `${v}+05:00` : v;
+  const t = Date.parse(withZone);
+  return Number.isNaN(t) ? null : new Date(t).toISOString();
+};
+
+/** Fields shared by create and edit. Untranslated Roman Urdu falls back to the English text. */
+function announcementFields(fd: FormData) {
+  const titleEn = str(fd, "title_en", 120), bodyEn = str(fd, "body_en", 400);
+  if (!titleEn || !bodyEn) return null;
+  return {
+    title: { en: titleEn, ur: str(fd, "title_ur", 120) || titleEn },
+    body: { en: bodyEn, ur: str(fd, "body_ur", 400) || bodyEn },
+    tone: ["info", "success", "warning"].includes(str(fd, "tone")) ? str(fd, "tone") : "info",
+    priority: str(fd, "priority") === "important" ? "important" : "normal",
+    audience: SLUG.test(str(fd, "audience")) ? str(fd, "audience") : "all",
+    starts_at: pkTime(str(fd, "starts_at")) ?? new Date().toISOString(),
+    ends_at: pkTime(str(fd, "ends_at")),
+    updated_at: new Date().toISOString(),
+  };
 }
 
 export async function createAnnouncement(fd: FormData) {
   const ctx = await requireAdmin();
   if (!ctx) return;
-  const titleEn = str(fd, "title_en", 120), bodyEn = str(fd, "body_en", 400);
-  if (!titleEn || !bodyEn) return;
-  const tone = ["info", "success", "warning"].includes(str(fd, "tone")) ? str(fd, "tone") : "info";
-  const audience = SLUG.test(str(fd, "audience")) ? str(fd, "audience") : "all";
-  const ends = str(fd, "ends_at");
-  const endsAt = ends && !Number.isNaN(Date.parse(ends)) ? new Date(ends).toISOString() : null;
+  const f = announcementFields(fd);
+  if (!f) return;
+  const status = str(fd, "status") === "draft" ? "draft" : "published";
   const { data } = await ctx.db
     .from("announcements")
-    .insert({ title: { en: titleEn, ur: str(fd, "title_ur", 120) || titleEn }, body: { en: bodyEn, ur: str(fd, "body_ur", 400) || bodyEn }, tone, audience, ends_at: endsAt, created_by: ctx.adminId })
+    .insert({ ...f, status, active: true, created_by: ctx.adminId })
     .select("id")
     .single();
-  await audit(ctx, "announcement.create", "announcement", data?.id ?? null, { title: titleEn, tone, audience, endsAt });
+  await audit(ctx, "announcement.create", "announcement", data?.id ?? null, { title: f.title.en, status, priority: f.priority, audience: f.audience, startsAt: f.starts_at, endsAt: f.ends_at });
+  done();
+}
+
+export async function updateAnnouncement(fd: FormData) {
+  const ctx = await requireAdmin();
+  const id = str(fd, "id");
+  if (!ctx || !UUID.test(id)) return;
+  const f = announcementFields(fd);
+  if (!f) return;
+  await ctx.db.from("announcements").update(f).eq("id", id);
+  await audit(ctx, "announcement.edit", "announcement", id, { title: f.title.en, priority: f.priority, audience: f.audience });
+  done();
+}
+
+/** Publish a draft, archive, or restore an archived announcement. */
+export async function setAnnouncementStatus(fd: FormData) {
+  const ctx = await requireAdmin();
+  const id = str(fd, "id");
+  const status = str(fd, "status");
+  if (!ctx || !UUID.test(id) || !["draft", "published", "archived"].includes(status)) return;
+  await ctx.db.from("announcements").update({ status, active: status === "published", updated_at: new Date().toISOString() }).eq("id", id);
+  await audit(ctx, `announcement.${status === "published" ? "publish" : status === "archived" ? "archive" : "draft"}`, "announcement", id);
   done();
 }
 

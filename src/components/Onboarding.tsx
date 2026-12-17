@@ -2,13 +2,13 @@
 // Onboarding after sign-up: your name, which courses you want (loaded from the database), how
 // confident you feel in each, then optional personalisation (language, look, goals). Confidence
 // only personalises suggestions: it never awards XP, mastery or completion.
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { DAILY_GOAL_OPTIONS, DEFAULT_DAILY_GOAL } from "@/config/scoring";
 import { GOALS } from "@/lib/goals";
 import { courseMeta, DIFFICULTY } from "@/lib/courseMeta";
-import { MODES, THEMES } from "@/lib/themes";
+import { MODES } from "@/lib/themes";
 import type { Confidence, Lang, Profile, PublicCourse } from "@/lib/types";
 import * as authService from "@/services/authService";
 import { fetchCourses } from "@/services/courseClient";
@@ -25,6 +25,7 @@ const LEVEL_FROM: Record<Confidence, Profile["skillLevel"]> = { beginner: "begin
 export function Onboarding() {
   const { t, p, profile, stats, setLang, lang, refresh, appearance, setAppearance, savePreferences } = useApp();
   const router = useRouter();
+  const verified = useSearchParams().get("verified") === "1";
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [courses, setCourses] = useState<PublicCourse[] | null>(null);
@@ -89,6 +90,11 @@ export function Onboarding() {
           ))}
         </div>
 
+        {verified && step === 0 && (
+          <p role="status" className="mt-6 flex items-center gap-2 rounded-xl bg-jade-50 p-3 text-sm font-semibold text-jade-700" data-testid="email-verified">
+            <Check className="h-4 w-4 shrink-0" aria-hidden /> {p({ en: "Your email is verified. Welcome to SkillSathi!", ur: "Aap ki email verify ho gayi. SkillSathi mein khush aamdeed!" })}
+          </p>
+        )}
         <div className="card mt-6 p-6 sm:p-8" data-testid={`onb-${STEPS[step]}`}>
           {step === 0 && (
             <div className="pop-in flex flex-col items-center text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
@@ -185,15 +191,7 @@ export function Onboarding() {
                 </div>
               </section>
               <section>
-                <h2 className="font-extrabold">{p({ en: "Look and feel", ur: "Andaaz" })}</h2>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {THEMES.map((th) => (
-                    <button key={th.id} type="button" aria-pressed={appearance.theme === th.id} onClick={() => setAppearance({ theme: th.id })} className={`focus-ring rounded-xl border-2 p-2.5 text-left text-sm font-bold ${appearance.theme === th.id ? "border-jade-500" : "border-line"}`}>
-                      <span className="mb-1.5 flex h-4 overflow-hidden rounded">{th.swatch.map((c) => <span key={c} className="flex-1" style={{ background: c }} />)}</span>
-                      {p(th.name)}
-                    </button>
-                  ))}
-                </div>
+                <h2 className="font-extrabold">{p({ en: "Light or dark", ur: "Roshan ya andhera" })}</h2>
                 <div className="mt-2 flex gap-2">
                   {MODES.map((m) => (
                     <button key={m.id} type="button" aria-pressed={appearance.mode === m.id} onClick={() => setAppearance({ mode: m.id })} className={`focus-ring rounded-lg border-2 px-3 py-1.5 text-sm font-bold ${appearance.mode === m.id ? "border-jade-500 bg-jade-50" : "border-line"}`}>{p(m.name)}</button>

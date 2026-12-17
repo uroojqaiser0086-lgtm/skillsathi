@@ -24,7 +24,7 @@ function exToPublic(e: ExerciseDef, i: number): PublicExercise {
     options: e.options ?? null,
     placeholder: e.placeholder ?? null,
     difficulty: e.difficulty,
-    aiMarked: willUseAi(e.slug),
+    aiMarked: willUseAi(e.slug, e.checkType),
     sequence: i + 1,
   };
 }
@@ -116,7 +116,7 @@ async function dbCourses(slug?: string, withExercises = false): Promise<PublicCo
         placeholder: e.meta?.placeholder ?? null,
         options: e.options,
         difficulty: e.difficulty,
-        aiMarked: willUseAi(e.slug),
+        aiMarked: willUseAi(e.slug, e.check_type),
         sequence: e.sequence,
       });
       exByLesson.set(e.lesson_id, list);

@@ -15,6 +15,12 @@ export const WEEKLY_XP = 60;
 export const weekIndex = (now = Date.now()) => Math.floor(pkDayIndex(now) / 7);
 const POOL = ACTIVITIES.filter((a) => a.kind === "challenge" || (a.lab === "cross" && a.kind === "lesson"));
 
+/** "Challenge: scope creep" -> "scope creep", so the weekly title doesn't say "challenge" twice. */
+export function bareTitle(t: string): string {
+  const out = t.replace(/^\s*(?:weekly\s+)?challenge\s*[:\-–]\s*/i, "").replace(/^\s*hafta\s+war\s+challenge\s*[:\-–]\s*/i, "");
+  return out ? out.charAt(0).toUpperCase() + out.slice(1) : t;
+}
+
 export function weeklyActivity(week: number): Activity {
   const base = POOL[((week % POOL.length) + POOL.length) % POOL.length];
   return {
@@ -22,7 +28,7 @@ export function weeklyActivity(week: number): Activity {
     id: `wk-${week}`,
     code: `W${week + 1}`,
     kind: "challenge",
-    title: { en: `Weekly challenge: ${base.title.en}`, ur: `Hafta war challenge: ${base.title.ur}` },
+    title: { en: `Weekly challenge: ${bareTitle(base.title.en)}`, ur: `Hafta war challenge: ${bareTitle(base.title.ur)}` },
     xp: WEEKLY_XP,
     prereq: [],
   };
