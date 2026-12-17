@@ -3,6 +3,7 @@
 // 2D list fallback), Focus / Show whole path, a World picker (front-end only, saved in this browser,
 // unlocked by the learner's real XP; locked worlds can be previewed) and the list of real steps.
 // When saved progress has moved on since the last visit, the city plays the completion animation.
+import { FloatingDecor } from "../ds/FloatingDecor";
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -162,7 +163,7 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
   };
   const previewW = preview ? WORLDS.find((x) => x.id === preview) : null;
 
-  /** Select a step: the camera flies there and mini Sathi hops along the road. Nothing opens. */
+  /** Select a step: the camera flies there; Sathi stays at the real checkpoint. Nothing opens. */
   const choose = (i: number) => {
     if (i === selected) return open(i);
     setSelected(i);
@@ -192,17 +193,18 @@ export function JourneyView({ courses }: { courses: PublicCourse[] }) {
 
   return (
     <div className="ss-journey mx-auto max-w-[1300px]" data-course={cid}>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-4 lg:mb-3 lg:flex-nowrap lg:items-center">
+      <header className="relative isolate mb-4 flex flex-wrap items-end justify-between gap-4 lg:mb-3 lg:flex-nowrap lg:items-center">
+        <FloatingDecor variant="course" course={cid} count={5} tone="text-[var(--cc)]" />
         <div>
           <p className="eyebrow flex items-center gap-2 lg:hidden"><Ic name="journey" className="h-4 w-4 text-[var(--cc)]" /> {p({ en: "Learning journey", ur: "Seekhne ka safar" })}</p>
           <h1 className="mt-1 text-[clamp(1.8rem,3.4vw,2.6rem)] font-bold leading-tight lg:mt-0 lg:truncate lg:text-[1.7rem]">{course ? p(course.name) : ""}</h1>
           <p className="mt-1 text-muted lg:mt-0 lg:text-sm">{steps ? p({ en: `${done} of ${steps.length} checkpoints done`, ur: `${steps.length} mein se ${done} checkpoints mukammal` }) : "…"}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           {/* compact "Next step" card up here, so the step list beside the map has room */}
-          <div className="card flex min-w-0 items-center gap-2 !rounded-[16px] py-1 pl-1 pr-2.5" data-testid="journey-next">
+          <div className="card flex min-w-0 max-w-full items-center gap-2 !rounded-[16px] py-1 pl-1 pr-2.5 max-sm:w-full" data-testid="journey-next">
             <span className="h-[64px] w-[64px] shrink-0"><SathiMascot course={cid} size={64} greet /></span>
-            <div className="min-w-0 max-w-[230px]">
+            <div className="min-w-0 max-w-[230px] flex-1">
               <p className="eyebrow !text-[10px]">{p({ en: "Next step", ur: "Agla qadam" })}</p>
               <p className="truncate text-sm font-bold" title={steps && nextIdx >= 0 ? steps[nextIdx].title : undefined}>{steps && nextIdx >= 0 ? steps[nextIdx].title : p({ en: "All checkpoints done!", ur: "Saare checkpoints mukammal!" })}</p>
             </div>

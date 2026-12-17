@@ -530,12 +530,9 @@ function journey(el, opts) {
   const S = buildSathi(); const carrier = new THREE.Group(); carrier.add(S.root); carrier.scale.setScalar(.78); world.add(carrier); buildAccessories(S, course, { compact: true }); const SA = sathiAnimator(S);
   S.root.traverse(o => { if (o.isMesh) o.castShadow = true; }); S.shadow.visible = false;
   const sathiSpot = i => { const tg = curve.getTangentAt(uAt[i]); const side = new THREE.Vector3().crossVectors(tg, UPV).normalize(); return pos[i].clone().addScaledVector(side, 1.15).setY(.67); };
-  let walk = null, roadWalk = null, carrierI = -1; { const c = curIdx(); carrierI = c >= 0 ? c : items.length - 1; carrier.position.copy(sathiSpot(carrierI)); }
+  let walk = null, roadWalk = null, carrierI = -1, idleAt = performance.now() / 1000 + 6; { const c = curIdx(); carrierI = c >= 0 ? c : items.length - 1; carrier.position.copy(sathiSpot(carrierI)); }
   const spotAtU = u => { const tg = curve.getTangentAt(u); const side = new THREE.Vector3().crossVectors(tg, UPV).normalize(); return curve.getPointAt(u).addScaledVector(side, 1.15).setY(.67); };
-  // mini Sathi hops along the road to a checkpoint (selection only; progress stays as it is)
-  const walkTo = i => { if (i < 0 || i === carrierI) return; const u0 = uAt[carrierI] ?? uAt[0], u1 = uAt[i]; carrierI = i; walk = null;
-    if (REDUCED) { carrier.position.copy(sathiSpot(i)); return; }
-    roadWalk = { u0, u1, s: performance.now() / 1000 + .15, d: Math.min(2.6, .7 + Math.abs(u1 - u0) * 5) }; };
+  // Sathi only moves when real progress moves (update() below); choosing a step moves the camera.
 
   /* ---------- zone labels (pill with state icon) ---------- */
   const labelEls = levels.map(l => { const d = document.createElement("div"); d.className = "j-label city"; opts.labels.appendChild(d);
@@ -564,7 +561,7 @@ function journey(el, opts) {
   const onMove = e => { if (e.buttons) return; const i = pick(e); if (i !== hovered) { hovered = i; renderer.domElement.style.cursor = i >= 0 ? "pointer" : "grab"; }
     const tip = opts.tip; if (i >= 0) { const it = items[i]; tip.textContent = `${it.title} · ${opts.kindNames[it.kind]}${it.st === "l" ? " · locked" : ""}`; const r = el.getBoundingClientRect(); tip.style.left = (e.clientX - r.left) + "px"; tip.style.top = (e.clientY - r.top) + "px"; tip.classList.add("show"); } else tip.classList.remove("show"); };
   const onDown = e => { downAt = [e.clientX, e.clientY]; };
-  const onUp = e => { if (!downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved > 6) return; const i = pick(e); if (i >= 0) { if (i === selected) { opts.onSelect(i, true); return; } setSelected(i); focusNode(i); walkTo(i); opts.onSelect(i, false); if (items[i].st === "n") SA.react("wave"); else if (items[i].st === "l") SA.react("think"); } };
+  const onUp = e => { if (!downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null; if (moved > 6) return; const i = pick(e); if (i >= 0) { if (i === selected) { opts.onSelect(i, true); return; } setSelected(i); focusNode(i); opts.onSelect(i, false); idleAt = performance.now() / 1000 + 10; SA.react(items[i].st === "l" ? "think" : "wave"); } };
   const onLeave = () => { hovered = -1; opts.tip.classList.remove("show"); };
   renderer.domElement.addEventListener("pointermove", onMove); renderer.domElement.addEventListener("pointerdown", onDown); renderer.domElement.addEventListener("pointerup", onUp); renderer.domElement.addEventListener("pointerleave", onLeave);
   function setSelected(i) { selected = i; nodes.forEach((n, j) => n.selR.visible = j === i); }
@@ -866,7 +863,9 @@ function journey(el, opts) {
   function applyWorld(id) { clearCity(); buildCity(id); renderer.shadowMap.needsUpdate = true; }
 
   const inst = {
-    select(i, move = true) { setSelected(i); focusNode(i); if (move) walkTo(i); },
+    // Selecting only moves the camera. Sathi stays at the learner's real checkpoint (saved
+    // progress), and reacts: a wave for an open step, a thinking look for a locked one.
+    select(i, move = true) { setSelected(i); focusNode(i); if (move && i >= 0 && i !== carrierI) { idleAt = performance.now() / 1000 + 10; SA.react(items[i] && items[i].st === "l" ? "think" : "wave"); } },
     reset() { const H = home(); flyTo(H.pos, H.target); },
     // +/- buttons: fly the camera towards / away from what it is looking at
     zoom(f) { const off = camera.position.clone().sub(controls.target); const d = Math.max(controls.minDistance, Math.min(controls.maxDistance, off.length() * f)); flyTo(controls.target.clone().add(off.setLength(d)), controls.target.clone(), .45); },
@@ -875,7 +874,14 @@ function journey(el, opts) {
     setWorld(id) { applyWorld(id); SA.react("wow"); },
     update(newItems, doneI, nextI) {
       items = newItems; items.forEach((_, j) => restyle(j)); nodes[doneI].pop = 1; burstAt(doneI); targetFrac = doneFrac(); drawLabels(ST.districts);
-      if (nextI >= 0) { const from = carrier.position.clone(), to = sathiSpot(nextI); carrierI = nextI; roadWalk = null; walk = { from, to, s: performance.now() / 1000 + .35, d: REDUCED ? .01 : 1.3, then: () => SA.react("celebrate") }; setSelected(nextI); setTimeout(() => focusNode(nextI), 300); if (items[nextI].st === "n") nodes[nextI].pop = 1; } else SA.react("celebrate");
+      const newLevel = nextI >= 0 && doneI >= 0 && items[nextI].lvl !== items[doneI].lvl;
+      const arrive = () => { SA.react("celebrate"); burstAt(carrierI); if (newLevel) setTimeout(() => SA.react("wow"), 2000); };
+      if (nextI >= 0 && items[nextI].st === "n") {
+        const u0 = uAt[carrierI] ?? uAt[0], u1 = uAt[nextI]; carrierI = nextI; walk = null; idleAt = performance.now() / 1000 + 14;
+        if (REDUCED) { carrier.position.copy(sathiSpot(nextI)); arrive(); }
+        else roadWalk = { u0, u1, s: performance.now() / 1000 + .35, d: Math.min(2.8, .9 + Math.abs(u1 - u0) * 5), then: arrive };
+        setSelected(nextI); setTimeout(() => focusNode(nextI), 300); nodes[nextI].pop = 1;
+      } else SA.react("celebrate");
     },
     tick(dt, t) {
       if (fly) { const k = ease(clamp01((performance.now() / 1000 - fly.s) / fly.d)); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (k >= 1) fly = null; }
@@ -886,7 +892,9 @@ function journey(el, opts) {
         if (n.crown && n.crown.userData.spin) n.crown.userData.spin.rotation.y += dt * 1.4;
         if (n.lock.visible) { if (n.lock.userData.fly != null) { n.lock.userData.fly += dt; n.lock.position.y += dt * 2.5; n.lock.rotation.y += dt * 8; n.lock.children.forEach(c => { c.material.transparent = true; c.material.opacity = Math.max(0, 1 - n.lock.userData.fly * 1.4); }); if (n.lock.userData.fly > .8) n.lock.visible = false; } else n.lock.position.y = n.hgt + (n.crown ? .95 : .42) + Math.sin(t * 2 + i) * .06; }
         n.tick.position.y = n.hgt + (n.crown ? 1.25 : .7) + (REDUCED ? 0 : Math.sin(t * 2 + i) * .05); });
-      if (roadWalk) { const k = clamp01((performance.now() / 1000 - roadWalk.s) / roadWalk.d); if (k > 0) { const e = ease(k); const u = lerp(roadWalk.u0, roadWalk.u1, e); const p = spotAtU(u); const hops = Math.max(2, Math.round(roadWalk.d * 3)); p.y += Math.abs(Math.sin(k * Math.PI * hops)) * .45; carrier.position.copy(p); const tg = curve.getTangentAt(u).multiplyScalar(roadWalk.u1 >= roadWalk.u0 ? 1 : -1); carrier.rotation.y = Math.atan2(tg.x, tg.z) * Math.sin(Math.min(1, k * 1.2) * Math.PI); if (k >= 1) { carrier.rotation.y = 0; roadWalk = null; SA.react("wave"); } } }
+      if (roadWalk) { const k = clamp01((performance.now() / 1000 - roadWalk.s) / roadWalk.d); if (k > 0) { const e = ease(k); const u = lerp(roadWalk.u0, roadWalk.u1, e); const p = spotAtU(u); const hops = Math.max(2, Math.round(roadWalk.d * 3)); p.y += Math.abs(Math.sin(k * Math.PI * hops)) * .45; carrier.position.copy(p); const tg = curve.getTangentAt(u).multiplyScalar(roadWalk.u1 >= roadWalk.u0 ? 1 : -1); carrier.rotation.y = Math.atan2(tg.x, tg.z) * Math.sin(Math.min(1, k * 1.2) * Math.PI); if (k >= 1) { carrier.rotation.y = 0; const th = roadWalk.then; roadWalk = null; th ? th() : SA.react("wave"); } } }
+      // idle: while waiting, Sathi does a small wave or cheer now and then (never with reduced motion)
+      if (!REDUCED && !roadWalk && !walk && performance.now() / 1000 > idleAt) { idleAt = performance.now() / 1000 + 9 + Math.random() * 6; SA.react(Math.random() < .5 ? "wave" : "encourage"); }
       if (walk) { const k = clamp01((performance.now() / 1000 - walk.s) / walk.d); if (k > 0) { const e = ease(k); carrier.position.lerpVectors(walk.from, walk.to, e); carrier.position.y += Math.sin(e * Math.PI) * 1.2; carrier.rotation.y = Math.atan2(walk.to.x - walk.from.x, walk.to.z - walk.from.z) * Math.sin(e * Math.PI); if (k >= 1) { carrier.position.copy(walk.to); carrier.rotation.y = 0; const th = walk.then; walk = null; th && th(); } } }
       SA.tick(dt, t);
       cityTickers.forEach(f => f(dt, t));

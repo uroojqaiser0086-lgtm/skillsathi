@@ -2,6 +2,7 @@
 // Course completion screen: Sathi celebrates, a summary of what was completed, the skills the
 // learner actually showed, and the certificate. Eligibility (lib/certRule): every Learn lesson done
 // and every graded practice lesson passed. Passing the final project shows as a distinction.
+import { FloatingDecor } from "../ds/FloatingDecor";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Award, CheckCircle2, Download, ExternalLink, Loader2, Star } from "lucide-react";
@@ -61,7 +62,8 @@ export function CourseComplete({ course }: { course: PublicCourse }) {
   return (
     <div className="mx-auto max-w-3xl space-y-5" data-testid="course-complete">
       <section className="card overflow-hidden p-0 text-center">
-        <div className="bg-gold-50 px-6 pb-6 pt-8">
+        <div className="relative isolate overflow-hidden bg-gold-50 px-6 pb-6 pt-8">
+          <FloatingDecor variant="achievement" count={8} tone="text-gold-500" quietOnMobile={false} />
           <Sathi pose="celebrate" course={sathiFor(course.slug)} size={140} title="" aria-hidden />
           <p className="mt-2 text-sm font-bold uppercase tracking-wide text-gold-700">{el.ready ? p({ en: "Course complete", ur: "Course mukammal" }) : p({ en: "Graded practice passed", ur: "Graded practice paas" })}</p>
           <h1 className="mt-1 text-3xl font-extrabold">{el.ready ? p({ en: `Mubarak ho! You finished ${course.name.en}`, ur: `Mubarak ho! Aap ne ${course.name.ur} mukammal kar liya` }) : p({ en: `Mubarak ho! You passed the ${course.name.en} graded practice`, ur: `Mubarak ho! Aap ne ${course.name.ur} ki graded practice paas kar li` })}</h1>

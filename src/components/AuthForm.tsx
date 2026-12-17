@@ -89,7 +89,27 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     await goNext();
   }
 
-  const urlError = params.get("error");
+  // ?error=verify: a sign-up link that is expired, already used or broken (auth/confirm, auth/callback)
+  const linkProblem = params.get("error") === "verify";
+  const rawUrlError = params.get("error");
+  const urlError = linkProblem
+    ? p({ en: "That verification link is invalid or has expired. Enter your email and we'll send a new code.", ur: "Yeh verification link ghalat hai ya expire ho gaya. Apni email likhein, hum naya code bhej denge." })
+    : rawUrlError;
+
+  async function resendFromLink() {
+    if (!email.trim()) {
+      setError({ en: "Type your email first.", ur: "Pehle apni email likhein." });
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const r = await authService.resendEmailCode(email);
+    setBusy(false);
+    if (!r.ok) return setError(r.error);
+    setCooldown(60);
+    setStep("code");
+    setInfo({ en: "We sent a new verification email. Use the code in it, or click its link.", ur: "Hum ne nayi verification email bhej di. Us ka code likhein ya link par click karein." });
+  }
 
   return (
     <div className="jaali-light flex min-h-screen flex-col items-center px-4 py-8">
@@ -203,6 +223,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               {error ? p(error) : urlError}
             </p>
+          )}
+          {linkProblem && !error && step === "form" && (
+            <button type="button" className="btn btn-ghost w-full" onClick={resendFromLink} disabled={busy || cooldown > 0} data-testid="resend-verify">
+              {p({ en: "Send a new verification email", ur: "Nayi verification email bhejein" })}
+            </button>
           )}
           {info && (
             <p role="status" className="flex items-start gap-2 rounded-xl bg-jade-50 p-3 text-sm font-semibold text-jade-700">

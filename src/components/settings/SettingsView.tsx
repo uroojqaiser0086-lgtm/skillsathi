@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Check, Eye, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
 import { courseMeta } from "@/lib/courseMeta";
-import { DEFAULT_APPEARANCE, MODES, THEMES } from "@/lib/themes";
+import { DEFAULT_APPEARANCE, MODES } from "@/lib/themes";
 import type { Confidence, CourseChoice, PublicCourse } from "@/lib/types";
 import { fetchCourses } from "@/services/courseClient";
 import { CONFIDENCE, listCourseChoices, saveCourseChoices } from "@/services/courseChoiceService";
@@ -77,37 +77,8 @@ export function SettingsView() {
         </div>
       </Section>
 
-      <Section id="appearance" title={p({ en: "Appearance", ur: "Andaaz" })} sub={p({ en: "Pick a theme and light or dark mode. Saved to your account on every device.", ur: "Theme aur roshan ya andhera mode chunein. Har device par aap ke account mein save." })}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {THEMES.map((t) => {
-            const on = appearance.theme === t.id;
-            return (
-              <button key={t.id} type="button" aria-pressed={on} onClick={() => setAppearance({ theme: t.id })} className={`focus-ring overflow-hidden rounded-2xl border-2 text-left transition ${on ? "border-jade-500 ring-2 ring-jade-200" : "border-line hover:border-jade-200"}`} data-testid={`theme-${t.id}`}>
-                {/* mini preview of the theme */}
-                <div className="p-3" style={{ background: t.swatch[1] }}>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-full" style={{ background: t.swatch[0] }} />
-                    <span className="h-2 w-16 rounded-full" style={{ background: t.swatch[0], opacity: 0.7 }} />
-                  </div>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
-                    <span className="h-8 rounded-lg" style={{ background: t.swatch[2] }} />
-                    <span className="h-8 rounded-lg" style={{ background: t.swatch[3] }} />
-                    <span className="h-8 rounded-lg" style={{ background: t.swatch[4] }} />
-                  </div>
-                  <span className="mt-2 inline-block rounded-md px-2 py-0.5 text-[10px] font-bold text-white" style={{ background: t.swatch[0] }}>Continue</span>
-                </div>
-                <div className="flex items-center justify-between bg-white px-3 py-2">
-                  <span>
-                    <span className="block text-sm font-bold">{p(t.name)}</span>
-                    <span className="block text-xs text-muted">{p(t.blurb)}</span>
-                  </span>
-                  {on && <Check className="h-5 w-5 text-jade-600" aria-hidden />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+      <Section id="appearance" title={p({ en: "Appearance", ur: "Andaaz" })} sub={p({ en: "Light, dark, or follow your device. Saved to your account on every device.", ur: "Roshan, andhera, ya device ke mutabiq. Har device par aap ke account mein save." })}>
+        <div className="flex flex-wrap items-center gap-2">
           {MODES.map((m) => {
             const Icon = m.id === "light" ? Sun : m.id === "dark" ? Moon : Monitor;
             return (

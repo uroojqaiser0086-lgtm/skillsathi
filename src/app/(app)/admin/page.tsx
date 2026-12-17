@@ -8,7 +8,6 @@ import { isSupabaseMode } from "@/lib/mode";
 import { pkMonth } from "@/lib/dates";
 import { planLimit } from "@/config/plans";
 import { requireAdmin, type AdminCtx } from "@/lib/server/adminGuard";
-import { THEMES } from "@/lib/themes";
 import { LEARN } from "@content/learn";
 import { LabMetrics } from "@/components/admin/LabMetrics";
 import { ConfirmSubmit, PreviewSwitch } from "@/components/admin/AdminClient";
@@ -19,7 +18,7 @@ import { ContentEditor } from "./content-admin";
 import { CustomisationAdmin, LearningToolsAdmin, SimulationsAdmin } from "./manage-admin";
 import { FilteredAnalytics, OverviewCharts, PrereqEditor, RubricEditor, RubricList } from "./insights-admin";
 import { InviteUserForm } from "@/components/admin/UserManageForms";
-import { createAnnouncement, deleteAnnouncement, setAnnouncementActive, setCourseDifficulty, setDefaultTheme, setSequential, setSwitch, setUserAdmin, setUserPlan, setUserSuspended } from "./console-actions";
+import { createAnnouncement, deleteAnnouncement, setAnnouncementStatus, updateAnnouncement, setCourseDifficulty, setSequential, setSwitch, setUserAdmin, setUserPlan, setUserSuspended } from "./console-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin · SkillSathi" };
@@ -102,7 +101,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {s === "grading" && (sp.rubric ? <RubricEditor ctx={ctx} slug={sp.rubric} /> : sp.sub ? <SubmissionDetail ctx={ctx} id={sp.sub} /> : <><Grading ctx={ctx} /><RubricList ctx={ctx} /><SubmissionsList ctx={ctx} verdict={sp.verdict} q={sp.q} /></>)}
         {s === "simulations" && <><SimulationsAdmin ctx={ctx} lab={sp.lab ?? "excel"} ex={sp.ex} /><LabMetrics sb={ctx.db} /></>}
         {s === "tools" && <><Tools ctx={ctx} /><LearningToolsAdmin ctx={ctx} /></>}
-        {s === "custom" && <><Custom ctx={ctx} /><CustomisationAdmin ctx={ctx} /></>}
+        {s === "custom" && <CustomisationAdmin ctx={ctx} />}
         {s === "announcements" && <Announcements ctx={ctx} />}
         {s === "security" && <Security ctx={ctx} />}
         {s === "preview" && (
@@ -428,62 +427,90 @@ async function Tools({ ctx }: { ctx: AdminCtx }) {
   );
 }
 
-async function Custom({ ctx }: { ctx: AdminCtx }) {
-  const { db } = ctx;
-  const [def, prefs] = await Promise.all([db.from("app_settings").select("value").eq("key", "default_theme").maybeSingle(), db.from("profiles").select("preferences").limit(20000)]);
-  const cur = typeof def.data?.value === "string" ? def.data.value : "original";
-  const counts = new Map<string, number>();
-  let dark = 0;
-  for (const r of prefs.data ?? []) {
-    const p = (r.preferences ?? {}) as { theme?: string; mode?: string };
-    counts.set(p.theme ?? "original", (counts.get(p.theme ?? "original") ?? 0) + 1);
-    if (p.mode === "dark") dark++;
-  }
+/** Value for a datetime-local input, in Pakistan time. */
+const pkLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 5 * 3600_000).toISOString().slice(0, 16) : "");
+
+function AnnouncementFields({ a, courses }: { a?: Record<string, unknown>; courses: { slug: string; name: unknown }[] }) {
+  const t = (a?.title ?? {}) as Partial<Bi>, b = (a?.body ?? {}) as Partial<Bi>;
   return (
-    <Card title="Default theme" sub="Used for learners who haven't picked a theme. Learners can always change it in Settings." id="admin-custom">
-      <form action={setDefaultTheme} className="flex flex-wrap items-center gap-2">
-        <Sel name="theme" defaultValue={cur} aria-label="Default theme">{THEMES.map((t) => <option key={t.id} value={t.id}>{t.name.en}</option>)}</Sel>
-        <ConfirmSubmit confirm="Change the default theme for learners who haven't chosen one?">Save</ConfirmSubmit>
-      </form>
-      <h3 className="mt-5 font-bold">Themes in use</h3>
-      <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-3">
-        {THEMES.map((t) => <li key={t.id} className="flex items-center justify-between rounded-lg bg-sand/60 px-3 py-1.5"><span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: t.swatch[0] }} />{t.name.en}</span><b>{counts.get(t.id) ?? 0}</b></li>)}
-      </ul>
-      <p className="mt-2 text-sm text-muted">{dark} learners chose dark mode.</p>
-    </Card>
+    <>
+      <input name="title_en" required maxLength={120} placeholder="Title (English)" defaultValue={t.en ?? ""} className="input py-1.5" />
+      <input name="title_ur" maxLength={120} placeholder="Title (Roman Urdu, optional)" defaultValue={t.ur && t.ur !== t.en ? t.ur : ""} className="input py-1.5" />
+      <textarea name="body_en" required maxLength={400} placeholder="Message (English)" defaultValue={b.en ?? ""} className="input min-h-[70px] py-1.5" />
+      <textarea name="body_ur" maxLength={400} placeholder="Message (Roman Urdu, optional)" defaultValue={b.ur && b.ur !== b.en ? b.ur : ""} className="input min-h-[70px] py-1.5" />
+      <label className="text-sm font-semibold">Audience <Sel name="audience" defaultValue={(a?.audience as string) ?? "all"}><option value="all">All learners</option>{courses.map((c) => <option key={c.slug} value={c.slug}>{(c.name as Bi).en} learners</option>)}</Sel></label>
+      <label className="text-sm font-semibold">Priority <Sel name="priority" defaultValue={(a?.priority as string) ?? "normal"}><option value="normal">Normal (bell and home card)</option><option value="important">Important (also a banner)</option></Sel></label>
+      <label className="text-sm font-semibold">Tone <Sel name="tone" defaultValue={(a?.tone as string) ?? "info"}><option value="info">Info</option><option value="success">Good news</option><option value="warning">Warning</option></Sel></label>
+      <span />
+      <label className="text-sm font-semibold">Show from (PKT, optional) <input type="datetime-local" name="starts_at" defaultValue={pkLocal((a?.starts_at as string) ?? null)} className="rounded-lg border-2 border-line p-1 text-sm" /></label>
+      <label className="text-sm font-semibold">Hide after (PKT, optional) <input type="datetime-local" name="ends_at" defaultValue={pkLocal((a?.ends_at as string) ?? null)} className="rounded-lg border-2 border-line p-1 text-sm" /></label>
+    </>
   );
 }
 
 async function Announcements({ ctx }: { ctx: AdminCtx }) {
   const { db } = ctx;
-  const [{ data: list }, { courses }] = await Promise.all([db.from("announcements").select("id, title, body, tone, audience, active, starts_at, ends_at, created_at").order("created_at", { ascending: false }).limit(50), courseRows(db)]);
+  const [{ data: list }, { courses }, reads] = await Promise.all([
+    db.from("announcements").select("*").order("created_at", { ascending: false }).limit(50),
+    courseRows(db),
+    db.from("announcement_reads").select("announcement_id"),
+  ]);
+  const readCount = new Map<string, number>();
+  for (const r of reads.data ?? []) readCount.set(r.announcement_id as string, (readCount.get(r.announcement_id as string) ?? 0) + 1);
+  const now = Date.now();
+  const state = (a: Record<string, unknown>) => {
+    const st = (a.status as string) ?? "published";
+    if (st !== "published") return st;
+    if (!a.active) return "off";
+    if (Date.parse(a.starts_at as string) > now) return "scheduled";
+    if (a.ends_at && Date.parse(a.ends_at as string) <= now) return "expired";
+    return "live";
+  };
+  const badge: Record<string, string> = { live: "bg-jade-100 text-jade-800", scheduled: "bg-iris-100 text-iris-800", draft: "bg-sand text-muted", archived: "bg-sand text-muted", expired: "bg-gold-100 text-gold-800", off: "bg-sand text-muted" };
   return (
     <>
-      <Card title="New announcement" sub="Shown as a dismissible bar under the navigation for signed-in learners." id="admin-announcements">
+      <Card title="New announcement" sub="Learners see it in the bell at the top and on their home page; important ones also show as a banner. Course announcements reach only learners who chose that course." id="admin-announcements">
         <form action={createAnnouncement} className="grid gap-2 sm:grid-cols-2">
-          <input name="title_en" required maxLength={120} placeholder="Title (English)" className="input py-1.5" />
-          <input name="title_ur" maxLength={120} placeholder="Title (Roman Urdu, optional)" className="input py-1.5" />
-          <textarea name="body_en" required maxLength={400} placeholder="Message (English)" className="input min-h-[70px] py-1.5" />
-          <textarea name="body_ur" maxLength={400} placeholder="Message (Roman Urdu, optional)" className="input min-h-[70px] py-1.5" />
-          <label className="text-sm font-semibold">Tone <Sel name="tone" defaultValue="info"><option value="info">Info</option><option value="success">Good news</option><option value="warning">Warning</option></Sel></label>
-          <label className="text-sm font-semibold">Audience <Sel name="audience" defaultValue="all"><option value="all">Everyone</option>{courses.map((c) => <option key={c.slug} value={c.slug}>{(c.name as Bi).en} learners</option>)}</Sel></label>
-          <label className="text-sm font-semibold">Ends (optional) <input type="datetime-local" name="ends_at" className="rounded-lg border-2 border-line p-1 text-sm" /></label>
-          <div><ConfirmSubmit className="btn btn-primary btn-sm" confirm="Publish this announcement to learners now?">Publish</ConfirmSubmit></div>
+          <AnnouncementFields courses={courses} />
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <button name="status" value="draft" className="btn btn-ghost btn-sm">Save as draft</button>
+            <ConfirmSubmit className="btn btn-primary btn-sm" confirm="Publish this announcement to learners?" name="status" value="published">Publish</ConfirmSubmit>
+          </div>
         </form>
       </Card>
       <Card title="All announcements">
         {(list ?? []).length === 0 ? <p className="text-muted">None yet.</p> : (
           <ul className="space-y-2">
-            {(list ?? []).map((a) => (
-              <li key={a.id} className="flex flex-wrap items-start gap-3 rounded-xl border-2 border-line p-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{(a.title as Bi).en} <span className="text-xs text-muted">· {a.tone} · {a.audience} · {a.active ? "active" : "off"}{a.ends_at ? ` · ends ${fmt(a.ends_at)}` : ""}</span></p>
-                  <p className="text-sm">{(a.body as Bi).en}</p>
-                </div>
-                <form action={setAnnouncementActive}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="on" value={a.active ? "0" : "1"} /><ConfirmSubmit>{a.active ? "Turn off" : "Turn on"}</ConfirmSubmit></form>
-                <form action={deleteAnnouncement}><input type="hidden" name="id" value={a.id} /><ConfirmSubmit confirm="Delete this announcement permanently?">Delete</ConfirmSubmit></form>
-              </li>
-            ))}
+            {(list ?? []).map((a) => {
+              const s = state(a);
+              const status = (a.status as string) ?? "published";
+              return (
+                <li key={a.id} className="rounded-xl border-2 border-line p-3" data-testid={`admin-ann-${a.id}`}>
+                  <div className="flex flex-wrap items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">
+                        <span className={`mr-1.5 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${badge[s]}`}>{s}</span>
+                        {a.priority === "important" && <span className="mr-1.5 rounded bg-gold-100 px-1.5 py-0.5 text-[11px] font-bold uppercase text-gold-800">important</span>}
+                        {(a.title as Bi).en}
+                      </p>
+                      <p className="text-sm">{(a.body as Bi).en}</p>
+                      <p className="mt-1 text-xs text-muted">{a.audience === "all" ? "All learners" : `${a.audience} learners`} · from {fmt(a.starts_at)}{a.ends_at ? ` · until ${fmt(a.ends_at)}` : ""} · read by {readCount.get(a.id) ?? 0}</p>
+                    </div>
+                    {status !== "published" && <form action={setAnnouncementStatus}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="status" value="published" /><ConfirmSubmit confirm="Publish this announcement to learners?">{status === "archived" ? "Restore" : "Publish"}</ConfirmSubmit></form>}
+                    {status === "published" && <form action={setAnnouncementStatus}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="status" value="archived" /><ConfirmSubmit confirm="Archive this announcement? Learners will no longer see it.">Archive</ConfirmSubmit></form>}
+                    <form action={deleteAnnouncement}><input type="hidden" name="id" value={a.id} /><ConfirmSubmit confirm="Delete this announcement permanently?">Delete</ConfirmSubmit></form>
+                  </div>
+                  <details className="mt-2">
+                    <summary className="cursor-pointer text-sm font-semibold text-jade-700">Edit</summary>
+                    <form action={updateAnnouncement} className="mt-2 grid gap-2 sm:grid-cols-2">
+                      <input type="hidden" name="id" value={a.id} />
+                      <AnnouncementFields a={a} courses={courses} />
+                      <div className="sm:col-span-2"><ConfirmSubmit className="btn btn-primary btn-sm" confirm="Save the changes to this announcement?">Save changes</ConfirmSubmit></div>
+                    </form>
+                  </details>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>

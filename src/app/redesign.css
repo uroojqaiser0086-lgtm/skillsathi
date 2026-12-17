@@ -446,3 +446,20 @@ html[data-rm] .ss-skel { animation: none; }
    look in light and dark mode and every theme, so it never fades into the panel. */
 .btn.btn-on-dark, html.dark .btn.btn-on-dark { background: rgb(255 255 255 / 0.12); color: #fff; border: 1.5px solid rgb(255 255 255 / 0.55); }
 .btn.btn-on-dark:hover:not(:disabled), html.dark .btn.btn-on-dark:hover:not(:disabled) { background: rgb(255 255 255 / 0.22); border-color: #fff; }
+
+/* Floating decoration (FloatingDecor): drifts and twinkles; transform/opacity only; never takes
+   clicks; still when motion is reduced. */
+.ss-decor-i { position: absolute; display: block; transform: translate(-50%, -50%); animation-name: ss-decor-float; animation-iteration-count: infinite; animation-timing-function: ease-in-out; will-change: transform; }
+@keyframes ss-decor-float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(0deg) scale(1); }
+  50% { transform: translate(-50%, -50%) translateY(-10px) rotate(8deg) scale(1.08); }
+}
+html[data-rm] .ss-decor-i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ss-decor-i { animation: none; } }
+
+/* small, consistent hover lift for cards that are links (not inside labs) */
+@media (hover: hover) {
+  a.card:not(.no-lift) { transition: transform .18s ease, box-shadow .18s ease; }
+  a.card:not(.no-lift):hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .25); }
+}
+html[data-rm] a.card:hover { transform: none; }

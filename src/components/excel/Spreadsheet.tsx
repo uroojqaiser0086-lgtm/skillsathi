@@ -452,8 +452,8 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
         <button className={btn} title={T("Align right", "Right")} onClick={() => api.formatSel({ align: "right" })}><AlignRight size={15} /></button>
         <div className="group relative">
           <button className={btn} title={T("Fill colour", "Rang")}><Highlighter size={15} /></button>
-          <div className="invisible absolute left-0 top-8 z-30 flex gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-lg group-focus-within:visible group-hover:visible">
-            {FILLS.map((f) => <button key={f} aria-label={f} className="h-5 w-5 rounded border border-slate-300" style={{ background: f }} onClick={() => api.formatSel({ fill: f === "#ffffff" ? undefined : f })} />)}
+          <div className="absolute left-0 top-8 z-30 hidden max-w-[calc(100vw-24px)] flex-wrap gap-1 rounded-md border border-slate-200 bg-white p-1.5 shadow-lg group-focus-within:flex group-hover:flex">
+            {FILLS.map((f) => <button key={f} aria-label={f} className="h-7 w-7 rounded border border-slate-300 sm:h-5 sm:w-5" style={{ background: f }} onClick={() => api.formatSel({ fill: f === "#ffffff" ? undefined : f })} />)}
           </div>
         </div>
         <button className={btn} title={T("Clear contents (Delete)", "Mitayein (Delete)")} onClick={api.clearSel} disabled={locked}><Eraser size={15} /></button>

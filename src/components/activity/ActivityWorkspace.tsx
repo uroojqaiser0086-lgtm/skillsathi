@@ -97,7 +97,7 @@ function Inner({ act, back }: { act: Activity; back: { href: string; label: Bi }
         <h1 className="text-lg font-extrabold">{p(inst.title ?? act.title)}</h1>
         <span className="text-sm text-slate-500">· {inst.business} · #{variant + 1}</span>
         {pr && <span className="text-sm font-semibold text-emerald-700">· best {pr.best}%{pr.passed ? " ✓" : ""}</span>}
-        <div className="ml-auto flex gap-1.5">
+        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-1.5">
           <span id="concept-slot" className="contents" />
           <button onClick={() => { if (!hasWork || window.confirm(p({ en: "Try a new, different version? Your answers for this version stay saved.", ur: "Naya, mukhtalif version? Is version ke jawab mehfooz rahenge." }))) { const v = variant + 1; setVariant(userKey, act.id, v); setVar(v); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New version", ur: "Naya version" })}</button>
           <button onClick={() => { if (!hasWork || window.confirm(p({ en: "Clear your answers?", ur: "Jawab mitayein?" }))) { clearDraft(userKey, act.id, variant); setAnswers({}); setChecked({}); setServer(null); } }} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><RotateCcw className="h-4 w-4" aria-hidden /> {p({ en: "Reset", ur: "Reset" })}</button>

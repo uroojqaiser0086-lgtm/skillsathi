@@ -14,6 +14,7 @@ import { listCourseChoices, CONFIDENCE } from "@/services/courseChoiceService";
 import { loadLearnDone } from "@/services/learnService";
 import { useApp } from "./AppProvider";
 import { useSubmissions } from "./useSubmissions";
+import { AnnouncementsCard } from "./nav/AnnouncementBar";
 import { ProgressRing } from "./ui";
 import { Avatar, sanitizeAvatar } from "./brand/Avatar";
 import { SathiMascot } from "./sathi/SathiMascot";
@@ -126,6 +127,8 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
           <p className="mt-1 text-muted">{p({ en: "Small steps every day add up to real skills.", ur: "Roz chhote qadam asal skills banate hain." })}</p>
         </div>
       </header>
+
+      <AnnouncementsCard />
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         {/* Continue learning (dark panel with Sathi) */}

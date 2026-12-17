@@ -1,5 +1,6 @@
 // The body of a portfolio (used by My Portfolio and the public page). No hooks, so the public
 // page can render it on the server. Shows results only: never answers, chats or emails.
+import { FloatingDecor } from "../ds/FloatingDecor";
 import { EmptyIllustration } from "@/components/brand/EmptyIllustration";
 import { AchievementBadge } from "@/components/brand/AchievementBadge";
 import type { AchievementText } from "@/lib/adminConfig";
@@ -32,7 +33,8 @@ export function PortfolioSections({ d, p, publicView, onToggleHide, achText }: {
   });
   return (
     <div className="space-y-6">
-      <section className="card p-5" data-testid="pf-achievements">
+      <section className="card relative isolate overflow-hidden p-5" data-testid="pf-achievements">
+        <FloatingDecor variant="achievement" count={5} tone="text-gold-400" />
         <h2 className="flex items-center gap-2 text-xl font-extrabold"><Award className="h-5 w-5 text-gold-600" aria-hidden /> {p({ en: "Achievements", ur: "Kamyabiyan" })}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ach.filter((a) => !publicView || a.earned).map((a) => (

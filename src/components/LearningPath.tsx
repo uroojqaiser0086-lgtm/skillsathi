@@ -1,4 +1,5 @@
 "use client";
+import { FloatingDecor } from "./ds/FloatingDecor";
 import { CourseResources } from "./CourseResources";
 import { countText } from "@/lib/plural";
 import Link from "next/link";
@@ -36,7 +37,8 @@ export function LearningPath({ course }: { course: PublicCourse }) {
       <AmbientSkills course={cid} max={4} />
       <header className="ss-coursehead mb-5">
         <CourseScene course={cid} />
-        <div className="inner p-6 sm:p-9">
+        <FloatingDecor variant="course" course={cid} count={6} tone="text-[var(--cc)]" className="!z-0" />
+        <div className="inner relative z-[1] p-6 sm:p-9">
           <div className="flex flex-wrap items-center gap-3">
             <PlatformBadges id={cid} label={p({ en: "Course", ur: "Course" })} size={24} />
             <span className="ss-chip !min-h-[30px] flex-wrap !gap-3 !bg-white/70 dark:!bg-white/10">

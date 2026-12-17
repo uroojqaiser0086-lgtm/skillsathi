@@ -1,8 +1,9 @@
 "use client";
 // The 3D miniature-city journey (client-only, lazy-loaded). One road through three districts
 // (Beginner, Intermediate, Advanced); checkpoints come from the course's real steps; the glowing
-// lane ends at the learner's real next step. Clicking a checkpoint flies the camera there and mini
-// Sathi hops along the road to it; clicking the selected checkpoint again opens it.
+// lane ends at the learner's real next step. Mini Sathi always stands at that step (saved progress)
+// and hops along the road to the next one when a lesson is completed. Clicking a checkpoint flies
+// the camera there (Sathi waves, or looks puzzled at a locked one); clicking it again opens it.
 // On touch screens the map only takes gestures after "Tap to explore", so page scrolling works.
 import { Maximize2, Minimize2 } from "lucide-react";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
