@@ -10,7 +10,7 @@ export function PricingPage() {
   const rows: { label: { en: string; ur: string }; free: string | boolean; premium: string | boolean }[] = [
     { label: { en: "Monthly price", ur: "Mahana qeemat" }, free: p(PLANS.free.priceLabel), premium: p(PLANS.premium.priceLabel) + " *" },
     { label: { en: "AI-marked answers per month", ur: "Har mahine AI-marked jawab" }, free: String(PLANS.free.aiMarkedPerMonth), premium: String(PLANS.premium.aiMarkedPerMonth) },
-    { label: { en: "Marketing Mentor questions per month", ur: "Har mahine Marketing Mentor sawal" }, free: String(PLANS.free.tutorPerMonth), premium: String(PLANS.premium.tutorPerMonth) },
+    { label: { en: "AI mentor questions per month (Ask Sathi and all lab mentors)", ur: "Har mahine AI mentor sawal (Ask Sathi aur saare lab mentors)" }, free: String(PLANS.free.tutorPerMonth), premium: String(PLANS.premium.tutorPerMonth) },
     { label: { en: "Marketing Lab simulations", ur: "Marketing Lab simulations" }, free: p({ en: "Unlimited", ur: "La mehdood" }), premium: p({ en: "Unlimited", ur: "La mehdood" }) },
     { label: { en: "Multiple choice and true/false practice", ur: "Multiple choice aur true/false practice" }, free: p({ en: "Unlimited", ur: "La mehdood" }), premium: p({ en: "Unlimited", ur: "La mehdood" }) },
     { label: { en: "Social Media Management for Beginners", ur: "Beginners ke liye Social Media Management" }, free: true, premium: true },
@@ -19,7 +19,7 @@ export function PricingPage() {
     { label: { en: "Canva for Small Businesses", ur: "Chhote Businesses ke liye Canva" }, free: true, premium: true },
     { label: { en: "XP, streak, lessons and history", ur: "XP, streak, lessons aur history" }, free: true, premium: true },
     { label: { en: "Detailed insights per topic", ur: "Har topic par tafseeli insights" }, free: false, premium: true },
-    { label: { en: "Personalised practice recommendations", ur: "Aap ke liye khaas practice suggestions" }, free: false, premium: true },
+    { label: { en: "Personalised practice recommendations", ur: "Aap ke liye khaas practice suggestions" }, free: true, premium: true },
     { label: { en: "New paths as they are added", ur: "Naye paths jaise hi shamil hon" }, free: false, premium: true },
   ];
   const cell = (v: string | boolean) =>

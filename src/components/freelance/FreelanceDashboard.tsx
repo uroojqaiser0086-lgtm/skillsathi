@@ -1,12 +1,12 @@
 "use client";
 // Freelancing Lab home: the learner's journey through the connected features (profile,
 // portfolio, gig, job search, proposals, client replies), key numbers, recent proposals,
-// recommended jobs, gigs and saved jobs, plus the Lab activities coming next.
+// recommended jobs, gigs and saved jobs, plus links to the contract steps after a client says yes.
 import Link from "next/link";
 import { useMemo } from "react";
-import { ArrowRight, Briefcase, CalendarCheck, Check, FileText, Handshake, Heart, Lock, MessageCircle, Receipt, Sparkles, Star, Store, Trophy, UserRound, Video, Wallet, Zap } from "lucide-react";
-import { JOBS, getJob } from "@content/freelance";
-import { jobFit } from "@/lib/freelance/match";
+import { ArrowRight, Briefcase, CalendarCheck, Check, FileText, Handshake, Heart, MessageCircle, Receipt, Sparkles, Star, Store, Trophy, UserRound, Video, Wallet, Zap } from "lucide-react";
+import { getJob } from "@content/freelance";
+import { recommendedJobs } from "@/lib/freelance/match";
 import { useApp } from "../AppProvider";
 import { useFreelance, useSathiPage } from "./FreelanceProvider";
 import { StatusPill } from "./proposals/Proposals";
@@ -21,10 +21,7 @@ export function FreelanceDashboard() {
   const recommended = useMemo(() => {
     if (!state) return [];
     const applied = new Set(state.proposals.filter((x) => x.status === "submitted").map((x) => x.jobSlug));
-    return JOBS.filter((j) => !applied.has(j.slug))
-      .map((j) => ({ j, fit: jobFit(j, state.profile).score }))
-      .sort((a, b) => b.fit - a.fit || (a.j.learnerLevel === "beginner" ? -1 : 1))
-      .slice(0, 3);
+    return recommendedJobs(state.profile, applied);
   }, [state]);
 
   if (error && !state) return <ErrorBox message={error} onRetry={reload} />;
@@ -163,30 +160,26 @@ export function FreelanceDashboard() {
             </ul>
           </Card>
 
-          {/* Coming next */}
-          <Card className="p-5 sm:p-6" data-testid="coming-next">
-            <h2 className="text-lg font-bold">{p({ en: "Coming next in the Freelancing Lab", ur: "Freelancing Lab mein aage" })}</h2>
-            <p className="mt-1 text-sm text-slate-500">{p({ en: "Your proposals, gigs and profile will carry into these activities.", ur: "Aap ke proposals, gigs aur profile in activities mein saath jayenge." })}</p>
+          {/* After a client says yes: the contract steps and the practice drills */}
+          <Card className="p-5 sm:p-6" data-testid="contract-steps">
+            <h2 className="text-lg font-bold">{p({ en: "After a client says yes", ur: "Jab client haan kahe" })}</h2>
+            <p className="mt-1 text-sm text-slate-500">{p({ en: "A positive reply to your proposal opens a simulated contract, from the first chat to payment and a review.", ur: "Proposal ka achha jawab aaye to simulated contract shuru hota hai: pehli baat cheet se payment aur review tak." })}</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                [MessageCircle, { en: "Client conversations", ur: "Client se baat cheet" }],
-                [Video, { en: "Interviews and discovery calls", ur: "Interviews aur discovery calls" }],
-                [Handshake, { en: "Pricing and negotiation", ur: "Pricing aur negotiation" }],
-                [CalendarCheck, { en: "Workspace and projects", ur: "Workspace aur projects" }],
-                [Receipt, { en: "Delivery and revisions", ur: "Delivery aur revisions" }],
-                [Wallet, { en: "Earnings and finance", ur: "Kamai aur finance" }],
-                [Star, { en: "Ratings and reputation", ur: "Ratings aur saakh" }],
-                [Trophy, { en: "Scenario challenges", ur: "Scenario challenges" }],
-              ].map(([Icon, label], i) => {
-                const I = Icon as typeof Star;
-                return (
-                  <div key={i} className="flex items-center gap-3 rounded-lg border border-dashed border-slate-300 px-3 py-2.5 text-sm text-slate-500">
-                    <I className="h-4 w-4 shrink-0" aria-hidden />
-                    <span className="flex-1">{p(label as { en: string; ur: string })}</span>
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden />
-                  </div>
-                );
-              })}
+              {([
+                [MessageCircle, { en: "Client conversations", ur: "Client se baat cheet" }, "/freelance/contracts"],
+                [Video, { en: "Interviews", ur: "Interviews" }, "/freelance/contracts"],
+                [Handshake, { en: "Pricing and negotiation", ur: "Pricing aur negotiation" }, "/freelance/contracts"],
+                [CalendarCheck, { en: "Workspace and delivery", ur: "Workspace aur delivery" }, "/freelance/contracts"],
+                [Receipt, { en: "Revisions", ur: "Revisions" }, "/freelance/contracts"],
+                [Wallet, { en: "Earnings and fees", ur: "Kamai aur fees" }, "/freelance/contracts"],
+                [Star, { en: "Ratings and readiness", ur: "Ratings aur tayyari" }, "/freelance/readiness"],
+                [Trophy, { en: "Practice challenges", ur: "Practice challenges" }, "/freelance-practice"],
+              ] as const).map(([I, label, href]) => (
+                <Link key={label.en} href={href} className="focus-ring flex min-h-[44px] items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[var(--cc)]">
+                  <I className="h-4 w-4 shrink-0" aria-hidden />
+                  <span className="flex-1">{p(label)}</span>
+                </Link>
+              ))}
             </div>
           </Card>
         </div>

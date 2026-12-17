@@ -180,7 +180,7 @@ export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlin
                       <span data-testid={`landing-count-${c.slug}`}>
                         {p(countText(o.moduleCount, "module"))} · {p(countText(o.lessonCount, "lesson"))}
                       </span>
-                      <span className="[&_.ss-brand]:!text-white">
+                      <span className="[&_.ss-brand]:!text-[#fff]">
                         <PlatformBadges id={id} />
                       </span>
                     </div>
