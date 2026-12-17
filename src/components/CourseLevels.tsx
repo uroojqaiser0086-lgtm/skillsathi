@@ -49,7 +49,7 @@ export function CourseLevels({ courseSlug, lessonPct }: { courseSlug: string; le
                 <span className="font-mono text-sm font-bold">{pct}%</span>
               </div>
               <p className="mt-1 text-xs text-muted">
-                {lv.id === "beginner" ? `${p({ en: "Graded practice", ur: "Graded practice" })} ${lessonPct}% · ` : ""}
+                {lv.id === "beginner" ? `${p({ en: "Lessons and practice", ur: "Lessons aur practice" })} ${lessonPct}% · ` : ""}
                 {passed}/{items.length} {p({ en: "lab tasks", ur: "lab kaam" })}
               </p>
               {next && (

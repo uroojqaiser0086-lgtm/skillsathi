@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { ContactLinks } from "./ContactLinks";
 import { useApp } from "./AppProvider";
 import { Ic } from "./ds/Icon";
 import { useMotion } from "./ds/motion";
@@ -70,8 +71,9 @@ export function Footer() {
           <Link href="/signup" className="block py-1 text-sm text-muted hover:text-ink">{t("signup")}</Link>
         </div>
         <div>
-          <p className="eyebrow mb-3">SkillSathi</p>
-          <p className="text-sm text-muted">Generative AI for Business course project</p>
+          <p className="eyebrow mb-1">{p({ en: "Contact us", ur: "Rabta karein" })}</p>
+          <ContactLinks />
+          <p className="mt-3 text-sm text-muted">Generative AI for Business course project</p>
         </div>
       </div>
     </footer>

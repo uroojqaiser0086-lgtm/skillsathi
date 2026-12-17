@@ -2,8 +2,10 @@
 // Sathi Marketing Mentor: available on every step. Suggested questions change with the step;
 // the server sends the learner's own campaign (and results) to the AI with each question.
 import { AiText } from "../AiText";
+import { Portal } from "../ds/Portal";
+import { PanelCloseButton, usePanelClose } from "../sathi/PanelFrame";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Loader2, Send, Sparkles, X } from "lucide-react";
+import { Loader2, Send, Sparkles } from "lucide-react";
 import type { Bi } from "@content/lab";
 import { MENTOR_MAX_QUESTION, type MentorStep } from "@/lib/lab/api";
 import { useApp } from "../AppProvider";
@@ -75,12 +77,7 @@ export function MentorPanel({
     }
     if (!open) setFocused(false);
   }, [open, focused]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  usePanelClose(open, onClose);
   if (!open) return null;
 
   const submit = (e: FormEvent) => {
@@ -89,9 +86,10 @@ export function MentorPanel({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/30 lg:bg-transparent" role="dialog" aria-modal="true" aria-label={p({ en: "Sathi Marketing Mentor", ur: "Sathi Marketing Mentor" })} data-testid="mentor-panel">
-      <div className="absolute inset-0 lg:hidden" onClick={onClose} aria-hidden />
-      <div className="relative flex h-full w-full flex-col bg-white shadow-2xl sm:max-w-md lg:border-l lg:border-slate-200">
+    <Portal>
+    <div className="fixed inset-0 z-[75] flex justify-end bg-black/30" role="dialog" aria-modal="true" aria-label={p({ en: "Sathi Marketing Mentor", ur: "Sathi Marketing Mentor" })} data-testid="mentor-panel">
+      <div className="absolute inset-0" onClick={onClose} aria-hidden />
+      <div className="relative flex h-full w-[calc(100%-36px)] flex-col bg-white shadow-2xl sm:max-w-md lg:border-l lg:border-slate-200">
         <header className="flex items-center justify-between gap-2 border-b border-slate-200 p-4">
           <div>
             <h2 className="flex items-center gap-2 font-extrabold text-slate-900">
@@ -102,9 +100,7 @@ export function MentorPanel({
               {usage && ` · ${usage.used}/${usage.limit} ${p({ en: "this month", ur: "is mahine" })}`}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={p({ en: "Close Mentor", ur: "Mentor band karein" })}>
-            <X className="h-5 w-5" aria-hidden />
-          </button>
+          <PanelCloseButton onClose={onClose} label={p({ en: "Close Mentor", ur: "Mentor band karein" })} />
         </header>
 
         <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
@@ -166,5 +162,6 @@ export function MentorPanel({
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

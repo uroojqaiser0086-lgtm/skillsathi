@@ -1,6 +1,7 @@
 // Grading for practice activities, plus helpers to write rules.
 import type { Bi } from "@content/types";
 import { QUALITY_MSG, qualityIssues } from "@/lib/quality/text";
+import { isMeaningful, isRealLabel, letterWords } from "@/lib/quality/gibberish";
 import type { ActGrade, ActInstance, Activity, Answer, Answers, Item, ItemOutcome, Rule } from "./types";
 
 const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
@@ -34,7 +35,7 @@ export function gradeItem(item: Item, ans: Answer | undefined, ctx: { lab?: stri
     // Keywords aren't enough: rude or nonsensical text can't pass, however many rules it meets.
     const issues = qualityIssues(t, { freelance: ctx.lab === "freelance" });
     if (issues.length) {
-      score = issues.includes("salad") || issues.includes("unsafe") ? 0 : Math.min(score, 0.5);
+      score = issues.includes("gibberish") || issues.includes("salad") || issues.includes("unsafe") ? 0 : Math.min(score, 0.5);
       return { ...base, score, ok: false, notes: [...issues.map((i) => ({ ok: false, msg: QUALITY_MSG[i] })), ...notes], blocker: QUALITY_MSG[issues[0]] };
     }
     if (n < item.minWords || n > item.maxWords) {
@@ -45,14 +46,61 @@ export function gradeItem(item: Item, ans: Answer | undefined, ctx: { lab?: stri
   }
   const rows = Array.isArray(ans) ? (ans as string[][]).slice(0, item.rows).map((r) => (Array.isArray(r) ? r.map((c) => String(c ?? "").slice(0, 300)) : [])) : [];
   while (rows.length < item.rows) rows.push(item.cols.map(() => ""));
+  // Random letters can't fill a table: rows with a meaningless cell count as empty, so the rules
+  // (different pillars, mix of formats, every post has an idea) only see real content.
+  const bad = nonsenseCells(item, rows);
+  const badRows = new Set(bad.map((b) => b.row));
+  const real = rows.map((r, i) => (badRows.has(i) ? item.cols.map(() => "") : r));
   let checks;
   try {
-    checks = item.check(rows);
+    checks = item.check(real);
   } catch {
     checks = [{ ok: false, score: 0, msg: { en: "Couldn't check this table.", ur: "Table check nahi ho saka." } }];
   }
   const score = checks.length ? checks.reduce((a, c) => a + (c.ok ? 1 : c.score), 0) / checks.length : 0;
-  return { ...base, score, ok: checks.every((c) => c.ok), notes: checks.map((c) => ({ ok: c.ok, msg: c.msg })) };
+  const notes = checks.map((c) => ({ ok: c.ok, msg: c.msg }));
+  if (bad.length) {
+    const seen = new Set<string>();
+    const why = bad.filter((b) => !seen.has(b.col.id) && seen.add(b.col.id)).map((b) => ({ ok: false, msg: nonsenseMsg(b) }));
+    // One odd cell only loses its row; more than that and the table can't pass.
+    const blocker = bad.length > 1 ? { blocker: why[0].msg } : {};
+    const none = badRows.size >= rows.filter((r) => r.some((c) => c.trim())).length;
+    return { ...base, score: none ? 0 : score, ok: false, notes: none ? why : [...why, ...notes], ...blocker };
+  }
+  return { ...base, score, ok: checks.every((c) => c.ok), notes };
+}
+
+type GridItem = Extract<Item, { k: "grid" }>;
+type BadCell = { row: number; col: GridItem["cols"][number]; text: string };
+
+/** Cells the learner typed that mean nothing (random letters). Menus and amounts are skipped. */
+export function nonsenseCells(item: GridItem, rows: string[][]): BadCell[] {
+  const out: BadCell[] = [];
+  rows.forEach((r, row) =>
+    item.cols.forEach((col, j) => {
+      const text = (r[j] ?? "").trim();
+      if (col.options || !text || /^[\d\s.,%$]+$/.test(text) || /^(?:rs|pkr|usd)\.?\s*[\d.,]+$/i.test(text)) return;
+      const ok = letterWords(text).length >= 3 ? isMeaningful(text, 2) : isRealLabel(text);
+      if (!ok) out.push({ row, col, text });
+    }),
+  );
+  return out;
+}
+
+const EXAMPLE: Record<string, Bi> = {
+  idea: { en: "Behind the scenes: how we pack your order", ur: "Behind the scenes: hum aap ka order kaise pack karte hain" },
+  pillar: { en: "Customer stories", ur: "Customer stories" },
+  cta: { en: "DM us to order", ur: "Order ke liye DM karein" },
+  why: { en: "New people must see us before they buy", ur: "Khareedne se pehle logon ko hamara pata hona chahiye" },
+  what: { en: "10 Instagram posts for week one", ur: "Pehle hafte ki 10 Instagram posts" },
+};
+function nonsenseMsg(b: BadCell): Bi {
+  const t = b.text.length > 24 ? `${b.text.slice(0, 24)}…` : b.text;
+  const ex = EXAMPLE[b.col.id];
+  return {
+    en: `Row ${b.row + 1}: "${t}" doesn't look like a real ${b.col.label.en.toLowerCase()}. Try writing${ex ? ` something like "${ex.en}"` : " real words that fit this business"}.`,
+    ur: `Row ${b.row + 1}: "${t}" asal ${b.col.label.ur.toLowerCase()} nahi lagta. ${ex ? `Kuch aisa likhein: "${ex.ur}"` : "Is business ke mutabiq asal alfaz likhein"}.`,
+  };
 }
 
 function safeTest(r: Rule, t: string) {

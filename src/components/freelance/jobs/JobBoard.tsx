@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Heart, Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, JOBS, type ExperienceLevel, type FlJob } from "@content/freelance";
 import { bestMatchRank, jobFit } from "@/lib/freelance/match";
+import { Portal } from "../../ds/Portal";
 import { useApp } from "../../AppProvider";
 import { useFreelance, useSathiPage } from "../FreelanceProvider";
 import { JobCard } from "./JobCard";
@@ -210,7 +211,8 @@ export function JobBoard() {
       </aside>
 
       {showFilters && (
-        <div className="fixed inset-0 z-[60] flex bg-slate-900/40 lg:hidden" role="dialog" aria-modal="true" aria-label={p({ en: "Filters", ur: "Filters" })}>
+        <Portal>
+        <div className="fixed inset-0 z-[72] flex bg-slate-900/40 lg:hidden" role="dialog" aria-modal="true" aria-label={p({ en: "Filters", ur: "Filters" })}>
           <div className="ml-auto flex h-full w-[86%] max-w-sm flex-col bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 p-4">
               <h2 className="text-lg font-bold">{p({ en: "Filters", ur: "Filters" })}</h2>
@@ -226,6 +228,7 @@ export function JobBoard() {
             </div>
           </div>
         </div>
+        </Portal>
       )}
     </div>
     </>

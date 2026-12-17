@@ -6,7 +6,9 @@ import { useMemo, useState } from "react";
 import { Dumbbell, Loader2, Medal, Sparkles, Target } from "lucide-react";
 import type { PublicCourse, PublicExercise, PublicLesson, Submission } from "@/lib/types";
 import { useApp } from "./AppProvider";
-import { LabGymSection } from "./labs/LabSections";
+import { LabGymSection, useLabAttempts } from "./labs/LabSections";
+import { labGym } from "@/services/labHistory";
+import { useCourseProgress } from "./useCourseProgress";
 import { Practice, type GymMode } from "./exercise/Practice";
 import { useSubmissions } from "./useSubmissions";
 import { PageTitle, ProgressBar } from "./ui";
@@ -44,7 +46,14 @@ export function MistakeGym({ courses }: { courses: PublicCourse[] }) {
   const { subs, error } = useSubmissions();
   const [workout, setWorkout] = useState<Item[] | null>(null);
   const { missed, fixed } = useMemo(() => gymSummary(courses, subs ?? []), [courses, subs]);
-  const strength = missed.length + fixed ? Math.round((fixed / (missed.length + fixed)) * 100) : 100;
+  // Lab tasks count too: tried but not passed yet = to fix, passed after a miss = fixed.
+  const { rows } = useLabAttempts();
+  const labs = useMemo(() => labGym(rows ?? []), [rows]);
+  const { byCourse, loaded } = useCourseProgress(courses);
+  const toFix = missed.length + labs.open.length;
+  const allFixed = fixed + labs.fixed;
+  const strength = toFix + allFixed ? Math.round((allFixed / (toFix + allFixed)) * 100) : 100;
+  const sum = Object.values(byCourse).reduce((a, c) => ({ learn: a.learn + c.learn.done, graded: a.graded + c.graded.done, lab: a.lab + c.lab.done }), { learn: 0, graded: 0, lab: 0 });
 
   if (workout) {
     const first = workout[0];
@@ -82,11 +91,11 @@ export function MistakeGym({ courses }: { courses: PublicCourse[] }) {
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card p-5">
           <p className="flex items-center gap-2 text-sm font-bold text-muted"><Target className="h-4 w-4" aria-hidden /> {p({ en: "To fix", ur: "Theek karne hain" })}</p>
-          <p className="mt-1 font-display text-3xl font-extrabold text-coral-600" data-testid="gym-to-fix">{subs ? missed.length : "-"}</p>
+          <p className="mt-1 font-display text-3xl font-extrabold text-coral-600" data-testid="gym-to-fix">{subs && rows ? toFix : "-"}</p>
         </div>
         <div className="card p-5">
           <p className="flex items-center gap-2 text-sm font-bold text-muted"><Medal className="h-4 w-4" aria-hidden /> {p({ en: "Mistakes fixed", ur: "Ghaltiyan theek kin" })}</p>
-          <p className="mt-1 font-display text-3xl font-extrabold text-jade-700" data-testid="gym-fixed">{subs ? fixed : "-"}</p>
+          <p className="mt-1 font-display text-3xl font-extrabold text-jade-700" data-testid="gym-fixed">{subs && rows ? allFixed : "-"}</p>
         </div>
         <div className="card p-5">
           <p className="flex items-center gap-2 text-sm font-bold text-muted"><Sparkles className="h-4 w-4" aria-hidden /> {p({ en: "Gym strength", ur: "Gym taqat" })}</p>
@@ -95,12 +104,24 @@ export function MistakeGym({ courses }: { courses: PublicCourse[] }) {
         </div>
       </div>
 
+      {loaded && (
+        <p className="mt-3 text-sm text-muted" data-testid="gym-progress">
+          {p({ en: `Your work so far: ${sum.learn} lessons, ${sum.graded} graded practice lessons and ${sum.lab} lab tasks finished.`, ur: `Ab tak: ${sum.learn} lessons, ${sum.graded} graded practice lessons aur ${sum.lab} lab kaam mukammal.` })}
+        </p>
+      )}
+
       <section className="jaali mt-5 overflow-hidden rounded-[1.5rem] bg-coral-700 p-6 text-white">
         {!subs ? (
           <p className="flex items-center gap-2 font-semibold"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {p({ en: "Loading your answers…", ur: "Aap ke jawab load ho rahe hain…" })}</p>
+        ) : missed.length === 0 && labs.open.length > 0 ? (
+          <>
+            <h2 className="text-2xl font-extrabold">{p({ en: `${labs.open.length} lab ${labs.open.length === 1 ? "task" : "tasks"} to fix`, ur: `${labs.open.length} lab kaam theek karne hain` })}</h2>
+            <p className="mt-1 text-white/90">{p({ en: "Your question answers are all fixed. These lab tasks haven't passed yet: open one, read the tip and try again.", ur: "Sawalon ke jawab sab theek hain. Yeh lab kaam abhi pass nahi: ek kholein, tip parhein aur dobara koshish karein." })}</p>
+            <a href="#gym-labs" className="btn btn-gold mt-4">{p({ en: "See lab tasks", ur: "Lab kaam dekhein" })}</a>
+          </>
         ) : missed.length === 0 ? (
           <>
-            <h2 className="text-2xl font-extrabold">{p({ en: "Nothing to fix. Shabash!", ur: "Theek karne ko kuch nahi. Shabash!" })}</h2>
+            <h2 className="text-2xl font-extrabold">{p({ en: "Nothing to fix. Well done!", ur: "Theek karne ko kuch nahi. Shabash!" })}</h2>
             <p className="mt-1 text-white/90">{p({ en: "Every question you tried is right. Do a new lesson and come back if something trips you up.", ur: "Har sawal sahi hai. Naya lesson karein, koi ghalti ho to wapas aayein." })}</p>
             <Link href="/learn" className="btn btn-gold mt-4">{p({ en: "Go to lessons", ur: "Lessons par jayein" })}</Link>
           </>

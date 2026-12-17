@@ -9,20 +9,32 @@ import type { PublicCourse, Submission } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { LabHistorySection } from "./labs/LabSections";
 import { useSubmissions } from "./useSubmissions";
+import { useCourseProgress } from "./useCourseProgress";
+import { findLesson, lessonHref as learnHref } from "@content/learn";
 import { PageTitle, VERDICT_STYLE } from "./ui";
 
 /** Everything here is read from the data source (Supabase in production), not from page state. */
 export function HistoryView({ courses }: { courses: PublicCourse[] }) {
   const { t, p, lang, progress } = useApp();
+  const { log } = useCourseProgress(courses);
+  const [doneShown, setDoneShown] = useState(12);
   const { subs, error } = useSubmissions();
   const [shown, setShown] = useState(20);
 
   const lessonInfo = new Map<string, { course: PublicCourse; title: string; slug: string }>();
   for (const c of courses) for (const { lesson } of flatLessons(c)) lessonInfo.set(lesson.id, { course: c, title: p(lesson.title), slug: lesson.slug });
 
-  const completed = Object.values(progress)
-    .filter((x) => x.status === "completed")
-    .sort((a, b) => (b.completedAt ?? "").localeCompare(a.completedAt ?? ""));
+  // Learn lessons and graded practice lessons together, newest first.
+  const completed = [
+    ...Object.values(progress).filter((x) => x.status === "completed").map((x) => {
+      const info = lessonInfo.get(x.lessonId);
+      return { id: x.lessonId, title: info?.title ?? x.lessonId, href: info ? `/learn/${info.course.slug}/${info.slug}` : null, kind: p({ en: "Graded practice", ur: "Graded practice" }), score: x.score, at: x.completedAt ?? "" };
+    }),
+    ...log.map((x) => {
+      const l = findLesson(x.id);
+      return { id: `learn-${x.id}`, title: l ? p(l.lesson.title) : x.id, href: l ? learnHref(l.course, x.id) : null, kind: p({ en: "Lesson", ur: "Lesson" }), score: null as number | null, at: x.at };
+    }),
+  ].sort((a, b) => b.at.localeCompare(a.at));
 
   // Improvement: exercises tried more than once, first vs latest score.
   const byEx = new Map<string, Submission[]>();
@@ -43,28 +55,18 @@ export function HistoryView({ courses }: { courses: PublicCourse[] }) {
           <EmptyIllustration compact pose="explain" title={t("noHistory")} action={<Link href="/learn" className="btn btn-primary btn-sm">{p({ en: "Start a lesson", ur: "Lesson shuru karein" })}</Link>} />
         ) : (
           <ul className="mt-3 divide-y divide-line" data-testid="completed-list">
-            {completed.map((c) => {
-              const info = lessonInfo.get(c.lessonId);
-              return (
-                <li key={c.lessonId} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                  <span className="flex items-center gap-2 font-semibold">
-                    <CheckCircle2 className="h-4 w-4 text-jade-500" aria-hidden />
-                    {info ? (
-                      <Link className="hover:underline" href={`/learn/${info.course.slug}/${info.slug}`}>
-                        {info.title}
-                      </Link>
-                    ) : (
-                      c.lessonId
-                    )}
-                  </span>
-                  <span className="text-sm text-muted">
-                    {c.score ?? "-"}% · {c.completedAt ? formatDate(c.completedAt, lang) : ""}
-                  </span>
-                </li>
-              );
-            })}
+            {completed.slice(0, doneShown).map((c) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <span className="flex min-w-0 items-center gap-2 font-semibold">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-jade-500" aria-hidden />
+                  {c.href ? <Link className="hover:underline" href={c.href}>{c.title}</Link> : c.title}
+                </span>
+                <span className="text-sm text-muted">{c.kind}{c.score !== null ? ` · ${c.score}%` : ""}{c.at ? ` · ${formatDate(c.at, lang)}` : ""}</span>
+              </li>
+            ))}
           </ul>
         )}
+        {completed.length > doneShown && <button className="btn btn-ghost btn-sm mt-3" onClick={() => setDoneShown((n) => n + 20)}>{p({ en: "Show more", ur: "Aur dikhayein" })}</button>}
       </section>
 
       <section className="card mt-5 p-5">
@@ -106,7 +108,7 @@ export function HistoryView({ courses }: { courses: PublicCourse[] }) {
         {subs === null ? (
           <p className="mt-2 text-muted">{t("loading")}</p>
         ) : subs.length === 0 ? (
-          <EmptyIllustration compact pose="think" title={t("noHistory")} />
+          <EmptyIllustration compact pose="think" title={log.length ? p({ en: "No graded answers yet. Your finished lessons and lab work are listed on this page.", ur: "Abhi koi graded jawab nahi. Aap ke mukammal lessons aur lab ka kaam isi page par hai." }) : t("noHistory")} />
         ) : (
           <ul className="mt-3 space-y-3" data-testid="submission-list">
             {subs.slice(0, shown).map((s) => {

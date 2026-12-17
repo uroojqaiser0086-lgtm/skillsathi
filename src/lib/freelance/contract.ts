@@ -2,6 +2,8 @@
 // interview → negotiation → active project → delivery → revision → payment → review.
 // Every decision is scored by explicit rules on the server, then turned into a simulated
 // rating, review and earnings. Nothing is real: no platform, no client, no money.
+import { isGibberish } from "@/lib/quality/gibberish";
+import { QUALITY_MSG } from "@/lib/quality/text";
 import type { Bi, FlJob } from "@content/freelance";
 import { hash32, rng } from "@/lib/lab/random";
 
@@ -70,6 +72,7 @@ export function interviewQuestions(job: FlJob): InterviewQ[] {
 export function scoreAnswer(q: InterviewQ, text: string, job: FlJob): { score: number; notes: Note[] } {
   const n = words(text);
   const notes: Note[] = [];
+  if (text.trim() && isGibberish(text)) return { score: 0, notes: [{ ok: false, msg: QUALITY_MSG.gibberish }] };
   let s = 0;
   const rel = q.terms.filter((t) => lc(text).includes(t.toLowerCase())).length + job.keywords.filter((k) => lc(text).includes(k.toLowerCase())).length;
   if (rel >= 2) {
@@ -208,6 +211,10 @@ export function scoreDelivery(st: ContractState, job: FlJob, note: string, done:
   else notes.push({ ok: false, msg: { en: "Invite feedback and remind them of the revisions included.", ur: "Feedback maangein aur shamil revisions yaad dilayein." } });
   if (hasAny(note, ["how to", "use", "upload", "schedule", "file", "format", "open", "next step"])) s += 0.15;
   else notes.push({ ok: false, msg: { en: "Explain how to use the files or what happens next.", ur: "Batayein files kaise use karein ya aage kya." } });
+  if (note.trim() && isGibberish(note)) {
+    s = Math.min(s, 0.3);
+    notes.push({ ok: false, msg: QUALITY_MSG.gibberish });
+  }
   void job;
   return { at: now(), note: note.slice(0, 2000), artId, work, done: done.filter((d) => t.scope.includes(d)), score: Math.round(Math.min(1, s) * 100), notes };
 }

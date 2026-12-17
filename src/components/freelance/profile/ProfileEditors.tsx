@@ -1,7 +1,7 @@
 "use client";
 // Edit dialogs for each profile section. Each works on a draft copy; Sathi sees the draft
 // (unsaved edits) while it's open, and the instant checks for that section update as you type.
-import { useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Plus, Search, Trash2, X } from "lucide-react";
 import { ART, CATEGORIES, EXPERIENCE_LEVELS, LANGUAGES, LANGUAGE_LEVELS, PK_CITIES, getCategory, type Bi } from "@content/freelance";
 import { LIMITS, newId, type FlEducation, type FlCert, type FlPortfolioItem, type FlProfile } from "@/lib/freelance/model";
@@ -20,9 +20,16 @@ export function ProfileEditor({ section, item, onClose }: { section: Section; it
   const [d, setD] = useState<FlProfile>(() => structuredClone(state!.profile!));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  useSathiPage({ page: "profile", profile: d });
+  // Tips and Sathi's copy follow a moment after typing, so every key press stays instant.
+  const later = useDeferredValue(d);
+  const [shared, setShared] = useState(d);
+  useEffect(() => {
+    const t = setTimeout(() => setShared(d), 600);
+    return () => clearTimeout(t);
+  }, [d]);
+  useSathiPage({ page: "profile", profile: shared });
   const set = (patch: Partial<FlProfile>) => setD((x) => ({ ...x, ...patch }));
-  const report = useMemo(() => checkProfile(d), [d]);
+  const report = useMemo(() => checkProfile(later), [later]);
   const tips = (area: string) => report.tips.filter((t) => t.area === area);
 
   async function save() {
@@ -123,7 +130,7 @@ export function ProfileEditor({ section, item, onClose }: { section: Section; it
             max={LIMITS.overview}
             hint={p({ en: "Open with what you do for clients, show proof (projects, tools, numbers), and end with a next step.", ur: "Shuru mein batayein clients ke liye kya karte hain, saboot dein (projects, tools, numbers), aur aakhir mein agla qadam." })}
           >
-            <textarea id="ed-ov" rows={14} className={cx(inputCls(), "resize-y leading-relaxed")} maxLength={LIMITS.overview} value={d.overview} onChange={(e) => set({ overview: e.target.value })} data-testid="ed-overview" />
+            <textarea id="ed-ov" rows={14} className={cx(inputCls(), "min-h-[220px] resize-y leading-relaxed !text-base")} maxLength={LIMITS.overview} value={d.overview} onChange={(e) => set({ overview: e.target.value })} data-testid="ed-overview" />
           </Field>
           <LiveTips tips={tips("overview")} />
         </div>

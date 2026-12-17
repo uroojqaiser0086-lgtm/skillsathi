@@ -12,7 +12,7 @@ import { labItemInfo } from "@/lib/labs/titles";
 import { labGym, loadLabAttempts, type LabAttempt } from "@/services/labHistory";
 import { useApp } from "../AppProvider";
 
-function useLabAttempts() {
+export function useLabAttempts() {
   const [rows, setRows] = useState<LabAttempt[] | null>(null);
   const [err, setErr] = useState(false);
   useEffect(() => {
@@ -78,7 +78,7 @@ export function LabGymSection() {
   const { open, fixed, repeated } = labGym(rows);
   if (!open.length && !fixed) return null;
   return (
-    <section className="card mt-5 p-5" data-testid="gym-labs">
+    <section id="gym-labs" className="card mt-5 scroll-mt-24 p-5" data-testid="gym-labs">
       <h2 className="text-xl font-extrabold">{p({ en: "Lab work to fix", ur: "Lab ka kaam jo theek karna hai" })}</h2>
       <p className="mt-1 text-sm text-muted">{p({ en: `Practical tasks you tried but haven't passed yet. Fixed so far: ${fixed}.`, ur: `Practical kaam jo try kiye lekin abhi paas nahi. Ab tak theek: ${fixed}.` })}</p>
       {repeated.length > 0 && (

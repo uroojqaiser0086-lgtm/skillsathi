@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { Check, Eye, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
 import { courseMeta } from "@/lib/courseMeta";
 import { DEFAULT_APPEARANCE, MODES } from "@/lib/themes";
-import type { Confidence, CourseChoice, PublicCourse } from "@/lib/types";
+import type { Confidence, PublicCourse } from "@/lib/types";
 import { fetchCourses } from "@/services/courseClient";
-import { CONFIDENCE, listCourseChoices, saveCourseChoices } from "@/services/courseChoiceService";
+import { useCourseProgress } from "../useCourseProgress";
+import { CONFIDENCE, saveCourseChoices } from "@/services/courseChoiceService";
 import { useApp } from "../AppProvider";
 import { Sathi, sathiFor } from "../brand/Sathi";
+import { ContactLinks } from "../ContactLinks";
 import { AvatarBuilder } from "./AvatarBuilder";
 
 function Section({ id, title, sub, children }: { id: string; title: string; sub?: string; children: React.ReactNode }) {
@@ -22,29 +24,35 @@ function Section({ id, title, sub, children }: { id: string; title: string; sub?
   );
 }
 
+const NONE: PublicCourse[] = [];
+
 export function SettingsView() {
   const { p, lang, setLang, appearance, setAppearance, profile, adminPreview, setAdminPreview } = useApp();
   const [courses, setCourses] = useState<PublicCourse[] | null>(null);
-  const [choices, setChoices] = useState<CourseChoice[]>([]);
+  const { choices, setChoices, enrolled, loaded, failed, reload } = useCourseProgress(courses ?? NONE);
   const [saved, setSaved] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     fetchCourses().then(setCourses).catch(() => setCourses([]));
-    listCourseChoices().then(setChoices).catch(() => {});
   }, []);
 
-  const active = (slug: string) => choices.find((c) => c.courseSlug === slug && c.active);
+  // Same rule as everywhere else: chosen courses, plus any course the learner is already working in.
+  const active = (slug: string) => (enrolled.some((c) => c.slug === slug) ? { confidence: choices.find((c) => c.courseSlug === slug)?.confidence ?? ("beginner" as Confidence) } : null);
   async function update(slug: string, on: boolean, confidence?: Confidence) {
     const next = (courses ?? [])
-      .map((c) => {
-        const cur = choices.find((x) => x.courseSlug === c.slug);
-        if (c.slug === slug) return on ? { courseSlug: slug, confidence: confidence ?? cur?.confidence ?? "beginner" } : null;
-        return cur?.active ? { courseSlug: c.slug, confidence: cur.confidence } : null;
-      })
-      .filter((x): x is { courseSlug: string; confidence: Confidence } => Boolean(x));
-    setChoices(await saveCourseChoices(next));
-    setSaved(p({ en: "Saved.", ur: "Save ho gaya." }));
-    setTimeout(() => setSaved(null), 2000);
+      .filter((c) => (c.slug === slug ? on : active(c.slug)))
+      .map((c) => ({ courseSlug: c.slug, confidence: (c.slug === slug && confidence) || active(c.slug)?.confidence || choices.find((x) => x.courseSlug === c.slug)?.confidence || ("beginner" as Confidence) }));
+    setBusy(slug);
+    try {
+      // a removed course is saved as removed, so past work doesn't bring it back
+      setChoices(await saveCourseChoices(next, on ? [] : [slug]));
+      setSaved(p({ en: "Saved.", ur: "Save ho gaya." }));
+    } catch {
+      setSaved(p({ en: "Couldn't save. Check your internet and try again.", ur: "Save nahi hua. Internet check karke dobara koshish karein." }));
+    }
+    setBusy(null);
+    setTimeout(() => setSaved(null), 3000);
   }
 
   return (
@@ -53,7 +61,9 @@ export function SettingsView() {
 
       <Section id="courses" title={p({ en: "My courses", ur: "Mere courses" })} sub={p({ en: "Choose what you're learning and how confident you feel. Removing a course keeps all your past work.", ur: "Jo seekh rahe hain aur jitna aitmaad hai chunein. Course hatane se purana kaam mehfooz rehta hai." })}>
         <div className="space-y-3">
-          {(courses ?? []).map((c) => {
+          {failed && <p className="text-sm text-coral-700" role="alert">{p({ en: "We couldn't load your courses.", ur: "Aap ke courses load nahi hue." })} <button type="button" className="font-bold underline" onClick={reload}>{p({ en: "Try again", ur: "Dobara koshish" })}</button></p>}
+          {!loaded && !failed && <div className="h-24 animate-pulse rounded-2xl bg-sand" aria-busy="true" />}
+          {loaded && (courses ?? []).map((c) => {
             const ch = active(c.slug);
             return (
               <div key={c.slug} className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 p-3 ${ch ? "border-jade-300 bg-jade-50/50" : "border-line"}`}>
@@ -67,7 +77,7 @@ export function SettingsView() {
                     {CONFIDENCE.map((o) => <option key={o.id} value={o.id}>{p(o.label)}</option>)}
                   </select>
                 )}
-                <button className={`btn btn-sm ${ch ? "btn-ghost" : "btn-primary"}`} onClick={() => update(c.slug, !ch)} data-testid={`settings-course-${c.slug}`}>
+                <button className={`btn btn-sm ${ch ? "btn-ghost" : "btn-primary"}`} disabled={busy !== null} onClick={() => update(c.slug, !ch)} data-testid={`settings-course-${c.slug}`}>
                   {ch ? p({ en: "Remove", ur: "Hatayein" }) : p({ en: "Add", ur: "Shamil karein" })}
                 </button>
               </div>
@@ -103,6 +113,10 @@ export function SettingsView() {
 
       <Section id="avatar" title={p({ en: "Your avatar", ur: "Aap ka avatar" })} sub={p({ en: "Shown on your home page, profile, portfolio and in the weekly league.", ur: "Home page, profile, portfolio aur weekly league mein dikhta hai." })}>
         <AvatarBuilder />
+      </Section>
+
+      <Section id="contact" title={p({ en: "Contact SkillSathi", ur: "SkillSathi se rabta" })}>
+        <ContactLinks />
       </Section>
 
       {profile?.isAdmin && (

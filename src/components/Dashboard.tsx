@@ -3,15 +3,14 @@
 // Ask Sathi, a compact progress row and one or two recommendations.
 import { featureOn } from "@/lib/adminConfig";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowRight, Briefcase, CalendarClock, Dumbbell, Flame, Megaphone, Palette, Rocket, Send, Settings2, Sheet, Sparkles, Target, Zap } from "lucide-react";
-import { learnFor, lessonHref as learnHref } from "@content/learn";
+import { findLesson, learnFor, lessonHref as learnHref } from "@content/learn";
 import { liveStreak, pkDate } from "@/lib/dates";
 import { courseMeta } from "@/lib/courseMeta";
 import { lessonHref, masteryByModule, nextLesson, weakAreas } from "@/lib/path";
-import type { CourseChoice, PublicCourse } from "@/lib/types";
-import { listCourseChoices, CONFIDENCE } from "@/services/courseChoiceService";
-import { loadLearnDone } from "@/services/learnService";
+import type { PublicCourse } from "@/lib/types";
+import { CONFIDENCE } from "@/services/courseChoiceService";
 import { useApp } from "./AppProvider";
 import { useSubmissions } from "./useSubmissions";
 import { AnnouncementsCard } from "./nav/AnnouncementBar";
@@ -27,6 +26,10 @@ import { openSathi } from "./nav/sathiBus";
 import { SATHI_PROMPTS } from "./sathi/SathiPanel";
 import { gymSummary } from "./MistakeGym";
 import { useXpEvents } from "./useXpEvents";
+import { useCourseProgress } from "./useCourseProgress";
+import { ProgressParts } from "./CourseList";
+import { labItemInfo } from "@/lib/labs/titles";
+import { LAB_META, type Lab } from "@/lib/portfolio/catalog";
 import { activeDays as xpActiveDays, xpOnDay } from "@/lib/xp/ledger";
 
 const LABS: { href: string; icon: typeof Sheet; en: string; ur: string; blurb: { en: string; ur: string }; tone: string; id: string; course: "excel" | "design" | "social" | "free" }[] = [
@@ -40,14 +43,10 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const { t, p, profile, stats, progress, usage, appSettings } = useApp();
   const { subs } = useSubmissions();
   const xpEvents = useXpEvents();
-  const [choices, setChoices] = useState<CourseChoice[] | null>(null);
-  const [learnDone, setLearnDone] = useState<Set<string>>(new Set());
+  // the same saved progress as My learning, the courses page, Settings and the journey map
+  const { choices, saved, byCourse, enrolled, log } = useCourseProgress(courses);
+  const learnDone = saved.learnDone;
   const [q, setQ] = useState("");
-
-  useEffect(() => {
-    listCourseChoices().then(setChoices).catch(() => setChoices([]));
-    loadLearnDone().then(setLearnDone).catch(() => {});
-  }, []);
 
   const today = pkDate();
   // one XP ledger (every source), Pakistan time
@@ -55,9 +54,9 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
   const goal = stats?.dailyGoal ?? 30;
   const streak = stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0;
 
-  // My courses: the ones picked in onboarding/settings; everything if nothing was picked yet.
-  const active = choices?.filter((c) => c.active) ?? [];
-  const mine = active.length ? courses.filter((c) => active.some((a) => a.courseSlug === c.slug)) : courses;
+  // My courses: the ones picked in onboarding/settings or already started; everything if there are none yet.
+  const active = choices.filter((c) => c.active);
+  const mine = enrolled.length ? enrolled : courses;
   const learnStats = (slug: string) => {
     const lc = learnFor(slug);
     const all = lc?.modules.flatMap((m) => m.lessons) ?? [];
@@ -105,15 +104,22 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
     const d = new Date(Date.now() - (6 - i) * 86400000);
     return { key: pkDate(d), label: d.toLocaleDateString(undefined, { weekday: "narrow" }) };
   });
-  // recently practised: the latest graded answers, one per lesson
-  const recent: { href: string; title: string; course: string }[] = [];
-  for (const sub of subs ?? []) {
-    if (recent.length >= 3) break;
+  // recently practised: lessons, graded answers and lab tasks, newest first
+  const worked: { at: string; href: string; title: string; course: string }[] = [];
+  for (const sub of subs ?? [])
     for (const c of courses) {
       const l = c.modules.flatMap((m) => m.lessons).find((x) => x.id === sub.lessonId);
-      if (l && !recent.some((r) => r.href === lessonHref(c, l))) recent.push({ href: lessonHref(c, l), title: p(l.title), course: c.slug });
+      if (l) worked.push({ at: sub.createdAt, href: lessonHref(c, l), title: p(l.title), course: c.slug });
     }
+  for (const x of log) {
+    const l = findLesson(x.id);
+    if (l) worked.push({ at: x.at, href: learnHref(l.course, x.id), title: p(l.lesson.title), course: l.course });
   }
+  for (const b of Object.values(saved.best)) {
+    const info = labItemInfo(b.id, b.lab);
+    worked.push({ at: b.lastAt, href: info.href, title: p(info.title), course: LAB_META[b.lab as Lab]?.course ?? "" });
+  }
+  const recent = worked.sort((a, b) => b.at.localeCompare(a.at)).filter((r, i, all) => all.findIndex((x) => x.href === r.href) === i).slice(0, 3);
   const curId = current ? courseIdOf(current.slug) : null;
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -168,7 +174,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
             <div>
               <p className="eyebrow flex items-center gap-1.5"><Ic name="target" className="h-4 w-4 text-jade-600" /> {t("dailyGoal")}</p>
               <p className="mt-1 font-mono text-lg font-bold">{xpToday}/{goal} XP</p>
-              <p className="text-sm text-muted">{xpToday >= goal ? p({ en: "Goal reached today. Shabaash!", ur: "Aaj ka goal poora. Shabaash!" }) : p({ en: `${Math.max(0, goal - xpToday)} XP to go today`, ur: `Aaj ${Math.max(0, goal - xpToday)} XP baaqi` })}</p>
+              <p className="text-sm text-muted">{xpToday >= goal ? p({ en: "Goal reached today. Great job!", ur: "Aaj ka goal poora. Shabaash!" }) : p({ en: `${Math.max(0, goal - xpToday)} XP to go today`, ur: `Aaj ${Math.max(0, goal - xpToday)} XP baaqi` })}</p>
             </div>
           </Reveal>
           <Reveal as="section" delay={140} className="card p-5" aria-label={t("streak")}>
@@ -191,7 +197,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
       {/* My learning paths */}
       <section aria-labelledby="my-courses">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-          <h2 id="my-courses" className="flex items-center gap-2 text-2xl font-bold"><Ic name="journey" className="h-5 w-5 text-jade-600" /> {p({ en: "My courses", ur: "Mere courses" })}</h2>
+          <h2 id="my-courses" className="flex items-center gap-2 text-2xl font-bold"><Ic name="journey" className="h-5 w-5 text-jade-600" /> {enrolled.length ? p({ en: "My courses", ur: "Mere courses" }) : p({ en: "Choose a course", ur: "Course chunein" })}</h2>
           <Link href="/settings#courses" className="inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-jade-700 hover:underline"><Settings2 className="h-4 w-4" aria-hidden /> {p({ en: "Change courses", ur: "Courses badlein" })}</Link>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -212,9 +218,10 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
                     </div>
                     <p className="mt-0.5 line-clamp-1 text-xs text-muted">{ls.next ? `${p({ en: "Next", ur: "Agla" })}: ${p(ls.next.title)}` : meta.skills.map((s) => p(s)).join(" · ")}</p>
                     <div className="mt-2.5 flex items-center gap-2">
-                      <SlimBar value={ls.pct} className="flex-1" label={p(c.name)} />
-                      <span className="font-mono text-xs font-semibold text-muted">{ls.done}/{ls.total}</span>
+                      <SlimBar value={byCourse[c.slug].pct} className="flex-1" label={p(c.name)} />
+                      <span className="font-mono text-xs font-semibold text-muted">{byCourse[c.slug].pct}%</span>
                     </div>
+                    <ProgressParts cp={byCourse[c.slug]} />
                   </div>
                 </PathCard>
               </Reveal>
@@ -299,7 +306,7 @@ export function Dashboard({ courses }: { courses: PublicCourse[] }) {
                   <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
                 </Link>
               );
-            }) : <p className="p-4 text-sm text-muted">{p({ en: "Your graded practice will show here.", ur: "Aap ki graded practice yahan nazar aayegi." })}</p>}
+            }) : <p className="p-4 text-sm text-muted">{p({ en: "Your lessons and practice will show here.", ur: "Aap ke lessons aur practice yahan nazar aayenge." })}</p>}
             <Link href="/leaderboard" className="flex min-h-[52px] items-center gap-3 px-4 py-3 hover:bg-sand">
               <span className="grid h-[30px] w-[30px] place-items-center rounded-lg bg-gold-100 text-gold-700"><Ic name="trophy" className="h-4 w-4" /></span>
               <span className="flex-1 font-semibold">{p({ en: "Weekly league", ur: "Hafta war league" })}</span>

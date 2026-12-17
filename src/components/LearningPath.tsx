@@ -1,4 +1,5 @@
 "use client";
+import { useMemo } from "react";
 import { FloatingDecor } from "./ds/FloatingDecor";
 import { CourseResources } from "./CourseResources";
 import { countText } from "@/lib/plural";
@@ -13,6 +14,7 @@ import { AmbientSkills, CourseScene } from "./ds/ambient";
 import { Reveal } from "./ds/motion";
 import { courseCompletion, lessonHref, lessonStates } from "@/lib/path";
 import type { PublicCourse } from "@/lib/types";
+import { useCourseProgress } from "./useCourseProgress";
 import { useApp } from "./AppProvider";
 import { CertificateCard } from "./CertificateCard";
 import { ProgressBar } from "./ui";
@@ -27,6 +29,8 @@ export function LearningPath({ course }: { course: PublicCourse }) {
   const isAdminViewer = Boolean(profile?.isAdmin); // "Sample content" is an internal note for admins, not students
   const states = lessonStates(course, progress, adminPreview || appSettings.sequentialLessons[course.slug] === false, appSettings.lessonPrereqs);
   const cc = courseCompletion(course, progress);
+  const one = useMemo(() => [course], [course]);
+  const shared = useCourseProgress(one).byCourse[course.slug];
 
   const hasLearn = Boolean(learnFor(course.slug));
   const cid = courseIdOf(course.slug) ?? "excel";
@@ -72,7 +76,7 @@ export function LearningPath({ course }: { course: PublicCourse }) {
       </Reveal>
       <CertificateCard course={course} />
       <CourseResources slug={course.slug} />
-      <CourseLevels courseSlug={course.slug} lessonPct={cc.pct} />
+      <CourseLevels courseSlug={course.slug} lessonPct={shared.lessonsPct} />
 
       <div className="mt-8 space-y-10">
         {course.modules.map((m) => (

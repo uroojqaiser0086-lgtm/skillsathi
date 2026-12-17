@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ArrowLeft, ArrowRight, BarChart3, ChevronRight, FlaskConical, Layers, Megaphone, Rocket, Sparkles, Store, Image as ImageIcon } from "lucide-react";
-import { getBusiness, getChallenge, type FbCampaignConfig, type LabBusiness } from "@content/lab";
+import { CHALLENGES, getBusiness, getChallenge, type FbCampaignConfig, type LabBusiness } from "@content/lab";
 import { pkDate } from "@/lib/dates";
 import { emptyConfig, validateConfig } from "@/lib/lab/fbConfig";
 import type { MentorStep } from "@/lib/lab/api";
@@ -30,6 +30,8 @@ export function AdsManager({ courseSlug }: { courseSlug: string }) {
   const challenge = getChallenge(params.get("challenge") ?? "") ?? getChallenge("fb-free-practice")!;
   const runId = params.get("run");
   const hub = `/learn/${courseSlug}/lab`;
+  const goalList = CHALLENGES.filter((c) => c.platform === challenge.platform && c.goals.length > 0);
+  const nextChallenge = goalList[goalList.findIndex((c) => c.slug === challenge.slug) + 1];
 
   const [business, setBusiness] = useState<LabBusiness | null>(challenge.businessSlug ? getBusiness(challenge.businessSlug) ?? null : null);
   const [config, setConfig] = useState<FbCampaignConfig | null>(business ? emptyConfig(business, pkDate()) : null);
@@ -233,6 +235,7 @@ export function AdsManager({ courseSlug }: { courseSlug: string }) {
                 onEdit={() => setStep("campaign")}
                 onAsk={ask}
                 onHub={() => router.push(hub)}
+                nextHref={nextChallenge && challenge.goals.length ? `${hub}/${nextChallenge.platform}?challenge=${nextChallenge.slug}` : hub}
               />
             )}
 

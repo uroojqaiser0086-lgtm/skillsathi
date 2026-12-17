@@ -1,5 +1,6 @@
 // Gig checks: what blocks publishing (errors) and Sathi's instant tips, by rules (no AI).
 import { getArt, getCategory, getSubcategory, type Bi } from "@content/freelance";
+import { isGibberish } from "@/lib/quality/gibberish";
 import { LIMITS, PACKAGE_IDS, type FlGig, type PackageId } from "./model";
 import type { Tip } from "./profileCheck";
 
@@ -157,6 +158,12 @@ export function checkGig(gig: FlGig): GigReport {
   const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   const parts = { title: clamp(titleScore), description: clamp(descScore), pricing: clamp(priceScore), gallery: clamp(galleryScore), extras: clamp(extrasScore) };
   const score = clamp(parts.title * 0.2 + parts.description * 0.25 + parts.pricing * 0.25 + parts.gallery * 0.15 + parts.extras * 0.15);
+  // Random letters can't be published, whatever the length rules say.
+  const odd = (step: GigStep, field: string, text: string, en: string, ur: string) => text.trim() && isGibberish(text) && errors.push(e(step, field, `${en} doesn't look like real text. Write it the way a buyer would read it.`, `${ur} asal text nahi lagta. Aise likhein jaise buyer parhega.`));
+  odd("overview", "title", gig.title, "Your gig title", "Aap ka gig title");
+  odd("overview", "description", gig.description, "Your gig description", "Aap ki gig description");
+  for (const id of PACKAGE_IDS) odd("pricing", `${id}.description`, gig.packages[id].description, `Your ${id} package description`, `Aap ki ${id} package description`);
+  gig.faqs.forEach((x) => odd("extras", "faqs", `${x.q} ${x.a}`, "One of your FAQs", "Aap ka ek FAQ"));
   return { errors, tips, score, parts };
 }
 

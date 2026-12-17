@@ -2,6 +2,7 @@
 // workbook built from a fictional Pakistani business, a brief, and tasks with deterministic
 // checks. The same seed always gives the same instance, so the server can rebuild it and
 // re-check a learner's workbook without trusting the browser.
+import { QUALITY_MSG, qualityIssues } from "@/lib/quality/text";
 import type { Bi } from "@content/types";
 import { hash32 } from "@/lib/lab/random";
 import type { Workbook } from "./engine";
@@ -52,11 +53,16 @@ export function seedFor(userKey: string, exerciseId: string, variant: number) {
   return hash32(`${userKey}:${exerciseId}:${variant}`);
 }
 
+/** Random letters or word salad in the written part stop a pass, whatever the sheet scored. */
+export const meaningless = (text: string) => !!text.trim() && qualityIssues(text).some((i) => i === "gibberish" || i === "salad");
+
 export function insightScore(text: string, ins: Insight): { score: number; notes: Bi[] } {
   const t = text.trim();
   const n = t ? t.split(/\s+/).length : 0;
   const notes: Bi[] = [];
   if (!t) return { score: 0, notes: [{ en: "Write your insights and recommendation.", ur: "Apni insights aur recommendation likhein." }] };
+  const issues = qualityIssues(t);
+  if (issues.length) return { score: 0, notes: issues.map((i) => QUALITY_MSG[i]) };
   let s = 0;
   const low = t.toLowerCase();
   const mentioned = ins.mustMention.filter((m) => low.includes(m.toLowerCase()));
@@ -92,6 +98,6 @@ export function grade(ex: Exercise, inst: Instance, wb: Workbook, insightText = 
     possible += inst.insight.points;
   }
   const percent = possible ? Math.round((earned / possible) * 100) : 0;
-  const passed = ex.kind === "lesson" ? tasks.every((t) => t.ok) && (!insight || insight.score >= 0.5) : percent >= ex.passMark;
+  const passed = ex.kind === "lesson" ? tasks.every((t) => t.ok) && (!insight || insight.score >= 0.5) : percent >= ex.passMark && !meaningless(insightText);
   return { tasks, insight, earned: Math.round(earned * 10) / 10, possible, percent, passed };
 }

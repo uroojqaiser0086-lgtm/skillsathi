@@ -7,6 +7,8 @@ import { sathiBus } from "@/components/nav/sathiBus";
 import { Archived } from "../lab/Archived";
 import { isArchived } from "@/lib/labOverrides";
 import { AiText } from "../AiText";
+import { PanelCloseButton, PanelFrame } from "../sathi/PanelFrame";
+import { ContinueNext } from "../labs/ContinueNext";
 import { fingerprint } from "@/lib/lab/random";
 import Link from "next/link";
 import { reportMistakes } from "../learn/ConceptDrawer";
@@ -20,6 +22,7 @@ import { grade, insightScore, seedFor, type Grade, type Instance, type Exercise 
 import { display, parseRange, addr, type Workbook } from "@/lib/excel/engine";
 import type { TaskResult } from "@/lib/excel/checks";
 import { askExcelMentor, clearDraft, getVariant, loadDraft, saveDraft, setVariant, submitAttempt } from "@/services/excelService";
+import { Portal } from "../ds/Portal";
 import { useApp } from "../AppProvider";
 import { Spreadsheet } from "./Spreadsheet";
 import { useWorkbook } from "./useWorkbook";
@@ -169,6 +172,7 @@ function Workspace({ ex }: { ex: Exercise }) {
         <span className="text-sm text-slate-600">· {inst.business} · {p({ en: `Dataset #${variant + 1}`, ur: `Dataset #${variant + 1}` })}</span>
         {pr && <span className="text-sm font-semibold text-emerald-700">· {p({ en: `best ${pr.best}%`, ur: `best ${pr.best}%` })}{pr.passed ? " ✓" : ""}</span>}
         <div className="ml-auto flex flex-wrap gap-1.5">
+          {pr?.passed && !server && <ContinueNext compact id={ex.id} lab={"excel"} />}
           <span id="concept-slot" className="contents" />
           <button onClick={newDataset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50" data-testid="xl-new-dataset"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New dataset", ur: "Naya dataset" })}</button>
           <button onClick={reset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><RotateCcw className="h-4 w-4" aria-hidden /> {p({ en: "Reset", ur: "Reset" })}</button>
@@ -266,6 +270,7 @@ function Workspace({ ex }: { ex: Exercise }) {
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous attempt ${server.prev}% → now ${server.grade.percent}% (${server.grade.percent - server.prev >= 0 ? "+" : ""}${server.grade.percent - server.prev}). Best ${server.best}%.`, ur: `Pichhli koshish ${server.prev}% → ab ${server.grade.percent}% (${server.grade.percent - server.prev >= 0 ? "+" : ""}${server.grade.percent - server.prev}). Best ${server.best}%.` })}</p>}
                 {server.cert && <CapstoneCelebration certId={server.cert} />}
+                {server.grade.passed && <ContinueNext id={ex.id} lab={"excel"} />}
                 {criteria.length > 1 && (
                   <div className="space-y-1">
                     {criteria.map((c) => (
@@ -291,7 +296,7 @@ function Workspace({ ex }: { ex: Exercise }) {
       </div>
 
       {mentorOpen && <MentorDrawer ex={ex} inst={inst} variant={variant} taskId={taskId} wbCells={cellsFor(api.wb, api.calc, task?.cells ?? [])} result={results[taskId]} insight={insight} grade={server ? { percent: server.grade.percent, criteria: criteria.map((c) => ({ name: c.label.en, percent: c.percent })) } : undefined} onClose={() => setMentorOpen(false)} lang={lang} />}
-      {toastMsg && <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg">{toastMsg}</div>}
+      {toastMsg && <Portal><div role="status" className="fixed bottom-20 left-1/2 z-[78] w-max max-w-[92vw] -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg lg:bottom-5">{toastMsg}</div></Portal>}
     </div>
   );
 }
@@ -359,14 +364,14 @@ function MentorDrawer(props: { ex: Exercise; inst: Instance; variant: number; ta
     setQ("");
   };
   return (
-    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl" role="dialog" aria-label="Sathi Excel Mentor">
+    <PanelFrame label="Sathi Excel Mentor" onClose={props.onClose}>
       <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
         <Sparkles className="h-5 w-5 text-indigo-600" aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="font-bold">{p({ en: "Sathi Excel Mentor", ur: "Sathi Excel Mentor" })}</div>
           <div className="truncate text-[12px] text-slate-500">{task ? p(task.title) : p(props.ex.title)}</div>
         </div>
-        <button aria-label="Close" onClick={props.onClose} className="rounded p-1 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+        <PanelCloseButton onClose={props.onClose} />
       </div>
       <div className="flex-1 space-y-3 overflow-auto p-4 text-[14px]">
         {!msgs.length && <p className="rounded-lg bg-slate-50 p-3 text-[13px] text-slate-600">{p({ en: "Sathi can see this task, your formulas in its cells and your last check. Ask why something is wrong, what a function does, or for feedback on your insights. The automatic checks decide your score; Sathi explains.", ur: "Sathi yeh task, is ke cells mein aap ke formulas aur aakhri check dekh sakta hai. Poochein kuch ghalat kyun hai, function kya karta hai, ya insights par feedback. Score automatic checks dete hain; Sathi samjhata hai." })}</p>}
@@ -387,6 +392,6 @@ function MentorDrawer(props: { ex: Exercise; inst: Instance; variant: number; ta
           <button disabled={busy || !q.trim()} className="rounded-lg bg-indigo-600 px-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"><Send className="h-4 w-4" aria-label="Send" /></button>
         </form>
       </div>
-    </div>
+    </PanelFrame>
   );
 }

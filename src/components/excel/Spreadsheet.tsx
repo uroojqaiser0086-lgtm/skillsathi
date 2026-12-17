@@ -2,13 +2,14 @@
 // SkillSathi's spreadsheet: a grid with row and column headers, formula bar, name box,
 // selection, keyboard editing, copy/paste (formulas shift like Excel), fill handle, undo/redo,
 // formatting, sort, filter, conditional formatting, charts, PivotTable summaries and sheets.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as RMouse } from "react";
-import { AlignCenter, AlignLeft, AlignRight, ArrowDownUp, BarChart3, Bold, ClipboardPaste, Copy, Eraser, Filter, Highlighter, Italic, Minus, Plus, Redo2, Replace, Rows3, Search, Table2, Trash2, Undo2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as RMouse, type PointerEvent as RPointer } from "react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowDownToLine, ArrowDownUp, BarChart3, Bold, ClipboardPaste, Copy, Eraser, Filter, Highlighter, Italic, Minus, Plus, Redo2, Replace, ScanLine, Rows3, Search, Table2, Trash2, Undo2 } from "lucide-react";
 import { addr, colName, display, isErr, parseAddr, parseRange, type CellFormat, type Scalar } from "@/lib/excel/engine";
 import { nameBoxTarget } from "@/lib/excel/nameBox";
 import { cfStyles, currentRegion, distinctValues, hiddenRows } from "@/lib/excel/tools";
 import { FN_HELP } from "@/lib/excel/fnHelp";
 import { SUPPORTED_FUNCTIONS } from "@/lib/excel/engine";
+import { Portal } from "../ds/Portal";
 import { useApp } from "../AppProvider";
 import { ChartView } from "./ChartView";
 import { ChartDialog, CfDialog, DedupeDialog, FindDialog, PivotDialog, SortDialog } from "./Dialogs";
@@ -57,6 +58,9 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
   const valuesOnly = useRef(false);
   const drag = useRef<null | "select" | "fill" | "ref">(null);
   const refPick = useRef<{ start: { r: number; c: number }; at: number; len: number } | null>(null);
+  // Touch: "Select range" makes the next tap extend the selection (or the range in a formula).
+  const [extend, setExtend] = useState(false);
+  const lastRef = useRef<{ start: { r: number; c: number }; at: number; len: number } | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const cellInput = useRef<HTMLInputElement>(null);
   const barInput = useRef<HTMLInputElement>(null);
@@ -301,14 +305,27 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
   };
   const onCellDown = (e: RMouse, r: number, c: number) => {
     if (e.button !== 0) return;
+    const lr = lastRef.current;
+    if (extend && edit && lr && edit.text.length === lr.at + lr.len) {
+      // in a formula: the last cell tapped becomes a range up to this one
+      e.preventDefault();
+      insertRef(lr.start.r, lr.start.c, r, c, { at: lr.at, len: lr.len });
+      lastRef.current = null;
+      return setExtend(false);
+    }
     if (edit && edit.text.startsWith("=") && (isFormulaMode(edit.text) || refPick.current)) {
       e.preventDefault();
       const res = insertRef(r, c);
+      lastRef.current = res ? { start: { r, c }, at: res.at, len: res.len } : null;
       if (res) refPick.current = { start: { r, c }, at: res.at, len: res.len };
       drag.current = "ref";
       return;
     }
     if (edit) commitEdit(0, 0);
+    if (extend && !edit) {
+      setSel({ ...sel, r2: r, c2: c });
+      return setExtend(false);
+    }
     if (e.shiftKey) setSel({ ...sel, r2: r, c2: c });
     else setSel({ r1: r, c1: c, r2: r, c2: c, ar: r, ac: c });
     drag.current = "select";
@@ -319,13 +336,7 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
       if (!drag.current || !gridRef.current) return;
       const { r, c } = cellAt(e);
       if (drag.current === "select") setSel((s) => (s.r2 === r && s.c2 === c ? s : { ...s, r2: r, c2: c }));
-      else if (drag.current === "fill") {
-        const dr = r > n.r2 ? r - n.r2 : r < n.r1 ? r - n.r1 : 0;
-        const dc = c > n.c2 ? c - n.c2 : c < n.c1 ? c - n.c1 : 0;
-        if (!dr && !dc) setFillTarget(null);
-        else if (Math.abs(dr) >= Math.abs(dc)) setFillTarget(dr > 0 ? { r1: n.r1, c1: n.c1, r2: r, c2: n.c2 } : { r1: r, c1: n.c1, r2: n.r2, c2: n.c2 });
-        else setFillTarget(dc > 0 ? { r1: n.r1, c1: n.c1, r2: n.r2, c2: c } : { r1: n.r1, c1: c, r2: n.r2, c2: n.c2 });
-      } else if (drag.current === "ref" && refPick.current) {
+      else if (drag.current === "fill") setFillTarget(targetFor(r, c)); else if (drag.current === "ref" && refPick.current) {
         const rp = refPick.current;
         const res = insertRef(rp.start.r, rp.start.c, r, c, { at: rp.at, len: rp.len });
         if (res) refPick.current = { ...rp, len: res.len };
@@ -351,6 +362,41 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
       window.removeEventListener("mouseup", up);
     };
   });
+
+  /** Where a drag of the fill handle to this cell would fill: down, up, right or left. */
+  const targetFor = (r: number, c: number) => {
+    const dr = r > n.r2 ? r - n.r2 : r < n.r1 ? r - n.r1 : 0;
+    const dc = c > n.c2 ? c - n.c2 : c < n.c1 ? c - n.c1 : 0;
+    if (!dr && !dc) return null;
+    if (Math.abs(dr) >= Math.abs(dc)) return dr > 0 ? { r1: n.r1, c1: n.c1, r2: r, c2: n.c2 } : { r1: r, c1: n.c1, r2: n.r2, c2: n.c2 };
+    return dc > 0 ? { r1: n.r1, c1: n.c1, r2: n.r2, c2: c } : { r1: n.r1, c1: c, r2: n.r2, c2: n.c2 };
+  };
+  // Fingers: drag the fill handle itself. The sheet scrolls when the finger nears an edge.
+  const touchFill = useRef<ReturnType<typeof targetFor>>(null);
+  const onFillTouch = (e: RPointer<HTMLDivElement>) => {
+    const el = gridRef.current;
+    if (e.pointerType === "mouse" || !el || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const box = el.getBoundingClientRect();
+    if (e.clientY > box.bottom - 36) el.scrollTop += 14;
+    else if (e.clientY < box.top + HEAD_H + 12) el.scrollTop -= 14;
+    if (e.clientX > box.right - 28) el.scrollLeft += 14;
+    const { r, c } = cellAt(e);
+    touchFill.current = targetFor(r, c);
+    setFillTarget(touchFill.current);
+  };
+  /** "Fill down" button: a selected block copies its first row down; a single cell fills as far as the table goes. */
+  const fillDown = () => {
+    if (n.r2 > n.r1) return api.fill({ r1: n.r1 + 1, c1: n.c1, r2: n.r2, c2: n.c2 }, { r1: n.r1, c1: n.c1, r2: n.r1, c2: n.c2 });
+    const has = (r: number, c: number) => !!sheet.cells[addr(r, c)]?.input;
+    if (!has(n.r1, n.c1)) return toast(p({ en: "Tap the cell that has your formula first, then Fill down.", ur: "Pehle woh cell dabayein jis mein formula hai, phir Fill down." }));
+    const cols = [...Array(sheet.cols).keys()].filter((c) => c < n.c1 || c > n.c2).sort((a, b) => Math.abs(a - n.c1) - Math.abs(b - n.c1) || a - b);
+    const guide = cols.find((c) => has(n.r2, c) && has(n.r2 + 1, c));
+    if (guide === undefined) return toast(p({ en: "No rows below to fill. To choose how far, tap Select range, then the last cell.", ur: "Neeche fill karne ko rows nahi. Kahan tak fill karna hai: Select range dabayein, phir aakhri cell." }));
+    let r = n.r2;
+    while (r + 1 < sheet.rows && has(r + 1, guide)) r++;
+    api.fill({ r1: n.r1, c1: n.c1, r2: r, c2: n.c2 });
+    toast(p({ en: `Filled down to row ${r + 1}. Undo if that's too far.`, ur: `Row ${r + 1} tak fill ho gaya. Zyada ho to Undo.` }));
+  };
 
   const fillDownToData = () => {
     // double-click the fill handle: fill down as far as the column to the left has data
@@ -474,6 +520,13 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
         <button className={btn} title={T("Delete selected rows", "Select rows delete karein")} onClick={api.delRows} disabled={locked}><Trash2 size={15} /></button>
       </div>
 
+      {/* fill down and range selection, always one tap away on phones */}
+      <div className="flex items-center gap-2 border-b border-slate-200 bg-emerald-50/60 px-2 py-1.5">
+        <button type="button" onClick={fillDown} disabled={locked} className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-emerald-700 px-3 text-[13px] font-semibold text-white hover:bg-emerald-800 disabled:opacity-40 lg:h-8" title={T("Copy this cell's formula down the column (Ctrl+D)", "Is cell ka formula neeche copy karein (Ctrl+D)")} data-testid="fill-down"><ArrowDownToLine size={16} aria-hidden /> {T("Fill down", "Fill down")}</button>
+        <button type="button" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => setExtend((x) => !x)} aria-pressed={extend} className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-semibold lg:hidden ${extend ? "border-emerald-700 bg-emerald-700 text-white" : "border-slate-300 bg-white text-slate-700"}`} data-testid="select-range"><ScanLine size={16} aria-hidden /> {extend ? T("Tap the last cell", "Aakhri cell dabayein") : T("Select range", "Range select")}</button>
+        <span className="hidden text-[12px] text-slate-600 sm:inline lg:hidden">{T("or drag the green square", "ya sabz chokor kheenchein")}</span>
+      </div>
+
       {/* formula bar */}
       <div className="relative flex items-center gap-2 border-b border-slate-200 px-2 py-1">
         <input aria-label={T("Name box", "Name box")} className="h-8 w-28 rounded-md border border-slate-200 px-2 font-mono text-[13px]" value={nameBox ?? selStr(sel)} onFocus={() => setNameBox(selStr(sel))} onChange={(e) => setNameBox(e.target.value)} onBlur={() => setNameBox(null)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); jump(e.currentTarget.value); } if (e.key === "Escape") { e.preventDefault(); setNameBox(null); gridRef.current?.focus({ preventScroll: true }); } }} />
@@ -572,10 +625,26 @@ export function Spreadsheet({ api, focus = [], readOnlySheets = [], onToast }: {
           {!edit && !locked && (
             <div
               title={T("Drag to fill. Double-click to fill down.", "Fill ke liye drag karein. Neeche fill ke liye double-click.")}
-              className="absolute z-[7] h-2.5 w-2.5 cursor-crosshair border border-white bg-emerald-700"
+              className="ss-fill absolute z-[7] h-2.5 w-2.5 cursor-crosshair border border-white bg-emerald-700"
               style={{ left: HEAD_W + colX[n.c2 + 1] - 5, top: HEAD_H + rowY[n.r2 + 1] - 5 }}
-              onMouseDown={(e) => { e.stopPropagation(); e.preventDefault(); drag.current = "fill"; }}
+              onMouseDown={(e) => { e.stopPropagation(); e.preventDefault(); if (!window.matchMedia("(pointer: coarse)").matches) drag.current = "fill"; }}
               onDoubleClick={fillDownToData}
+              onPointerDown={(e) => {
+                if (e.pointerType === "mouse") return;
+                e.preventDefault();
+                e.stopPropagation();
+                e.currentTarget.setPointerCapture(e.pointerId);
+                touchFill.current = null;
+              }}
+              onPointerMove={onFillTouch}
+              onPointerUp={(e) => {
+                if (e.pointerType === "mouse") return;
+                if (touchFill.current) api.fill(touchFill.current);
+                touchFill.current = null;
+                setFillTarget(null);
+              }}
+              onPointerCancel={() => { touchFill.current = null; setFillTarget(null); }}
+              data-testid="fill-handle"
             />
           )}
           {/* in-cell editor */}
@@ -673,7 +742,8 @@ function FilterMenu({ values, selected, title, onClose, onApply, onSort, p }: { 
   const [q, setQ] = useState("");
   const shown = values.filter((v) => v.toLowerCase().includes(q.toLowerCase()));
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/20 pt-24" onMouseDown={onClose}>
+    <Portal>
+    <div className="fixed inset-0 z-[75] flex items-start justify-center bg-slate-900/20 pt-24" onMouseDown={onClose}>
       <div className="w-72 rounded-lg border border-slate-200 bg-white p-3 shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
         <div className="mb-2 text-sm font-semibold">{p({ en: `Filter: ${title}`, ur: `Filter: ${title}` })}</div>
         <div className="mb-2 flex gap-1">
@@ -701,5 +771,6 @@ function FilterMenu({ values, selected, title, onClose, onApply, onSort, p }: { 
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

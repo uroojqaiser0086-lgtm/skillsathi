@@ -463,3 +463,10 @@ html[data-rm] .ss-decor-i { animation: none; }
   a.card:not(.no-lift):hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .25); }
 }
 html[data-rm] a.card:hover { transform: none; }
+
+/* spreadsheet fill handle: a bigger square and a finger-sized touch area on phones */
+.ss-fill { touch-action: none; }
+@media (pointer: coarse) {
+  .ss-fill { width: 16px; height: 16px; border-radius: 4px; transform: translate(-3px, -3px); }
+  .ss-fill::after { content: ""; position: absolute; inset: -14px; }
+}

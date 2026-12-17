@@ -3,6 +3,7 @@
 import type { Bi } from "@content/types";
 import { checkOverlap, type DResult } from "./checks";
 import { QUALITY_MSG, qualityIssues } from "@/lib/quality/text";
+import { isGibberish } from "@/lib/quality/gibberish";
 import { fingerprint } from "@/lib/lab/random";
 import type { Project } from "./model";
 
@@ -94,6 +95,10 @@ export function gradeDesign(ex: DExercise, inst: DInstance, project: Project, an
   // exercise has no overlap task. (Text over shapes, buttons and photos is still fine.)
   const overlapping = project.pages.map((pg, i) => ({ i, r: checkOverlap(pg) })).find((x) => !x.r.ok);
   if (overlapping && !tasks.some((t) => t.code === "overlap")) tasks.push({ id: "overlap-guard", ok: false, score: 0, points: 2, code: "overlap", msg: project.pages.length > 1 ? { en: `Page ${overlapping.i + 1}: ${overlapping.r.msg.en}`, ur: `Page ${overlapping.i + 1}: ${overlapping.r.msg.ur}` } : overlapping.r.msg });
+  // Random letters on the canvas aren't a design: they can't pass either.
+  const gib = project.pages.flatMap((pg) => pg.els).find((e) => e.type === "text" && !e.hidden && isGibberish(e.text ?? ""));
+  if (gib) tasks.push({ id: "gibberish-guard", ok: false, score: 0, points: 2, code: "empty", msg: { en: `"${(gib.text ?? "").slice(0, 24)}" doesn't look like real text. Write a headline, offer or detail a customer would understand.`, ur: `"${(gib.text ?? "").slice(0, 24)}" asal text nahi lagta. Aisi headline, offer ya tafseel likhein jo customer samajh sake.` } });
+  const nonsense = !!gib || (!!inst.rationale && !!(answers.rationale ?? "").trim() && qualityIssues(answers.rationale ?? "").some((i) => i === "gibberish" || i === "salad"));
   let earned = tasks.reduce((a, t) => a + t.score * t.points, 0);
   let possible = tasks.reduce((a, t) => a + t.points, 0);
   let spot: DGrade["spot"];
@@ -114,7 +119,7 @@ export function gradeDesign(ex: DExercise, inst: DInstance, project: Project, an
     possible += inst.rationale.points;
   }
   const percent = possible ? Math.round((earned / possible) * 100) : 0;
-  const passed = (ex.kind === "lesson" ? tasks.every((t) => t.ok) && (!spot || spot.score >= 0.5) && (!rationale || rationale.score >= 0.5) : percent >= ex.passMark) && !overlapping;
+  const passed = (ex.kind === "lesson" ? tasks.every((t) => t.ok) && (!spot || spot.score >= 0.5) && (!rationale || rationale.score >= 0.5) : percent >= ex.passMark) && !overlapping && !nonsense;
   return { tasks, spot, rationale, earned: Math.round(earned * 10) / 10, possible, percent, passed };
 }
 

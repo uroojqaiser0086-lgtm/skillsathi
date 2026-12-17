@@ -1,0 +1,79 @@
+// Who Sathi is being in this chat: which course or lab the learner has open, what that course is
+// for, and the rules every mentor follows (stay on topic, emotional messages, Pakistani short
+// forms, praise in the chosen language). Added to the context every n8n mentor already reads.
+import { findLesson } from "@content/learn";
+import { catItem } from "@/lib/portfolio/catalog";
+import type { Bi } from "@/lib/types";
+import type { SkillId } from "./skill";
+import type { Lang } from "@/lib/langGuard";
+
+export { LAB_SKILL, skillFromPath, type SkillId } from "./skill";
+
+export const SKILLS: Record<SkillId, { name: string; goal: string; off: string }> = {
+  social: { name: "Social Media Management (Marketing Lab)", goal: "managing social media for a business: content plans, captions, community replies and Meta ads", off: "freelancing, Excel or Canva" },
+  excel: { name: "Excel for Work (Excel Lab)", goal: "using Excel confidently at work: formulas, clean data, summaries and reports", off: "freelancing, social media or Canva" },
+  design: { name: "Canva for Small Businesses (Design Studio)", goal: "designing clear posts, posters and brand kits in Canva for a small business", off: "freelancing, Excel or social media management" },
+  free: { name: "Freelancing Basics (Freelancing Lab)", goal: "winning and delivering freelance work safely: profile, gigs, proposals, pricing and clients", off: "Excel, Canva or social media management" },
+  business: { name: "Build a Business project", goal: "using all four SkillSathi skills together to launch a small business", off: "one single course" },
+};
+
+/** The lesson or lab task open on that page, if it is one we know. */
+export function taskFromPath(path: string): string | null {
+  const last = path.split(/[?#]/)[0].split("/").filter(Boolean).pop() ?? "";
+  const lesson = findLesson(last);
+  if (lesson) return `lesson "${lesson.lesson.title.en}"`;
+  const item = catItem(last);
+  return item ? `lab task ${item.code} "${item.title.en}"` : null;
+}
+
+export function courseContext(skill: SkillId, task?: string | null): string {
+  const s = SKILLS[skill];
+  return [
+    `CURRENT COURSE: The learner is inside "${s.name}" right now${task ? `, working on the ${task}` : ""}.`,
+    `COURSE GOAL: ${s.goal}.`,
+    `When you refer to what the learner wants to do, refer to THIS course's goal. Do not say they want to do something from another course (${s.off}), even if it appears in their saved goals. Use examples from this course.`,
+  ].join("\n");
+}
+
+const REDIRECT: Record<Lang, string> = {
+  en: "I'm your SkillSathi learning companion, so I can only help with your course and lab work. Want help with this task?",
+  ur: "Main aap ka SkillSathi learning companion hoon, is liye sirf aap ke course aur lab ke kaam mein madad kar sakta hoon. Is task mein madad chahiye?",
+};
+
+export function sathiRules(lang: Lang): string {
+  return [
+    `SCOPE RULE: Help only with the learner's current lesson or lab, the SkillSathi app, and the four SkillSathi skills: Social Media Management, Excel, Canva and Freelancing. Anything else (general knowledge such as capital cities, news, politics, religion, sports, health, homework for other subjects, coding, jokes, stories, personal advice) is off topic: do NOT answer it, not even partly, and do not give the fact. Reply only with: "${REDIRECT[lang]}"`,
+    "FEELINGS RULE: If the learner shares sadness, stress, hopelessness or a personal problem, do not counsel, analyse or give advice about it. In 2-3 warm, short sentences: say you are sorry they feel this way, that this is outside what a learning companion can help with, suggest talking to someone they trust or a professional, and say you are here for their learning whenever they want.",
+    'SHORT FORMS: Understand Pakistani short forms and spellings without asking: lhr = Lahore, khi = Karachi, isb = Islamabad, rwp or pindi = Rawalpindi, fsd = Faisalabad, mul = Multan, pew or pesh = Peshawar, qta = Quetta, skt = Sialkot, guj or grw = Gujranwala, hyd = Hyderabad, pk = Pakistan, rs or pkr = Pakistani rupees, k after a number = thousand (5k = 5,000), lac = lakh, govt = government, uni = university, smm = social media management, insta or ig = Instagram, fb = Facebook, wa = WhatsApp, acc = account, plz = please, bcz = because, msg = message, b/w = between.',
+    lang === "ur"
+      ? 'PRAISE RULE: Praise in Roman Urdu, for example "Shabash!" or "Bohat khoob!".'
+      : 'PRAISE RULE: Praise only in English, for example "Well done!" or "Great job!". Never write "Shabash" or any other Urdu word.',
+  ].join("\n");
+}
+
+// ------------------------------------------------------------------ feelings, answered without AI
+
+const CRISIS = /\b(?:suicid\w*|kill(?:ing)? my ?self|end(?:ing)? my life|want to die|wanna die|don'?t want to (?:live|be alive)|hurt(?:ing)? my ?self|self[- ]?harm|better off dead|khud ?kushi|khudkhushi|mar ?jana chah\w*|marna chah\w*|jeena nahi chah\w*|zindagi khatam|apni jaan (?:lena|le))\b/i;
+const FEELINGS = /\b(?:i(?:'?m| am| feel| am feeling|'?m feeling)\b[^.?!]{0,25}\b(?:worthless|hopeless|depress\w*|useless|a failure|a loser|lonely|so alone|broken|empty inside|heart ?broken|very sad|so sad|suffering)|(?:hate|hating) my ?self|no one (?:loves|cares about) me|nobody (?:loves|cares about) me|life is (?:pointless|meaningless|not worth)|crying (?:all|every)|panic attacks?|my (?:anxiety|depression)|main (?:bohat |bahut |bht )?(?:depress\w*|nakaam|bekaar|akel[ai]|na ?umeed|maayoos|udaas) (?:hoon|hun|hu|mehsoos)|(?:bekaar|nakaam|worthless|hopeless) (?:mehsoos|feel) (?:ho|kar|kr)\w*|dil (?:toot|bohat udaas)|zindagi (?:bekaar|bekar) )/i;
+
+/** A kind, fixed answer for emotional messages: Sathi isn't a counsellor. Null for everything else. */
+export function feelingsReply(question: string, lang: Lang): string | null {
+  const t = question.replace(/[’]/g, "'");
+  const crisis = CRISIS.test(t);
+  if (!crisis && !FEELINGS.test(t)) return null;
+  const r: Bi = crisis
+    ? {
+        en: "I'm really sorry you're feeling this way, and I'm glad you said it. This is more than a learning companion can help with, and you deserve real support: please talk to someone you trust right now, or a doctor or mental health professional. If you might hurt yourself, call your local emergency number (1122 in Pakistan) or go to the nearest hospital. Your lessons can wait, and I'll be here whenever you're ready.",
+        ur: "Mujhe bohat afsos hai ke aap aisa mehsoos kar rahe hain, aur acha hua aap ne bataya. Yeh ek learning companion ki madad se barh kar hai, aur aap ko asal sahara milna chahiye: abhi kisi aise shakhs se baat karein jis par aap bharosa karte hain, ya kisi doctor ya mental health professional se. Agar khud ko nuqsan pohanchane ka khayal hai to emergency number (Pakistan mein 1122) par call karein ya qareebi hospital jayein. Lessons intezar kar sakte hain, main yahin hoon.",
+      }
+    : {
+        en: "I'm sorry you're feeling this way. It sounds really hard, and it's outside what I can help with as a learning companion. Please talk to someone you trust, like a friend or family member, or a professional who can support you properly. Whenever you feel ready, I'm here to help with your lessons, one small step at a time.",
+        ur: "Mujhe afsos hai ke aap aisa mehsoos kar rahe hain. Yeh waqai mushkil hota hai, aur learning companion ke tor par yeh mere daire se bahar hai. Kisi aise shakhs se baat karein jis par aap bharosa karte hain, jaise dost ya ghar wale, ya kisi professional se jo sahi madad kar sake. Jab aap tayyar hon, main aap ke lessons mein madad ke liye yahin hoon, ek chhota qadam ek waqt mein.",
+      };
+  return r[lang];
+}
+
+/** English replies use English praise, even when the model slips. */
+export function matchPraise(text: string, lang: Lang): string {
+  return lang === "ur" ? text : text.replace(/\bsh[aā]+b[aā]+sh\b/gi, "Well done");
+}

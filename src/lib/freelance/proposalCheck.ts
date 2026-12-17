@@ -3,6 +3,7 @@
 // proposal is submitted; the server's numbers are the ones saved and used for the outcome.
 // Sathi's AI review (on request) adds written feedback on top of these scores.
 import { ART, getArt, type Bi, type FlJob } from "@content/freelance";
+import { isGibberish } from "@/lib/quality/gibberish";
 import { LIMITS, TIMELINES, type FlProfile, type FlProposalInput } from "./model";
 
 export type CriterionId = "relevance" | "requirements" | "personalisation" | "tone" | "clarity" | "experience" | "pricing";
@@ -58,6 +59,9 @@ export function checkProposal(p: FlProposalInput, job: FlJob, profile: FlProfile
   if (p.bid <= 0) errors.push({ en: job.type === "fixed" ? "Enter your bid for the project." : "Enter your hourly rate.", ur: job.type === "fixed" ? "Project ke liye apni bid likhein." : "Apna hourly rate likhein." });
   if (job.type === "fixed" && !p.timeline) errors.push({ en: "Choose how long the project will take.", ur: "Batayein project kitna waqt lega." });
   if (answers.some((a) => !a)) errors.push({ en: "Answer every screening question.", ur: "Har screening sawal ka jawab dein." });
+
+  if (cover && isGibberish(cover)) errors.push({ en: "Your cover letter doesn't look like real sentences. Write what you would do for this client, in your own words.", ur: "Aap ka cover letter asal jumle nahi lagta. Apne alfaz mein likhein ke is client ke liye kya karenge." });
+  if (answers.some((a) => a && isGibberish(a))) errors.push({ en: "One of your screening answers doesn't look like a real answer. Answer the client's question in real words.", ur: "Aap ka ek screening jawab asal jawab nahi lagta. Client ke sawal ka jawab asal alfaz mein dein." });
 
   // 1. Relevance to the job post
   const kwHits = job.keywords.filter((k) => all.includes(k));

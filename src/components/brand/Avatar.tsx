@@ -4,7 +4,10 @@
 import type { Bi } from "@/lib/types";
 import { Sathi } from "./Sathi";
 
+export type AvatarGender = "" | "female" | "male";
 export type AvatarConfig = {
+  /** Chosen first and kept: hair, outfits and accessories never change it. "" = not chosen yet. */
+  gender: AvatarGender;
   bg: string;
   skin: string;
   hair: string;
@@ -17,12 +20,27 @@ export type AvatarConfig = {
   expression: string;
 };
 
-export const DEFAULT_AVATAR: AvatarConfig = { bg: "teal", skin: "s3", hair: "short", hairColor: "#2b1d14", outfit: "kurta", outfitColor: "#176B68", glasses: "none", hat: "none", accessory: "none", expression: "smile" };
+export const DEFAULT_AVATAR: AvatarConfig = { gender: "", bg: "teal", skin: "s3", hair: "short", hairColor: "#2b1d14", outfit: "kurta", outfitColor: "#176B68", glasses: "none", hat: "none", accessory: "none", expression: "smile" };
 
 type Opt = { id: string; label: Bi; unlock?: { key: string; label: Bi } };
 const o = (id: string, en: string, ur = en, unlock?: Opt["unlock"]): Opt => ({ id, label: { en, ur }, unlock });
 
-export const AVATAR_PARTS: { key: keyof AvatarConfig; label: Bi; options: Opt[]; colors?: string[] }[] = [
+/** Styles drawn for one gender only. Everything else suits both. */
+const ONLY: Record<string, AvatarGender> = { "hair:bun": "female", "hair:braid": "female", "hair:hijab": "female", "hair:long": "female", "hair:bald": "male", "accessory:earrings": "female" };
+export const suits = (part: string, id: string, g: AvatarGender) => !g || !ONLY[`${part}:${id}`] || ONLY[`${part}:${id}`] === g;
+
+/** Changes the gender and swaps only what doesn't suit it; skin, colours, outfit and the rest stay. */
+export function withGender(c: AvatarConfig, gender: "female" | "male"): AvatarConfig {
+  return { ...c, gender, hair: suits("hair", c.hair, gender) && !(gender === "female" && !c.gender && c.hair === "short") ? c.hair : gender === "female" ? "long" : "short", accessory: suits("accessory", c.accessory, gender) ? c.accessory : "none" };
+}
+
+/** Avatars saved before gender was an option: read it from the saved style, once. */
+export function guessGender(c: AvatarConfig): AvatarGender {
+  if (c.gender) return c.gender;
+  return ONLY[`hair:${c.hair}`] || ONLY[`accessory:${c.accessory}`] || (isDefaultAvatar(c) ? "" : "male");
+}
+
+export const AVATAR_PARTS: { key: Exclude<keyof AvatarConfig, "gender">; label: Bi; options: Opt[]; colors?: string[] }[] = [
   { key: "skin", label: { en: "Skin", ur: "Rang" }, options: [o("s1", "Fair"), o("s2", "Light"), o("s3", "Wheat", "Gandumi"), o("s4", "Medium"), o("s5", "Tan"), o("s6", "Deep")] },
   { key: "hair", label: { en: "Hair", ur: "Baal" }, options: [o("short", "Short"), o("side", "Side part"), o("long", "Long"), o("bun", "Bun"), o("curly", "Curly"), o("braid", "Braid", "Choti"), o("hijab", "Hijab"), o("bald", "Shaved")], colors: ["#2b1d14", "#4a2f1e", "#7a4a26", "#b9772f", "#d9b27a", "#8a8a8a"] },
   { key: "expression", label: { en: "Expression", ur: "Chehra" }, options: [o("smile", "Smile", "Muskurahat"), o("grin", "Big grin", "Bari hansi"), o("calm", "Calm", "Pursukoon"), o("wink", "Wink", "Aankh maarna"), o("focus", "Focused", "Dhyaan")] },
@@ -48,6 +66,7 @@ export function sanitizeAvatar(raw: unknown): AvatarConfig {
     const v = r[part.key];
     if (typeof v === "string" && part.options.some((x) => x.id === v)) (out as Record<string, string>)[part.key] = v;
   }
+  if (r.gender === "female" || r.gender === "male") out.gender = r.gender;
   for (const k of ["hairColor", "outfitColor"] as const) {
     const v = r[k];
     if (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)) out[k] = v;
@@ -163,6 +182,21 @@ export function Avatar({ config, size = 40, label = "Avatar", className, builder
         <ellipse cx="37" cy="57" rx="3.5" ry="2" fill="#ff8f8f" opacity="0.35" />
         <ellipse cx="63" cy="57" rx="3.5" ry="2" fill="#ff8f8f" opacity="0.35" />
         {a.expression === "grin" ? <path d="M42 58 Q50 68 58 58 Z" fill={ink} /> : a.expression === "focus" ? <path d="M45 61 h10" stroke={ink} strokeWidth="2" strokeLinecap="round" /> : <path d="M43 59 Q50 65 57 59" stroke={ink} strokeWidth="2.2" fill="none" strokeLinecap="round" />}
+
+        {/* the chosen gender shows in the face, so no hat, outfit or accessory can change it */}
+        {a.gender === "female" && (
+          <g>
+            <path d="M38.6 47.6 l-2.6 -1.8 M39.6 46.2 l-1.8 -2.4 M61.4 47.6 l2.6 -1.8 M60.4 46.2 l1.8 -2.4" stroke={ink} strokeWidth="1.3" strokeLinecap="round" />
+            <path d="M38.5 42.6 q3.5 -2 7 -0.3 M54.5 42.3 q3.5 -1.7 7 0.3" stroke={ink} strokeWidth="1.1" fill="none" strokeLinecap="round" opacity="0.75" />
+            {a.expression !== "grin" && a.expression !== "focus" && <path d="M45.5 60.6 Q50 59 54.5 60.6 Q50 65.6 45.5 60.6 Z" fill="#c4526a" />}
+          </g>
+        )}
+        {a.gender === "male" && (
+          <g>
+            {a.expression !== "focus" && <path d="M37.5 43.4 q4 -2.4 8 -0.6 M54.5 42.8 q4 -1.8 8 0.6" stroke={a.hair === "bald" ? ink : hc} strokeWidth="2.4" fill="none" strokeLinecap="round" />}
+            <path d="M34 60 Q38 70.5 50 70.5 Q62 70.5 66 60 Q62 67 50 67 Q38 67 34 60 Z" fill={a.hair === "bald" ? ink : hc} opacity="0.28" />
+          </g>
+        )}
 
         {/* glasses */}
         {a.glasses === "round" && (

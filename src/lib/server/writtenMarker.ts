@@ -41,6 +41,9 @@ export function compareResult(model: Bi | null, why: "unavailable" | "limit"): E
   };
 }
 
+/** Sent with every question, so the AI marker itself also fails answers that mean nothing. */
+const MEANING_RULE = "MARKING RULE: If the answer is random letters, nonsense, unrelated words or does not say anything meaningful about the question, the verdict is \"incorrect\" and no point is met, even if it contains some of the right keywords.";
+
 type Call = { ok: true; result: EvalResult; latencyMs: number; meta: Record<string, unknown> | null } | { ok: false; error: string; latencyMs: number };
 
 export async function markWritten(question: Bi | null, model: Bi | null, rubric: WrittenRubric, answer: string): Promise<Call> {
@@ -52,7 +55,7 @@ export async function markWritten(question: Bi | null, model: Bi | null, rubric:
     const r = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Api-Key": key },
-      body: JSON.stringify({ question: question?.en ?? "", model_answer: model?.en ?? "", points, answer }),
+      body: JSON.stringify({ question: `${question?.en ?? ""}\n\n${MEANING_RULE}`, model_answer: model?.en ?? "", points, answer }),
       signal: AbortSignal.timeout(20_000),
       cache: "no-store",
     });

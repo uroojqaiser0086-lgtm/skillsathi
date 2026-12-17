@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock, FlaskConical, Lightbulb, ListChecks, Target, XCircle } from "lucide-react";
 import { learnFor, lessonHref, type LearnLesson } from "@content/learn";
 import { completeLesson, loadLearnDone } from "@/services/learnService";
+import { courseMeta } from "@/lib/courseMeta";
 import { useApp } from "../AppProvider";
 import { openSathi, sathiBus } from "../nav/sathiBus";
 import { SathiMascot } from "../sathi/SathiMascot";
@@ -79,6 +80,14 @@ export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; 
   const [busy, setBusy] = useState(false);
   const [cel, setCel] = useState<{ xp: number | null } | null>(null);
   const reading = useReading();
+  // After the last lesson of a module the button says so; after the last lesson it opens the lab.
+  const newModule = !!next && !!cur && next.m.id !== cur.m.id;
+  const lab = courseMeta(courseSlug).lab;
+  const onward = next
+    ? { href: lessonHref(courseSlug, next.l.id), label: newModule ? p({ en: "Continue to next module", ur: "Agle module par jayein" }) : p({ en: "Next lesson", ur: "Agla lesson" }) }
+    : lab
+      ? { href: lab.href, label: p({ en: `Continue to ${lab.label.en}`, ur: `${lab.label.ur} par jayein` }) }
+      : { href: `/learn/${courseSlug}`, label: p({ en: "Back to course", ur: "Course par wapas" }) };
 
   useEffect(() => {
     setPicked(cur ? cur.l.checks.map(() => null) : []);
@@ -198,10 +207,8 @@ export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; 
             <button className="btn btn-primary" disabled={!allRight || busy} onClick={finish} data-testid="learn-complete">
               <CheckCircle2 className="h-4 w-4" aria-hidden /> {allRight ? p({ en: "Mark lesson complete", ur: "Lesson mukammal karein" }) : p({ en: "Answer the checks to finish", ur: "Khatam karne ke liye sawal hal karein" })}
             </button>
-          ) : next ? (
-            <Link href={lessonHref(courseSlug, next.l.id)} className="btn btn-primary" data-testid="learn-next">{p({ en: "Next lesson", ur: "Agla lesson" })} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           ) : (
-            <Link href={`/learn/${courseSlug}`} className="btn btn-primary">{p({ en: "Back to course", ur: "Course par wapas" })}</Link>
+            <Link href={onward.href} className="btn btn-primary" data-testid="learn-next">{onward.label} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           )}
           {l.practice && <Link href={l.practice.href} className="btn btn-ghost"><FlaskConical className="h-4 w-4" aria-hidden /> {p(l.practice.label)}</Link>}
           <button type="button" className="btn btn-ghost" onClick={() => openSathi(p({ en: `Explain "${l.title.en}" more simply`, ur: `"${l.title.ur}" aur aasaan karke samjhayein` }))}>{p({ en: "Ask Sathi", ur: "Sathi se poochein" })}</button>
@@ -236,11 +243,11 @@ export function LearnLessonView({ courseSlug, lessonId }: { courseSlug: string; 
       open={cel != null}
       onClose={() => setCel(null)}
       eyebrow={p({ en: "Lesson complete", ur: "Lesson mukammal" })}
-      title="Shabaash!"
+      title={p({ en: "Well done!", ur: "Shabash!" })}
       text={p(l.title)}
       xp={cel?.xp}
       course={cid}
-      primary={next ? { href: lessonHref(courseSlug, next.l.id), label: p({ en: "Next lesson", ur: "Agla lesson" }) } : { href: `/learn/${courseSlug}`, label: p({ en: "Back to course", ur: "Course par wapas" }) }}
+      primary={onward}
     />
     </div>
   );
