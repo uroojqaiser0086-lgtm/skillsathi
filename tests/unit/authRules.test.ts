@@ -1,6 +1,6 @@
 // Rules behind sign-up, log-in and password reset (roadmap A2).
 import { describe, expect, it } from "vitest";
-import { RESET_SENT, codeProblem, emailProblem, newPasswordProblem, normaliseCode, normaliseEmail, passwordProblem } from "@/lib/authRules";
+import { RESET_SENT, codeProblem, emailProblem, newPasswordProblem, normaliseCode, normaliseEmail, passwordProblem, RESET_CODE_TTL_S, RESET_RESEND_S, clock, rejectedCodeMessage, retryAfterS, secondsLeft } from "@/lib/authRules";
 
 describe("auth rules", () => {
   it("normalises emails and codes the way people type them", () => {
@@ -40,5 +40,28 @@ describe("auth rules", () => {
 
   it("the 'code sent' message does not reveal whether an account exists", () => {
     expect(RESET_SENT.en).toMatch(/^If an account exists/);
+  });
+});
+
+describe("password reset timings", () => {
+  const sent = 1_800_000_000_000;
+  it("keeps the code validity (10 minutes) apart from the resend wait (60 seconds)", () => {
+    expect(RESET_CODE_TTL_S).toBe(600);
+    expect(RESET_RESEND_S).toBe(60);
+    const after61s = sent + 61_000;
+    expect(secondsLeft(sent, RESET_RESEND_S, after61s)).toBe(0); // another code can be requested
+    expect(secondsLeft(sent, RESET_CODE_TTL_S, after61s)).toBe(539); // and the first one is still valid
+    expect(secondsLeft(null, 600, sent)).toBe(0);
+    expect(clock(539)).toBe("8:59");
+  });
+  it("says 'expired' only after 10 minutes, and 'incorrect' before", () => {
+    expect(rejectedCodeMessage(sent, sent + 75_000).en).toMatch(/^Incorrect verification code/);
+    expect(rejectedCodeMessage(sent, sent + 599_000).en).not.toMatch(/expired/);
+    expect(rejectedCodeMessage(sent, sent + 600_000).en).toMatch(/has expired/);
+    expect(rejectedCodeMessage(null, sent).en).toMatch(/^Incorrect/);
+  });
+  it("reads Supabase's own wait", () => {
+    expect(retryAfterS("For security purposes, you can only request this after 22 seconds.")).toBe(22);
+    expect(retryAfterS("email rate limit exceeded")).toBeNull();
   });
 });

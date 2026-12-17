@@ -56,7 +56,7 @@ try {
     await page.screenshot({ path: "shots/reset-wrong-code.png", fullPage: true });
     const stillOnCode = !!(await page.$('[data-testid="reset-code"]'));
     const noPasswordStep = !(await page.$('[data-testid="reset-password"]'));
-    rec("A2-wrong-code", stillOnCode && noPasswordStep && /wrong or has expired/i.test(alert),
+    rec("A2-wrong-code", stillOnCode && noPasswordStep && /Incorrect verification code/i.test(alert),
       `stayed on code step: ${stillOnCode}; new-password step hidden: ${noPasswordStep}; message: "${alert}"`);
   }
 

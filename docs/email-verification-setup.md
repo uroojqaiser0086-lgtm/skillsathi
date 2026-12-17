@@ -27,7 +27,7 @@ Do these for **staging first** (project `zyehbngbgboaouvnhves`), test, then repe
 
 1. **Authentication → Sign In / Providers → Email**
    - Turn **Confirm email** ON.
-   - Email OTP length: **6**. Email OTP expiry: **900** seconds (15 minutes) or more.
+   - Email OTP length: **6**. Email OTP expiry: **600** seconds (shared with password reset, see password-reset-setup.md).
    - Save.
 2. **Authentication → URL Configuration**
    - Site URL:
@@ -48,7 +48,7 @@ Do these for **staging first** (project `zyehbngbgboaouvnhves`), test, then repe
      <h2>Welcome to SkillSathi!</h2>
      <p>Your verification code is:</p>
      <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
-     <p>Type it on the sign-up page, or click the button below. The code expires in 15 minutes.</p>
+     <p>Type it on the sign-up page, or click the button below. The code expires in 10 minutes.</p>
      <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup&next=/onboarding">Verify my email</a></p>
      <p>If you didn't sign up for SkillSathi, you can ignore this email.</p>
      ```
