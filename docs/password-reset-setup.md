@@ -1,43 +1,59 @@
-# Password reset: what was broken and what to configure
+# Password reset: how it works and what to configure (updated 17 Dec 2026)
 
-## Root cause
+## Root cause of "code expired" on a fresh code
 
-The reset flow called `supabase.auth.resetPasswordForEmail(email)` with no `redirectTo`, and the
-Supabase project still uses the **built-in email service**. That service only delivers to members of
-the Supabase organisation and is limited to a few emails an hour, so real learners never got the email.
-Even when an email did arrive, the link pointed at the Site URL root, which had no recovery handler.
+The code and the link in the Supabase reset email are **the same one-time token**. The production auth
+logs of 17 Dec show the link being opened by other machines seconds after the email was sent, before
+the learner typed the code (times UTC):
 
-## What the code now does
+| Email requested | Link opened by | Learner typed the code | Result |
+|---|---|---|---|
+| 13:09:26 | 13:09:50, unknown IP, other Chrome version | 13:10:41 | 403 `otp_expired` |
+| 13:12:45 | 13:13:07 unknown IP, 13:13:09 Microsoft mail server (`HEAD`) | (link) 13:13:10 | token not found |
+| 13:14:40 | 13:15:01, unknown IP | 13:15:02 | 403 `otp_expired` |
 
-- `requestPasswordReset` sends `redirectTo = <site>/auth/callback?next=/reset-password?mode=link`.
-- `/auth/callback` exchanges the PKCE code (works when the link is opened in the same browser).
-- New `/auth/confirm` route verifies a `token_hash` (works on any device, recommended template below).
-- `/reset-password` accepts either the 6-digit code or the link, and shows bilingual messages for
-  expired or other-browser links (`?error=link`).
+The address is on Microsoft 365 (lums.edu.pk), whose link scanning opens links in incoming mail. A Gmail
+learner's code worked 106 seconds after it was requested, so codes were **not** expiring at 60 seconds.
+The 60-second number on the page was only the wait before asking for another email, and the app showed
+"wrong or expired" for every rejected code.
 
-## Manual configuration (staging first, then production after approval)
+**The fix that matters is the email template: no link that contains the token.**
 
-1. **Custom SMTP** (Supabase → Authentication → Emails → SMTP Settings). Without this, emails only
-   reach team members. Free options: Resend (3,000 emails/month free, needs a verified domain) or a
-   Gmail account with an app password (good enough for a class demo). Type the SMTP password into
-   the Supabase dashboard yourself. Never paste it into chat or code.
-2. **URL configuration** (Authentication → URL Configuration):
-   - Site URL: the deployed URL for that environment.
-   - Redirect URLs: add `https://skillsathi-git-staging-skillsaathi1.vercel.app/**`, your production
-     domain `/**`, and `http://localhost:3000/**`.
-3. **Reset Password email template** (Authentication → Emails → Templates → Reset Password):
+## What the app does
+
+- Three steps: email, code (`verifyOtp` type `recovery`), new password (`updateUser`).
+- Code validity (`RESET_CODE_TTL_S`, 600 s) and resend wait (`RESET_RESEND_S`, 60 s) are separate clocks
+  in `src/lib/authRules.ts`. `RESET_CODE_TTL_S` must equal the Supabase setting below.
+- Supabase returns `otp_expired` for wrong, replaced, used and expired codes alike. The app uses the time
+  the code was sent: under 10 minutes it says "Incorrect verification code", after that "has expired".
+- If Supabase refuses a resend, the page shows Supabase's own remaining seconds.
+
+## Supabase dashboard settings (staging and production)
+
+Projects: staging `zyehbngbgboaouvnhves`, production `wlrgjhhzytosiysrckmn`.
+
+1. **Authentication > Emails > Templates > Reset password.** Subject `Your SkillSathi password reset code`.
+   Replace the whole body:
 
    ```html
    <h2>Reset your SkillSathi password</h2>
-   <p>Your code is: <strong>{{ .Token }}</strong></p>
-   <p>Or open this link on any device:</p>
-   <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password?mode=link">Reset password</a></p>
+   <p>Your verification code is:</p>
+   <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+   <p>Type it on the SkillSathi reset page. It works for 10 minutes and only once. A newer code replaces it.</p>
+   <p>Aap ka verification code upar hai. Isay SkillSathi ke reset page par likhein. Yeh 10 minute aur sirf ek dafa chalega.</p>
    <p>If you did not ask for this, ignore this email.</p>
    ```
-4. Optionally raise the email rate limit (Authentication → Rate Limits) once SMTP is set.
 
-## Status
+   Do not add `{{ .ConfirmationURL }}` or `{{ .TokenHash }}`: mail scanners open them and use up the code.
+2. **Authentication > Sign In / Providers > Email > Email OTP Expiration: `600`.** This one setting is
+   shared by sign-up confirmation, email change and magic-link codes, so those also last 10 minutes.
+   Change the "expires in" wording in the Confirm signup template to 10 minutes as well.
+3. **Authentication > Emails > SMTP Settings:** custom SMTP stays on. Minimum interval per user: 60 seconds.
 
-Not verified end to end. The code paths compile and handle errors, but email delivery depends on the
-SMTP step above, which needs a person with dashboard access. Until it is done, do not describe email
-recovery as working.
+The sign-up email has the same weakness if its template carries a link: a scanner can confirm the
+account first, and the code then looks wrong (logging in still works). Removing that link fixes it too.
+
+## Check after changing the settings
+
+Use a Microsoft 365 address and a Gmail address: request a code, wait 2 minutes, type it, set a new
+password, log out and log in with it. In Auth logs there should be no `GET /verify` after `/recover`.
