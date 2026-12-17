@@ -14,7 +14,7 @@ const learnCount = (slug: string) => learnFor(slug)?.modules.reduce((a, m) => a 
 
 export const dynamic = "force-dynamic";
 
-type Cert = { id: string; full_name: string; course_name: { en: string; ur: string }; course_slug: string; score: number | null; lessons: number; issued_at: string; share_text: { linkedin: string; whatsapp: string; source: string } | null };
+type Cert = { id: string; full_name: string; course_name: { en: string; ur: string }; course_slug: string; score: number | null; lessons: number; issued_at: string; rule?: string | null; share_text: { linkedin: string; whatsapp: string; source: string } | null };
 
 async function load(id: string): Promise<Cert | null> {
   if (!isSupabaseMode || !/^[0-9a-f-]{36}$/i.test(id)) return null;
@@ -27,7 +27,7 @@ async function load(id: string): Promise<Cert | null> {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const c = await load((await params).id);
   if (!c) return { title: "Certificate · SkillSathi" };
-  const full = certKind(c.issued_at) === "full";
+  const full = certKind(c.issued_at, c.rule) === "full";
   const title = full ? `${c.full_name} completed ${c.course_name.en} · SkillSathi` : `${c.full_name} passed the ${c.course_name.en} graded practice · SkillSathi`;
   return { title, description: `SkillSathi certificate for ${c.course_name.en}.`, openGraph: { title, type: "website" } };
 }
@@ -36,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const c = await load(id);
   if (!c) notFound();
-  const kind = certKind(c.issued_at);
+  const kind = certKind(c.issued_at, c.rule);
   const w = certWording(kind, c.lessons, learnCount(c.course_slug));
   // share text is worded from the rule at display time, so older stored captions can't over-claim
   const share = { ...certShareText(kind, c.full_name.split(" ")[0], c.course_name.en, c.lessons, c.score), source: "template" };

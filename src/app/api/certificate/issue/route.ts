@@ -1,10 +1,11 @@
 // POST /api/certificate/issue { courseId } → { id }
 // Course certificate rule (lib/certRule): every Learn lesson done AND every graded practice lesson
 // passed. The Learn lessons live in code, so this route checks them here, then asks the database
-// (issue_certificate, which checks the graded practice) to issue the certificate as the learner.
+// (issue_certificate_for, service role only, which checks the graded practice) to issue it.
 import { NextResponse } from "next/server";
 import { learnFor } from "@content/learn";
 import { getRequestUser } from "@/lib/server/auth";
+import { createAdminSupabase } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
   const user = await getRequestUser(req);
@@ -21,6 +22,15 @@ export async function POST(req: Request) {
     const have = new Set((done ?? []).map((r) => r.exercise_id as string));
     const left = ids.filter((id) => !have.has(id)).length;
     if (left) return NextResponse.json({ error: `Finish every lesson in this course first (${ids.length - left} of ${ids.length} done).` }, { status: 409 });
+  }
+  // issue_certificate_for (service role only) checks the graded practice and records rule = 'full'.
+  // Learners cannot call it, so the Learn-lesson check above cannot be skipped.
+  const admin = createAdminSupabase();
+  if (admin) {
+    const r = await admin.rpc("issue_certificate_for", { p_user: user.id, p_course_id: courseId });
+    if (!r.error) return NextResponse.json({ id: r.data as string });
+    // before the certificate migration runs, the function does not exist yet: use the old path
+    if (r.error.code !== "PGRST202" && !/issue_certificate_for/.test(r.error.message)) return NextResponse.json({ error: r.error.message }, { status: 409 });
   }
   const { data, error } = await sb.rpc("issue_certificate", { p_course_id: courseId });
   if (error) return NextResponse.json({ error: error.message }, { status: 409 });

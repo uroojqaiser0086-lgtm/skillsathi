@@ -1,4 +1,4 @@
--- PENDING (not applied anywhere): waits for approval. Moves the certificate rule fully server-side.
+-- Certificate rule, server-side (approved 17 Dec 2026). Moves the certificate rule fully server-side.
 -- 1. Records which rule each certificate was issued under, so wording never depends on a date.
 -- 2. Existing rows are marked 'practice' (they only needed the graded practice). No row is deleted,
 --    no score or date changes.
@@ -29,5 +29,16 @@ revoke all on function public.issue_certificate_for(uuid, uuid) from public, ano
 grant execute on function public.issue_certificate_for(uuid, uuid) to service_role;
 revoke execute on function public.issue_certificate(uuid) from authenticated;
 
--- get_certificate must also return c.rule (add it to its select list) so pages use it instead of
--- the CERT_FULL_RULE_FROM date in src/lib/certRule.ts.
+-- get_certificate also returns the rule, so the page, PDF and share text use the stored rule.
+drop function if exists public.get_certificate(uuid);
+create function public.get_certificate(p_id uuid)
+returns table(id uuid, full_name text, course_name jsonb, course_slug text, score integer, lessons integer, issued_at timestamptz, share_text jsonb, rule text)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.full_name, co.name, co.slug, c.score,
+         (select count(*)::int from lessons l join modules m on m.id = l.module_id where m.course_id = co.id),
+         c.issued_at, c.share_text, c.rule
+  from certificates c join courses co on co.id = c.course_id
+  where c.id = p_id;
+$$;
+revoke all on function public.get_certificate(uuid) from public;
+grant execute on function public.get_certificate(uuid) to anon, authenticated, service_role;
