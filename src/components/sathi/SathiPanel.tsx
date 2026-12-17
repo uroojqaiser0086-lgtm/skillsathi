@@ -5,13 +5,16 @@
 import { AiText } from "../AiText";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BookOpen, Loader2, Send, X } from "lucide-react";
+import { ArrowRight, BookOpen, Loader2, Send } from "lucide-react";
 import type { Bi } from "@/lib/types";
 import { isSupabaseMode } from "@/lib/mode";
 import { newRequestId } from "@/services/freelanceService";
 import { useApp } from "../AppProvider";
 import { Sathi } from "../brand/Sathi";
+import { PanelCloseButton, usePanelClose } from "./PanelFrame";
 import { SATHI_EVENT, sathiBus } from "../nav/sathiBus";
+import { skillFromPath, type SkillId } from "@/lib/sathi/skill";
+import { usePathname } from "next/navigation";
 import { SathiMascot } from "./SathiMascot";
 
 type Link_ = { kind: "lesson" | "page"; href: string; label: Bi };
@@ -26,9 +29,37 @@ export const SATHI_PROMPTS: Bi[] = [
   { en: "Explain this in Roman Urdu.", ur: "Yeh Roman Urdu mein samjhao." },
   { en: "Give me a learning plan.", ur: "Mujhe learning plan do." },
 ];
+/** Inside a course or lab, the suggestions are about that course. */
+const COURSE_PROMPTS: Partial<Record<SkillId, Bi[]>> = {
+  social: [
+    { en: "Give me content ideas for a small café.", ur: "Chhote café ke liye content ideas do." },
+    { en: "What makes a good caption?", ur: "Achha caption kaisa hota hai?" },
+    { en: "Explain content pillars.", ur: "Content pillars samjhao." },
+    { en: "Help me understand marketing analytics.", ur: "Marketing analytics samajhne mein madad karo." },
+  ],
+  excel: [
+    { en: "Explain a pivot table.", ur: "Pivot table samjhao." },
+    { en: "When do I use SUMIF?", ur: "SUMIF kab use karun?" },
+    { en: "Why do I get a #REF! error?", ur: "#REF! error kyun aata hai?" },
+    { en: "What do the $ signs in a formula do?", ur: "Formula mein $ ka kya kaam hai?" },
+  ],
+  design: [
+    { en: "How can I improve my design?", ur: "Apna design behtar kaise karun?" },
+    { en: "How do I pick colours that work together?", ur: "Saath chalne wale rang kaise chunun?" },
+    { en: "What is visual hierarchy?", ur: "Visual hierarchy kya hai?" },
+    { en: "Which fonts go well together?", ur: "Kaun se fonts saath achhe lagte hain?" },
+  ],
+  free: [
+    { en: "How do I write a good freelance proposal?", ur: "Achha freelance proposal kaise likhun?" },
+    { en: "How do I set my first price?", ur: "Apni pehli qeemat kaise rakhun?" },
+    { en: "How do I spot a scam job?", ur: "Scam job kaise pehchanun?" },
+    { en: "What goes in a good gig title?", ur: "Achhe gig title mein kya hota hai?" },
+  ],
+};
 
 export function SathiPanel() {
   const { p, lang } = useApp();
+  const prompts = COURSE_PROMPTS[skillFromPath(usePathname() ?? "") ?? "business"] ?? SATHI_PROMPTS;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState("");
@@ -51,10 +82,10 @@ export function SathiPanel() {
     // Braces matter: newer browsers return a Promise from scrollIntoView, and React must not get it back as a cleanup.
     end.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs, busy]);
+  usePanelClose(open, () => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return setOpen(false);
       // keep keyboard focus inside the drawer while it is open
       if (e.key !== "Tab" || !box.current) return;
       const f = [...box.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),textarea,input")];
@@ -80,7 +111,7 @@ export function SathiPanel() {
     setBusy(true);
     sathiBus.emit("think");
     try {
-      const r = await fetch("/api/sathi/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history, lang, requestId: newRequestId() }) });
+      const r = await fetch("/api/sathi/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history, lang, path: window.location.pathname, requestId: newRequestId() }) });
       const j = (await r.json()) as { ok: boolean; reply?: string; links?: Link_[]; message?: Bi };
       setMsgs((m) => [...m, j.ok ? { role: "sathi", text: j.reply ?? "", links: j.links } : { role: "sathi", text: p(j.message ?? { en: "Sathi couldn't answer.", ur: "Sathi jawab nahi de saka." }), error: true }]);
     } catch {
@@ -100,7 +131,7 @@ export function SathiPanel() {
             <h2 className="font-display text-lg font-bold leading-tight">{p({ en: "Ask Sathi", ur: "Sathi se poochein" })}</h2>
             <p className="text-xs text-muted">{p({ en: "Your AI learning companion · English or Roman Urdu", ur: "Aap ka AI learning saathi · English ya Roman Urdu" })}</p>
           </div>
-          <button onClick={() => setOpen(false)} className="ss-iconbtn focus-ring" aria-label={p({ en: "Close", ur: "Band karein" })}><X className="h-5 w-5" aria-hidden /></button>
+          <PanelCloseButton onClose={() => setOpen(false)} />
         </header>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
@@ -108,7 +139,7 @@ export function SathiPanel() {
             <div>
               <p className="text-sm text-muted">{p({ en: "Ask about any concept, a mistake, or what to do next. Try one:", ur: "Koi concept, ghalti ya agla qadam poochein. Yeh try karein:" })}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {SATHI_PROMPTS.map((s) => (
+                {prompts.map((s) => (
                   <button key={s.en} onClick={() => ask(p(s))} className="ss-chip focus-ring !min-h-[36px] !whitespace-normal !py-1.5 text-left !text-[13px] !font-semibold hover:!border-jade-500">{p(s)}</button>
                 ))}
               </div>

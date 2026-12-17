@@ -5,12 +5,14 @@ import { useMemo, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { addr, colName, display, parseRange, type ChartType, type CondRule } from "@/lib/excel/engine";
 import { currentRegion } from "@/lib/excel/tools";
+import { Portal } from "../ds/Portal";
 import { useApp } from "../AppProvider";
 import { norm, selStr, type WorkbookApi } from "./useWorkbook";
 
 function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-slate-900/30 p-4 pt-20" onMouseDown={onClose}>
+    <Portal>
+    <div className="fixed inset-0 z-[75] flex items-start justify-center overflow-auto bg-slate-900/30 p-4 pt-20" onMouseDown={onClose}>
       <div role="dialog" aria-label={title} className="w-full max-w-md rounded-xl bg-white shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
           <h2 className="text-[15px] font-semibold">{title}</h2>
@@ -20,6 +22,7 @@ function Modal({ title, onClose, children, footer }: { title: string; onClose: (
         <div className="flex justify-end gap-2 border-t border-slate-100 px-4 py-3">{footer}</div>
       </div>
     </div>
+    </Portal>
   );
 }
 const input = "h-8 w-full rounded-md border border-slate-300 px-2 text-[13px] focus:border-emerald-600 focus:outline-none";

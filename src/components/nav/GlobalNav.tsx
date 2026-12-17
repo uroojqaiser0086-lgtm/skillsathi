@@ -18,6 +18,7 @@ import { Ic, type IconName } from "../ds/Icon";
 import { CourseTile } from "../ds/bits";
 import type { CourseId } from "../ds/course";
 import { useMotion } from "../ds/motion";
+import { useHeaderFit } from "./useHeaderFit";
 
 type Item = { href: string; label: Bi; icon: IconName; match?: string[]; course?: CourseId; sub?: Bi };
 const HOME: Item = { href: "/dashboard", label: { en: "Home", ur: "Home" }, icon: "home" };
@@ -49,7 +50,7 @@ export function isActive(path: string, it: Item) {
 const isLabPath = (path: string) => LABS.some((l) => isActive(path, l));
 
 export function GlobalNav() {
-  const { p, lang, setLang, profile, signOut, appearance, setAppearance, adminPreview } = useApp();
+  const { p, lang, setLang, profile, stats, signOut, appearance, setAppearance, adminPreview } = useApp();
   const motion = useMotion();
   const path = usePathname() ?? "/";
   const router = useRouter();
@@ -58,7 +59,11 @@ export function GlobalNav() {
   const [sheet, setSheet] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const labsRef = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const linksRef = useRef<HTMLElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
   const isHome = path === "/dashboard";
+  useHeaderFit(row, linksRef, tools, `${lang}|${adminPreview}|${isHome}|${motion.reduced}|${String(stats?.totalXp ?? 0).length}|${String(stats?.currentStreak ?? 0).length}`);
   useNavStack();
 
   useEffect(() => {
@@ -117,12 +122,12 @@ export function GlobalNav() {
   return (
     <>
       <header className="ss-topbar" data-testid="global-nav">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-2 px-3 sm:px-5">
+        <div ref={row} data-fit="2" className="ss-toprow mx-auto flex h-16 max-w-[1600px] items-center gap-2 px-3 sm:px-5">
           {!isHome && <GoBack />}
           <Logo href="/dashboard" compact />
-          {adminPreview && <span className="hidden rounded-md bg-gold-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-gold-700 md:inline" title={p({ en: "Admin Preview Mode: everything unlocked, no XP or certificates", ur: "Admin Preview: sab khula, XP ya certificate nahi" })}>{p({ en: "Admin preview", ur: "Admin preview" })}</span>}
+          {adminPreview && <span data-testid="admin-badge" className="hidden shrink-0 whitespace-nowrap rounded-md bg-gold-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-gold-700 md:inline" title={p({ en: "Admin Preview Mode: everything unlocked, no XP or certificates", ur: "Admin Preview: sab khula, XP ya certificate nahi" })}>{p({ en: "Admin", ur: "Admin" })}<span className="ss-badge-long"> {p({ en: "preview", ur: "preview" })}</span></span>}
 
-          <nav className="ml-2 hidden min-w-0 flex-1 items-center gap-0.5 lg:flex" aria-label={p({ en: "Main", ur: "Main" })}>
+          <nav ref={linksRef} className="ml-2 hidden shrink-0 items-center gap-0.5 lg:flex" aria-label={p({ en: "Main", ur: "Main" })}>
             {[HOME, COURSES, MY, JOURNEY].map(navLink)}
             <div className="relative" ref={labsRef}>
               <button type="button" className="ss-navlink focus-ring" aria-expanded={labs} aria-haspopup="true" aria-current={labsOn ? "page" : undefined} aria-label={p({ en: "Labs", ur: "Labs" })} title={p({ en: "Labs", ur: "Labs" })} onClick={() => setLabs((v) => !v)} data-testid="gnav-labs">
@@ -154,14 +159,14 @@ export function GlobalNav() {
             {navLink(EXTRA[2])}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5">
+          <div ref={tools} className="ml-auto flex shrink-0 items-center gap-1.5">
             <XpStreak />
-            <button type="button" onClick={() => setLang(lang === "en" ? "ur" : "en")} className="ss-iconbtn focus-ring hidden font-mono text-[12px] font-bold min-[1440px]:inline-grid" aria-label={p({ en: "Switch to Roman Urdu", ur: "Switch to English" })} title={p({ en: "Language: English", ur: "Zubaan: Roman Urdu" })} data-testid="gnav-lang">
+            <button type="button" onClick={() => setLang(lang === "en" ? "ur" : "en")} className="ss-wide ss-iconbtn focus-ring font-mono text-[12px] font-bold" aria-label={p({ en: "Switch to Roman Urdu", ur: "Switch to English" })} title={p({ en: "Language: English", ur: "Zubaan: Roman Urdu" })} data-testid="gnav-lang">
               {lang === "en" ? "EN" : "UR"}
             </button>
-            <button type="button" onClick={motion.toggle} aria-pressed={motion.reduced} className={`focus-ring hidden min-[1440px]:inline-flex ${motion.reduced ? "ss-chip !min-h-[40px] !border-gold-400 !bg-gold-50 font-bold" : "ss-iconbtn"}`} aria-label={motion.reduced ? p({ en: "Motion off. Turn motion back on", ur: "Motion band. Wapas on karein" }) : p({ en: "Reduce motion", ur: "Motion kam karein" })} title={motion.reduced ? p({ en: "Motion off (click to turn on)", ur: "Motion band (on karne ke liye click)" }) : p({ en: "Reduce motion", ur: "Motion kam karein" })} data-testid="gnav-motion">
-              <Ic name="wave" className={motion.reduced ? "h-4 w-4 opacity-60" : undefined} />
-              {motion.reduced && <span className="text-[12px]">{p({ en: "Motion off", ur: "Motion band" })}</span>}
+            <button type="button" onClick={motion.toggle} aria-pressed={motion.reduced} className={`ss-wide ss-motionbtn focus-ring ss-iconbtn ${motion.reduced ? "is-off" : ""}`} aria-label={motion.reduced ? p({ en: "Motion off. Turn motion back on", ur: "Motion band. Wapas on karein" }) : p({ en: "Reduce motion", ur: "Motion kam karein" })} title={motion.reduced ? p({ en: "Motion off (click to turn on)", ur: "Motion band (on karne ke liye click)" }) : p({ en: "Reduce motion", ur: "Motion kam karein" })} data-testid="gnav-motion">
+              <Ic name="wave" />
+              {motion.reduced && <span className="whitespace-nowrap text-[12px] font-bold">{p({ en: "Motion off", ur: "Motion band" })}</span>}
             </button>
             <button type="button" onClick={toggleMode} className="ss-iconbtn focus-ring max-[400px]:hidden" aria-label={dark ? p({ en: "Switch to light mode", ur: "Roshan mode" }) : p({ en: "Switch to dark mode", ur: "Andhera mode" })} title={appearance.mode === "system" ? p({ en: "Following your system setting", ur: "System ke mutabiq" }) : undefined} data-testid="gnav-mode">
               <Ic name={dark ? "sun" : "moon"} />
@@ -187,14 +192,14 @@ export function GlobalNav() {
                       <Ic name={it.icon} className="h-4 w-4 text-muted" /> {p(it.label)}
                     </Link>
                   ))}
-                  <div className="flex gap-1.5 border-t border-line px-2 py-2 min-[1440px]:hidden">
+                  <div className="flex gap-1.5 border-t border-line px-2 py-2 ss-narrow">
                     <button type="button" onClick={() => setLang(lang === "en" ? "ur" : "en")} className="ss-chip !min-h-[40px] flex-1 justify-center" data-testid="gnav-lang-m">
                       {lang === "en" ? "Roman Urdu" : "English"}
                     </button>
                     <button type="button" onClick={toggleMode} className="ss-chip !min-h-[40px] justify-center min-[401px]:hidden" aria-label={dark ? p({ en: "Switch to light mode", ur: "Roshan mode" }) : p({ en: "Switch to dark mode", ur: "Andhera mode" })}>
                       <Ic name={dark ? "sun" : "moon"} className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={motion.toggle} aria-pressed={motion.reduced} className={`ss-chip !min-h-[40px] flex-1 justify-center ${motion.reduced ? "!border-gold-400 !bg-gold-50 font-bold" : ""}`} title={p({ en: "Reduce motion", ur: "Motion kam karein" })}>
+                    <button type="button" onClick={motion.toggle} aria-pressed={motion.reduced} className={`ss-chip !min-h-[40px] flex-1 justify-center ${motion.reduced ? "!border-gold-400 font-bold !text-ink" : ""}`} title={p({ en: "Reduce motion", ur: "Motion kam karein" })}>
                       <Ic name="wave" className="h-4 w-4" /> {motion.reduced ? p({ en: "Motion off", ur: "Motion band" }) : p({ en: "Reduce motion", ur: "Motion kam karein" })}
                     </button>
                   </div>

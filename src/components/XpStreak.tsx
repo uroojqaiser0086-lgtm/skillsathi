@@ -17,7 +17,7 @@ export function XpStreak() {
     prev.current = xp;
   }, [xp, stats]);
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex shrink-0 items-center gap-1.5">
       <span title={t("streak")} className="ss-streak max-sm:!hidden" data-testid="streak-chip">
         <Ic name="flame" />
         {streak}
@@ -25,7 +25,8 @@ export function XpStreak() {
       </span>
       <span title={t("totalXp")} className="ss-xp" data-testid="xp-chip" data-xp-target>
         <Ic name="zap" />
-        <CountUp value={xp} /> XP
+        <CountUp value={xp} />
+        <span className="sr-only">XP</span>
       </span>
     </div>
   );

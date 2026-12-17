@@ -15,6 +15,18 @@ function demoDone(): string[] {
   }
 }
 
+export type LearnDone = { id: string; at: string };
+
+/** Learn lessons finished, with the date, newest first. */
+export async function loadLearnLog(): Promise<LearnDone[]> {
+  if (!isSupabaseMode) return demoDone().map((id) => ({ id, at: "" }));
+  const { data, error } = await browserSupabase().from("practice_attempts").select("exercise_id, created_at").eq("user_id", await myUserId()).eq("lab", "learn").eq("passed", true).order("created_at", { ascending: true }).limit(1000);
+  if (error) throw new Error(error.message);
+  const first = new Map<string, string>();
+  for (const r of data ?? []) if (!first.has(r.exercise_id)) first.set(r.exercise_id as string, r.created_at as string);
+  return [...first].map(([id, at]) => ({ id, at })).reverse();
+}
+
 export async function loadLearnDone(): Promise<Set<string>> {
   if (!isSupabaseMode) return new Set(demoDone());
   const { data, error } = await browserSupabase().from("practice_attempts").select("exercise_id").eq("user_id", await myUserId()).eq("lab", "learn").eq("passed", true).limit(1000);

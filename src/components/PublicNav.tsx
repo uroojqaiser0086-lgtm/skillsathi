@@ -48,32 +48,3 @@ export function PublicNav() {
     </header>
   );
 }
-
-export function Footer() {
-  const { t, p } = useApp();
-  return (
-    <footer className="ss-footer mt-10">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div>
-          <Logo />
-          <p className="mt-3 max-w-xs text-sm text-muted">{t("tagline")}</p>
-        </div>
-        <div>
-          <p className="eyebrow mb-3">{p({ en: "Learn", ur: "Seekhein" })}</p>
-          <Link href="/#paths" className="block py-1 text-sm text-muted hover:text-ink">{p({ en: "Courses", ur: "Courses" })}</Link>
-          <Link href="/#how" className="block py-1 text-sm text-muted hover:text-ink">{t("howItWorks")}</Link>
-          <Link href="/pricing" className="block py-1 text-sm text-muted hover:text-ink">{t("navPricing")}</Link>
-        </div>
-        <div>
-          <p className="eyebrow mb-3">{p({ en: "Account", ur: "Account" })}</p>
-          <Link href="/login" className="block py-1 text-sm text-muted hover:text-ink">{t("login")}</Link>
-          <Link href="/signup" className="block py-1 text-sm text-muted hover:text-ink">{t("signup")}</Link>
-        </div>
-        <div>
-          <p className="eyebrow mb-3">SkillSathi</p>
-          <p className="text-sm text-muted">Generative AI for Business course project</p>
-        </div>
-      </div>
-    </footer>
-  );
-}

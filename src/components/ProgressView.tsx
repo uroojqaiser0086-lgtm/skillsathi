@@ -7,6 +7,9 @@ import { masteryByModule } from "@/lib/path";
 import type { PublicCourse, Submission, Verdict } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { useSubmissions } from "./useSubmissions";
+import { useCourseProgress } from "./useCourseProgress";
+import { ProgressParts } from "./CourseList";
+import { topicRows, type TopicRow } from "@/lib/progress/course";
 import { useXpEvents } from "./useXpEvents";
 import { xpByDay } from "@/lib/xp/ledger";
 import { useState } from "react";
@@ -46,7 +49,8 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
   const isPremium = profile?.plan === "premium" || Boolean(profile?.isAdmin); // admins see full Premium content
   // Sample charts only for a brand-new learner: any XP (lessons, labs, simulator) means real activity.
   const noAnswers = subs !== null && subs.length === 0;
-  const isSample = noAnswers && (stats?.totalXp ?? 0) === 0;
+  const { saved, byCourse, loaded, enrolled, failed } = useCourseProgress(courses);
+  const isSample = noAnswers && (stats?.totalXp ?? 0) === 0 && loaded && !courses.some((c) => byCourse[c.slug].started);
   const data = isSample ? sampleSubs() : subs ?? [];
 
   // XP per day, last 14 days (Pakistan time)
@@ -59,8 +63,9 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
     : xpByDay(xpEvents ?? [], 14).map((d) => ({ day: d.day.slice(5), xp: d.xp }));
 
   const masteryGroups: MasteryGroup[] = isSample
-    ? courses.map((c) => ({ course: c, rows: c.modules.map((m, i) => ({ id: m.id, name: p(m.title), value: [72, 40, 15][i] ?? 0 })) }))
-    : courses.map((c) => ({ course: c, rows: masteryByModule([c], data).map((m) => ({ id: m.module.id, name: p(m.module.title), value: m.mastery })) }));
+    ? courses.map((c) => ({ course: c, rows: c.modules.map((m, i) => ({ id: m.id, title: m.title, kind: "practice" as const, note: "", value: [72, 40, 15][i] ?? 0 })) }))
+    : [...courses].sort((a, b) => byCourse[b.slug].done - byCourse[a.slug].done).map((c) => ({ course: c, rows: topicRows(c, saved, data) }));
+  const shownCourses = enrolled.length ? enrolled : courses;
 
   const verdictMix = (["correct", "partly", "incorrect", "unsure"] as Verdict[]).map((v) => ({ name: t(v), verdict: v, count: data.filter((s) => s.verdict === v).length }));
 
@@ -93,6 +98,21 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
         <StatCard icon={<Flame className="h-6 w-6" aria-hidden />} tone="coral" label={t("streak")} value={stats ? liveStreak(stats.currentStreak, stats.lastActiveDate) : 0} />
         <StatCard icon={<Trophy className="h-6 w-6" aria-hidden />} label={p({ en: "Longest streak", ur: "Sab se lamba streak" })} value={stats?.longestStreak ?? 0} />
       </div>
+
+      {/* the same numbers as the courses page, the dashboard and the journey map */}
+      <section className="card mt-5 p-5" data-testid="course-progress" aria-labelledby="cp-h">
+        <h2 id="cp-h" className="text-lg font-extrabold">{p({ en: "Your courses", ur: "Aap ke courses" })}</h2>
+        {failed && <p className="mt-2 text-sm text-coral-700">{p({ en: "Some progress couldn't load. Refresh the page to try again.", ur: "Kuch progress load nahi hui. Page refresh karein." })}</p>}
+        <div className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          {shownCourses.map((c) => (
+            <Link key={c.slug} href={`/learn/${c.slug}`} className="focus-ring block min-w-0 rounded-xl p-1 hover:bg-sand" data-course={courseIdOf(c.slug) ?? "excel"}>
+              <span className="flex items-center gap-2 text-sm font-bold"><CourseTile id={courseIdOf(c.slug) ?? "excel"} size={24} /> <span className="min-w-0 flex-1 truncate">{p(c.name)}</span> <span className="font-mono text-xs">{byCourse[c.slug].pct}%</span></span>
+              <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[var(--ct)]" aria-hidden><span className="block h-full rounded-full bg-[var(--cc)]" style={{ width: `${byCourse[c.slug].pct}%` }} /></span>
+              <ProgressParts cp={byCourse[c.slug]} />
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <XpChart days={xpDays} />
@@ -180,7 +200,8 @@ export function ProgressView({ courses }: { courses: PublicCourse[] }) {
   );
 }
 
-type MasteryGroup = { course: PublicCourse; rows: { id: string; name: string; value: number }[] };
+type MasteryGroup = { course: PublicCourse; rows: TopicRow[] };
+const KIND = { lessons: { en: "Lessons", ur: "Lessons" }, practice: { en: "Practice", ur: "Practice" }, lab: { en: "Lab", ur: "Lab" } };
 
 /** XP per day for the last 14 days: total on top, rounded teal bars, light grid. */
 function XpChart({ days }: { days: { day: string; xp: number }[] }) {
@@ -245,7 +266,7 @@ function MasteryList({ groups, sample }: { groups: MasteryGroup[]; sample: boole
                 <ul className="grid gap-1">
                   {rows.map((r) => (
                     <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(60px,34%)_40px] items-center gap-3 text-sm">
-                      <span className="truncate" title={r.name}>{r.name}</span>
+                      <span className="min-w-0"><span className="block truncate" title={p(r.title)}>{p(r.title)}</span>{!sample && <span className="block text-[11px] text-muted">{p(KIND[r.kind])}{r.note ? ` · ${r.note}` : ""}</span>}</span>
                       <span className="h-1.5 overflow-hidden rounded-full bg-[var(--ct)]" aria-hidden><span className="block h-full rounded-full bg-[var(--cc)]" style={{ width: `${r.value}%` }} /></span>
                       <span className="text-right font-mono text-xs font-bold">{r.value}%</span>
                     </li>

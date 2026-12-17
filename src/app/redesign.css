@@ -418,20 +418,25 @@ html[data-rm] .rv { opacity: 1 !important; transform: none !important; }
 html[data-rm] .ss-hero h1 .w { opacity: 1; transform: none; }
 html[data-rm] body::after { animation: none !important; }
 
-/* Top bar: below 1280px the main links show icons only (names stay as aria-label and tooltip) so
-   the right-hand controls never overlap them. Roman Urdu labels are longer, so they wait until 1366px. */
-/* Narrow desktops (1024-1279px, and Roman Urdu up to 1365px): keep the labels, small and under the icon,
-   instead of icons alone. */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .ss-topbar .ss-navlink { flex-direction: column; gap: 1px; padding: 5px 7px 7px; font-size: .7rem; line-height: 1.1; }
-  .ss-topbar .ss-navlink > svg:last-child:not(:first-child) { display: none; } /* the Labs chevron */
-  .ss-topbar .ss-navlink[aria-current="page"]::after { left: 7px; right: 7px; bottom: 0; }
-}
-@media (min-width: 1280px) and (max-width: 1365px) {
-  html[lang="ur-Latn"] .ss-topbar .ss-navlink { flex-direction: column; gap: 1px; padding: 5px 7px 7px; font-size: .7rem; line-height: 1.1; }
-  html[lang="ur-Latn"] .ss-topbar .ss-navlink > svg:last-child:not(:first-child) { display: none; }
-}
-@media (min-width: 1280px) and (max-width: 1439px) { .ss-navlink { padding: 8px 8px; gap: 5px; } }
+/* Top bar: nothing may overlap. useHeaderFit measures the row and sets data-fit (0 = most room). */
+.ss-toprow .ss-streak, .ss-toprow .ss-xp { padding: 0 10px; gap: 5px; white-space: nowrap; flex-shrink: 0; }
+.ss-toprow .ss-iconbtn, .ss-toprow .btn { flex-shrink: 0; white-space: nowrap; }
+/* Motion off: same button, gold outline, full-strength text in light and dark */
+.ss-motionbtn.is-off { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; background: rgb(255 255 255 / .7); color: var(--color-ink); border-color: #c98a12; }
+html.dark .ss-motionbtn.is-off { background: var(--color-white); color: #fff3d1; border-color: #c99a35; }
+/* 1 and up: language and motion live in the account menu */
+.ss-toprow:not([data-fit="0"]) .ss-wide { display: none; }
+.ss-toprow[data-fit="0"] .ss-narrow { display: none; }
+@media (max-width: 1023px) { .ss-toprow .ss-wide { display: none !important; } .ss-toprow .ss-narrow { display: flex !important; } }
+/* 2 and up: shorter badge and Back, tighter links */
+.ss-toprow:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) :is(.ss-badge-long, .ss-back-label) { display: none; }
+.ss-toprow:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .ss-navlink { padding: 8px 8px; gap: 5px; }
+/* 3: small labels under the icons */
+.ss-toprow[data-fit="3"] .ss-navlink { flex-direction: column; gap: 1px; padding: 5px 7px 7px; font-size: .7rem; line-height: 1.1; }
+.ss-toprow:is([data-fit="3"], [data-fit="4"]) .ss-navlink > svg:last-child:not(:first-child) { display: none; } /* the Labs chevron */
+.ss-toprow[data-fit="3"] .ss-navlink[aria-current="page"]::after { left: 7px; right: 7px; bottom: 0; }
+/* 4: icons only (names stay as tooltip and for screen readers) */
+.ss-toprow[data-fit="4"] .ss-navlink > span { display: none; }
 
 /* skeleton placeholders while a page loads */
 .ss-skel { display: inline-block; border-radius: 10px; background: linear-gradient(90deg, rgb(122 85 8 / .08) 0%, rgb(122 85 8 / .14) 40%, rgb(122 85 8 / .08) 80%); background-size: 200% 100%; animation: ssSkel 1.3s linear infinite; }
@@ -463,3 +468,10 @@ html[data-rm] .ss-decor-i { animation: none; }
   a.card:not(.no-lift):hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .25); }
 }
 html[data-rm] a.card:hover { transform: none; }
+
+/* spreadsheet fill handle: a bigger square and a finger-sized touch area on phones */
+.ss-fill { touch-action: none; }
+@media (pointer: coarse) {
+  .ss-fill { width: 16px; height: 16px; border-radius: 4px; transform: translate(-3px, -3px); }
+  .ss-fill::after { content: ""; position: absolute; inset: -14px; }
+}

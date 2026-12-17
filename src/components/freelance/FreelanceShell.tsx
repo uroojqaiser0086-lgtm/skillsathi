@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Briefcase, Handshake, FileText, LayoutDashboard, Search, Sparkles, Store, User, Zap } from "lucide-react";
+import { Footer } from "../Footer";
 import { GlobalNav } from "../nav/GlobalNav";
 import { useApp } from "../AppProvider";
 import { useFreelance } from "./FreelanceProvider";
@@ -48,7 +49,7 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen text-slate-900" data-course="free">
+    <div className="flex min-h-screen flex-col text-slate-900" data-course="free">
       <GlobalNav />
       <header className="border-b border-[rgb(122_85_8/.12)] bg-white/85 backdrop-blur dark:bg-[#132223]/90">
         <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6 lg:h-[80px]">
@@ -118,7 +119,8 @@ export function FreelanceShell({ children }: { children: ReactNode }) {
         </p>
       </div>
       <AmbientSkills course="free" max={2} opacity={0.28} />
-      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
+      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto w-full flex-1 max-w-[1320px] px-4 pb-24 pt-6 sm:px-6 lg:pt-8">{error && !state ? <ErrorBox message={error} onRetry={reload} /> : children}</main>
+      <Footer />
       <SathiPanel />
       <GlobalSathiPanel />
       <Toaster />

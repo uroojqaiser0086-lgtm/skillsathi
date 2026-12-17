@@ -5,7 +5,8 @@ import Link from "next/link";
 import { courseOutline } from "@content/learn";
 import { countText } from "@/lib/plural";
 import { courseMeta } from "@/lib/courseMeta";
-import { courseCompletion } from "@/lib/path";
+import type { CourseProgress } from "@/lib/progress/course";
+import { useCourseProgress } from "./useCourseProgress";
 import type { PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { PageTitle } from "./ui";
@@ -17,6 +18,7 @@ import { AmbientSkills } from "./ds/ambient";
 
 export function CourseList({ courses }: { courses: PublicCourse[] }) {
   const { t, p } = useApp();
+  const { byCourse } = useCourseProgress(courses);
   const ordered = [...courses].sort((a, b) => COURSE_ORDER.indexOf(courseIdOf(a.slug) ?? "excel") - COURSE_ORDER.indexOf(courseIdOf(b.slug) ?? "excel"));
   return (
     <div className="mx-auto max-w-5xl">
@@ -27,7 +29,7 @@ export function CourseList({ courses }: { courses: PublicCourse[] }) {
       <div className="grid gap-3">
         {ordered.map((c, i) => (
           <Reveal key={c.id} delay={i * 70}>
-            <CourseRow c={c} />
+            <CourseRow c={c} cp={byCourse[c.slug]} />
           </Reveal>
         ))}
       </div>
@@ -38,10 +40,9 @@ export function CourseList({ courses }: { courses: PublicCourse[] }) {
   );
 }
 
-function CourseRow({ c }: { c: PublicCourse }) {
-  const { t, p, progress } = useApp();
+function CourseRow({ c, cp }: { c: PublicCourse; cp: CourseProgress }) {
+  const { t, p } = useApp();
   const tilt = useTilt<HTMLAnchorElement>();
-  const cc = courseCompletion(c, progress);
   const meta = courseMeta(c.slug);
   const lc = courseOutline(c.slug);
   const id = courseIdOf(c.slug) ?? "excel";
@@ -97,15 +98,27 @@ function CourseRow({ c }: { c: PublicCourse }) {
         )}
         <div className="flex items-center justify-between text-sm font-semibold">
           <span>
-            {p({ en: "Graded practice", ur: "Graded practice" })}: {cc.done}/{cc.total}
+            {p({ en: "Your progress", ur: "Aap ki progress" })}
           </span>
-          <span className="font-mono">{cc.pct}%</span>
+          <span className="font-mono" data-testid={withId ? `course-pct-${c.slug}` : undefined}>{cp.pct}%</span>
         </div>
-        <SlimBar value={cc.pct} label={p(c.name)} />
+        <SlimBar value={cp.pct} label={p(c.name)} />
+        <ProgressParts cp={cp} />
         <span className="mt-1 inline-flex items-center gap-1 font-bold text-[var(--ci)]">
           {t("continueLearning")} <Ic name="arrow" className="h-4 w-4 transition group-hover:translate-x-1" />
         </span>
       </>
     );
   }
+}
+
+/** Where the progress comes from: lessons, graded practice and lab tasks. */
+export function ProgressParts({ cp }: { cp: CourseProgress }) {
+  const { p } = useApp();
+  const parts = [
+    { x: cp.learn, en: "Lessons", ur: "Lessons" },
+    { x: cp.graded, en: "Graded practice", ur: "Graded practice" },
+    { x: cp.lab, en: "Lab tasks", ur: "Lab kaam" },
+  ].filter((q) => q.x.total > 0);
+  return <span className="text-[12px] leading-snug text-muted">{parts.map((q) => `${p(q)} ${q.x.done}/${q.x.total}`).join(" · ")}</span>;
 }

@@ -15,12 +15,14 @@ export async function listCourseChoices(): Promise<CourseChoice[]> {
 }
 
 /** Saves the full selection: picked courses become active with their confidence; others are kept but made inactive. */
-export async function saveCourseChoices(picked: { courseSlug: string; confidence: Confidence }[]): Promise<CourseChoice[]> {
+export async function saveCourseChoices(picked: { courseSlug: string; confidence: Confidence }[], removed: string[] = []): Promise<CourseChoice[]> {
   const prev = await listCourseChoices();
   const slugs = new Set(picked.map((p) => p.courseSlug));
   const next: CourseChoice[] = [
     ...picked.map((p) => ({ ...p, active: true })),
     ...prev.filter((c) => !slugs.has(c.courseSlug)).map((c) => ({ ...c, active: false })),
+    // removed without ever having been chosen (a course they had only worked in)
+    ...removed.filter((s) => !slugs.has(s) && !prev.some((c) => c.courseSlug === s)).map((s) => ({ courseSlug: s, confidence: "beginner" as Confidence, active: false })),
   ];
   if (!isSupabaseMode) {
     withDemoUser((u) => void (u.courses = next));

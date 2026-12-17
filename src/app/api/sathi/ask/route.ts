@@ -11,6 +11,7 @@ import { isUuid, releaseAi, reserveAi } from "@/lib/server/aiGuard";
 import { askSathiConfigured, callAskSathi } from "@/lib/server/mentor";
 import { context, json, MSG, readBody } from "@/lib/server/freelance";
 import { catalogText, resolveTokens } from "@/lib/sathi/catalog";
+import { courseContext, skillFromPath, taskFromPath } from "@/lib/sathi/scope";
 import { allLessons } from "@content/learn";
 import { getLearnCatalog } from "@/lib/server/learnCatalog";
 
@@ -62,8 +63,14 @@ export async function POST(req: Request) {
     .map((m: unknown) => (m && typeof m === "object" ? `${(m as { role?: string }).role === "sathi" ? "Sathi" : "Learner"}: ${String((m as { text?: string }).text ?? "").slice(0, 500)}` : ""))
     .filter(Boolean)
     .join("\n");
+  // The course or lab open behind the chat. The learner's saved goals are background only, so Sathi
+  // doesn't bring up freelancing in the social media lab.
+  const path = typeof body.path === "string" ? body.path.slice(0, 200) : "";
+  const skill = skillFromPath(path);
+  const goals = (prof?.learning_goals ?? []).join(", ") || "not set";
   const contextText = [
-    `LEARNER: first name ${String(prof?.full_name ?? "").split(" ")[0] || "learner"}; goals: ${(prof?.learning_goals ?? []).join(", ") || "not set"}.`,
+    skill ? courseContext(skill, taskFromPath(path)) : "CURRENT PAGE: a general page (no single course open). Use the learner's selected courses.",
+    `LEARNER: first name ${String(prof?.full_name ?? "").split(" ")[0] || "learner"}; saved goals (${skill ? "background only, do not mention" : "from sign-up"}): ${goals}.`,
     `SELECTED COURSES (self-reported confidence, not mastery):\n${perCourse.join("\n") || "- none selected yet"}`,
     `PRACTICAL LABS: ${labs}.`,
     catalogText(active.length ? active.map((x) => x.course_slug) : undefined, cat),

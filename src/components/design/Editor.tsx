@@ -3,12 +3,13 @@
 // resize, rotate and snapping guides; text editing; shapes, graphics and photos; layers; brand
 // kit; page sizes; undo/redo; live design checks; PNG and PDF export.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointer, type ReactNode } from "react";
-import { SlidersHorizontal, AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowDown, ArrowUp, Bold, Check, ChevronsDown, ChevronsUp, Copy, Download, Eye, EyeOff, FileDown, ImagePlus, Italic, Layers, Lock, Minus, Palette, Plus, Redo2, Shapes, Trash2, Type, Undo2, Unlock, X } from "lucide-react";
+import { SlidersHorizontal, AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowDown, ArrowUp, Bold, Check, ChevronRight, ChevronsDown, ChevronsUp, Copy, Download, Eye, EyeOff, FileDown, ImagePlus, Italic, Layers, Lock, Minus, Palette, Plus, Redo2, Shapes, Trash2, Type, Undo2, Unlock, X } from "lucide-react";
 import { GRAPHICS } from "@content/design-lab/graphics";
 import type { BrandKit } from "@/lib/design/exercise";
 import { FONTS, FONT_IDS, SIZES, newId, shapeEl, textEl, textHeight, type El, type FontId, type Page } from "@/lib/design/model";
 import { bounds, freeSpot, palette, qualityChecks, textContrast } from "@/lib/design/checks";
 import { SCENES, SCENE_IDS } from "@/lib/design/scenes";
+import { Portal } from "../ds/Portal";
 import { useApp } from "../AppProvider";
 import { PageView } from "./Render";
 import { downloadPdf, downloadPng } from "./exportDesign";
@@ -49,6 +50,9 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
   const [editing, setEditing] = useState<string | null>(null);
   const [resizeOpen, setResizeOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const [quick, setQuick] = useState<null | "edit" | "font" | "colour">(null);
+  const props = useRef<HTMLElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const clip = useRef<El[]>([]);
   const T = (en: string, ur: string) => p({ en, ur });
@@ -312,8 +316,18 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
       {label}
     </button>
   );
+  const mbtn = (on = false) => `flex h-[52px] min-w-[54px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-lg px-2 text-[11px] font-semibold ${on ? "bg-violet-100 text-violet-800" : "text-slate-700"}`;
   const btn = "inline-flex h-8 items-center gap-1 rounded-md px-2 text-[13px] text-slate-700 hover:bg-slate-100 disabled:opacity-40";
   const failing = Object.values(checks).filter((c) => !c.ok && !c.neutral);
+  const ordered = Object.entries(checks).sort(([, a], [, b]) => Number(a.ok || !!a.neutral) - Number(b.ok || !!b.neutral));
+  /** The badge at the top opens the list of checks (what is wrong and how to fix it) and flashes it. */
+  const showChecks = () => {
+    setSel([]);
+    setSheet("props");
+    setFlash(true);
+    setTimeout(() => props.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+    setTimeout(() => setFlash(false), 1800);
+  };
 
   return (
     <div className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="design-editor">
@@ -344,9 +358,9 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
         <button className={btn} onClick={() => setFit(true)}>{Math.round(zoom * 100)}%</button>
         <button className={btn} onClick={() => { setFit(false); setZoom((z) => Math.min(3, z * 1.25)); }} title="Zoom in"><Plus size={15} /></button>
         <div className="ml-auto flex items-center gap-1">
-          {!hideChecks && <span className={`inline rounded-full px-2 py-0.5 text-[11px] font-semibold ${failing.length ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}`} title={failing.map((f) => f.msg.en).join("\n")}>
-            {failing.length ? T(`${failing.length} design check${failing.length > 1 ? "s" : ""} to fix`, `${failing.length} design checks theek karne hain`) : T("All design checks pass", "Tamam design checks paas")}
-          </span>}
+          {!hideChecks && <button type="button" onClick={showChecks} data-testid="checks-badge" className={`inline-flex min-h-[32px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ring-1 ${failing.length ? "bg-amber-50 text-amber-800 ring-amber-300 hover:bg-amber-100" : "bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"}`} title={failing.map((f) => p(f.msg)).join("\n")}>
+            {failing.length ? T(`${failing.length} design check${failing.length > 1 ? "s" : ""} to fix`, `${failing.length} design checks theek karne hain`) : T("All design checks pass", "Tamam design checks paas")} <ChevronRight size={13} aria-hidden />
+          </button>}
           <button className={btn} disabled={busy} onClick={() => exportIt("png")} data-testid="design-png"><Download size={15} /> PNG</button>
           <button className={btn} disabled={busy} onClick={() => exportIt("pdf")} data-testid="design-pdf"><FileDown size={15} /> PDF</button>
         </div>
@@ -466,7 +480,7 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
                     {handles.hs.map((h) => {
                       const x = h.includes("w") ? 0 : h.includes("e") ? 100 : 50;
                       const y = h.includes("n") ? 0 : h.includes("s") ? 100 : 50;
-                      return <div key={h} onPointerDown={(ev) => startResize(ev, handles.e.id, h)} className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-violet-500 bg-white" style={{ left: `${x}%`, top: `${y}%`, cursor: `${h}-resize` }} aria-label={`resize ${h}`} />;
+                      return <div key={h} onPointerDown={(ev) => startResize(ev, handles.e.id, h)} className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-violet-500 bg-white before:absolute before:-inset-2.5 before:content-[''] lg:before:hidden" style={{ left: `${x}%`, top: `${y}%`, cursor: `${h}-resize`, touchAction: "none" }} aria-label={`resize ${h}`} />;
                     })}
                     {handles.e.type !== "line" && <div onPointerDown={(ev) => startRotate(ev, handles.e, handles.h)} className="absolute left-1/2 -top-7 h-4 w-4 -translate-x-1/2 cursor-grab rounded-full border-2 border-violet-500 bg-white" title={T("Rotate (Shift: 15° steps)", "Ghumayein (Shift: 15°)")} aria-label="rotate" />}
                   </div>
@@ -512,14 +526,14 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
         </div>
 
         {/* properties */}
-        <aside className={`order-4 max-h-[55vh] overflow-auto border-slate-200 p-2 text-[12px] lg:order-none lg:block lg:max-h-[720px] lg:border-l ${sheet === "props" ? "block" : "hidden"}`} aria-label={T("Properties", "Properties")}>
+        <aside ref={props} className={`order-4 max-h-[55vh] scroll-mb-24 overflow-auto border-slate-200 p-2 transition-shadow ${flash ? "ring-4 ring-inset ring-amber-400" : ""} text-[12px] lg:order-none lg:block lg:max-h-[720px] lg:border-l ${sheet === "props" ? "block" : "hidden"}`} aria-label={T("Properties", "Properties")}>
           {!selected.length && (
             <div className="space-y-2">
               <div className="font-semibold">{T("Page", "Page")}</div>
               <input className="h-8 w-full rounded border border-slate-300 px-2" value={page.name} onChange={(e) => api.editPage((pg) => ({ ...pg, name: e.target.value.slice(0, 40) }), true)} aria-label={T("Page name", "Page ka naam")} />
-              <div className="font-semibold">{T("Design checks (live)", "Design checks (live)")}</div>
+              <div className="font-semibold">{failing.length && !hideChecks ? T(`Fix these (${failing.length})`, `Yeh theek karein (${failing.length})`) : T("Design checks (live)", "Design checks (live)")}</div>
               {hideChecks ? <p className="text-[12px] text-slate-500">{T("Hidden until you submit: spot the problems yourself first.", "Submit tak chhupe hain: pehle khud masle pehchanein.")}</p> : <ul className="space-y-1" data-testid="live-checks">
-                {Object.entries(checks).map(([k, r]) => (
+                {ordered.map(([k, r]) => (
                   <li key={k} className={`flex gap-1.5 rounded px-1.5 py-1 ${r.neutral ? "text-slate-600" : r.ok ? "text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
                     {r.neutral ? <span className="mt-0.5 shrink-0" aria-hidden>–</span> : r.ok ? <Check size={13} className="mt-0.5 shrink-0" /> : <X size={13} className="mt-0.5 shrink-0" />}
                     <span>{p(r.msg)}</span>
@@ -607,6 +621,58 @@ export function Editor({ api, kit, onToast, title, focusPage, hideChecks }: { ap
           )}
         </aside>
       </div>
+      {/* phones: font, size and colour for the selected item, always on screen */}
+      {one && !editing && (
+        <Portal>
+          <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,26,27,.18)] lg:hidden" data-testid="mobile-editbar">
+            {quick === "edit" && one.type === "text" && (
+              <textarea autoFocus className="block h-20 w-full border-b border-slate-200 p-3 text-base outline-none" value={one.text} onFocus={() => api.checkpoint()} onChange={(e) => api.update([one.id], { text: e.target.value.slice(0, 400) }, true)} aria-label={T("Text content", "Text")} data-testid="mobile-text" />
+            )}
+            {quick === "font" && one.type === "text" && (
+              <div className="flex gap-2 overflow-x-auto border-b border-slate-200 p-2.5" data-testid="mobile-fonts">
+                {[...FONT_IDS].sort((a, b) => Number(kit?.fonts.includes(b) ?? false) - Number(kit?.fonts.includes(a) ?? false)).map((f) => (
+                  <button key={f} type="button" aria-pressed={one.font === f} onClick={() => api.update([one.id], { font: f })} className={`h-12 shrink-0 rounded-lg border-2 px-3 text-[17px] ${one.font === f ? "border-violet-600 bg-violet-50" : "border-slate-200"}`} style={{ fontFamily: FONTS[f].css }}>
+                    {FONTS[f].label.split(" (")[0]}{kit?.fonts.includes(f) ? " ★" : ""}
+                  </button>
+                ))}
+              </div>
+            )}
+            {quick === "colour" && one.type !== "image" && (
+              <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 p-2.5" data-testid="mobile-colours">
+                <label className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-slate-300" style={{ background: "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)" }}>
+                  <span className="sr-only">{T("Any colour", "Koi bhi rang")}</span>
+                  <input type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={(one.type === "text" ? one.color : one.fill === "transparent" ? "#ffffff" : one.fill) ?? "#000000"} onChange={(e) => applyColour(e.target.value)} aria-label={T("Any colour", "Koi bhi rang")} />
+                </label>
+                {[...new Set([...(kit?.colours ?? []), ...pal.slice(0, 6), ...BASIC])].slice(0, 18).map((c) => (
+                  <button key={c} type="button" aria-label={c} aria-pressed={(one.type === "text" ? one.color : one.fill) === c} onClick={() => applyColour(c)} className={`h-11 w-11 shrink-0 rounded-full border-2 ${(one.type === "text" ? one.color : one.fill) === c ? "border-violet-600 ring-2 ring-violet-300" : "border-slate-300"}`} style={{ background: c }} />
+                ))}
+              </div>
+            )}
+            <div className="flex items-center gap-1 overflow-x-auto p-1.5">
+              {one.type === "text" && (
+                <>
+                  <button type="button" className={mbtn(quick === "edit")} aria-pressed={quick === "edit"} onClick={() => setQuick((q) => (q === "edit" ? null : "edit"))}><Type size={18} aria-hidden /> {T("Edit", "Edit")}</button>
+                  <button type="button" className={mbtn(quick === "font")} aria-pressed={quick === "font"} onClick={() => setQuick((q) => (q === "font" ? null : "font"))} data-testid="mobile-font-btn"><span className="text-[17px] font-bold leading-none" aria-hidden>Aa</span> {T("Font", "Font")}</button>
+                </>
+              )}
+              {one.type !== "image" && (
+                <button type="button" className={mbtn(quick === "colour")} aria-pressed={quick === "colour"} onClick={() => setQuick((q) => (q === "colour" ? null : "colour"))} data-testid="mobile-colour-btn"><span className="h-[18px] w-[18px] rounded-full border border-slate-400" style={{ background: one.type === "text" ? one.color : one.fill }} aria-hidden /> {T("Colour", "Rang")}</button>
+              )}
+              {one.type === "text" && (
+                <>
+                  <button type="button" className={mbtn()} onClick={() => api.update([one.id], (e) => ({ size: Math.max(6, Math.round((e.size ?? 32) / 1.1)) }))} aria-label={T("Smaller text", "Chhota text")}><Minus size={18} /><span aria-hidden>{one.size}</span></button>
+                  <button type="button" className={mbtn()} onClick={() => api.update([one.id], (e) => ({ size: Math.min(600, Math.round((e.size ?? 32) * 1.1) + 1) }))} aria-label={T("Bigger text", "Bara text")}><Plus size={18} />{T("Size", "Size")}</button>
+                  <button type="button" className={mbtn(one.weight === 800)} aria-pressed={one.weight === 800} onClick={() => api.update([one.id], { weight: one.weight === 800 ? 400 : 800 })}><Bold size={18} aria-hidden /> {T("Bold", "Bold")}</button>
+                </>
+              )}
+              <button type="button" className={mbtn()} onClick={() => api.duplicate(sel)}><Copy size={18} aria-hidden /> {T("Copy", "Copy")}</button>
+              <button type="button" className={`${mbtn()} !text-rose-700`} onClick={() => api.remove(sel)}><Trash2 size={18} aria-hidden /> {T("Delete", "Delete")}</button>
+              <button type="button" className={mbtn()} onClick={() => { setSheet("props"); setTimeout(() => props.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }}><SlidersHorizontal size={18} aria-hidden /> {T("More", "Mazeed")}</button>
+              <button type="button" className={mbtn()} onClick={() => { setQuick(null); setSel([]); }}><Check size={18} aria-hidden /> {T("Done", "Theek")}</button>
+            </div>
+          </div>
+        </Portal>
+      )}
     </div>
   );
 

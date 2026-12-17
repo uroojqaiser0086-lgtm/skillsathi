@@ -4,10 +4,11 @@
 // answers are about their work. Suggested questions change with the page.
 import { AiText } from "../AiText";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Loader2, Send, Sparkles, X } from "lucide-react";
+import { Loader2, Send, Sparkles } from "lucide-react";
 import { getJob, type Bi } from "@content/freelance";
 import { FL_MENTOR_MAX_QUESTION, type FlMentorPage } from "@/lib/freelance/api";
 import { askSathi, newRequestId } from "@/services/freelanceService";
+import { PanelCloseButton, usePanelClose } from "../sathi/PanelFrame";
 import { useApp } from "../AppProvider";
 import { useFreelance } from "./FreelanceProvider";
 import { cx } from "./ui";
@@ -78,12 +79,7 @@ export function SathiPanel() {
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs, busy]);
-  useEffect(() => {
-    if (!sathiOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeSathi();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [sathiOpen, closeSathi]);
+  usePanelClose(sathiOpen, closeSathi);
 
   async function send(q: string) {
     if (!q.trim() || busy) return;
@@ -123,7 +119,7 @@ export function SathiPanel() {
   return (
     <div className="fixed inset-0 z-[80] flex justify-end bg-slate-900/30 lg:pointer-events-none lg:bg-transparent" role="dialog" aria-modal="false" aria-label="Sathi" data-testid="sathi-panel">
       <div className="absolute inset-0 lg:hidden" onClick={closeSathi} aria-hidden />
-      <div className="pointer-events-auto relative flex h-full w-full flex-col bg-white shadow-2xl sm:max-w-[420px] lg:border-l lg:border-slate-200">
+      <div className="pointer-events-auto relative flex h-full w-[calc(100%-36px)] flex-col bg-white shadow-2xl sm:max-w-[420px] lg:border-l lg:border-slate-200">
         <header className="border-b border-slate-200 bg-gradient-to-br from-iris-50 to-white p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-3">
@@ -135,9 +131,7 @@ export function SathiPanel() {
                 <p className="text-xs text-slate-500">{p({ en: "Your freelancing mentor", ur: "Aap ka freelancing mentor" })}{usage && ` · ${usage.used}/${usage.limit} ${p({ en: "this month", ur: "is mahine" })}`}</p>
               </div>
             </div>
-            <button type="button" onClick={closeSathi} className="rounded-full p-2 text-slate-500 hover:bg-white" aria-label={p({ en: "Close Sathi", ur: "Sathi band karein" })}>
-              <X className="h-5 w-5" aria-hidden />
-            </button>
+            <PanelCloseButton onClose={closeSathi} label={p({ en: "Close Sathi", ur: "Sathi band karein" })} />
           </div>
           <p className="mt-3 rounded-lg bg-white px-3 py-2 text-xs text-slate-600 ring-1 ring-slate-200">
             {p({ en: "Looking at: ", ur: "Dekh raha hai: " })}

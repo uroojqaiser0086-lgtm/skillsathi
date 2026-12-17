@@ -24,6 +24,7 @@ type Props = {
   onEdit: () => void;
   onAsk: (q: string) => void;
   onHub: () => void;
+  nextHref: string;
 };
 
 const FACTOR_NAME: Record<keyof Factors, Bi> = {
@@ -40,7 +41,7 @@ const FACTOR_NAME: Record<keyof Factors, Bi> = {
 const VERDICT_TONE: Record<Verdict, string> = { good: "bg-emerald-50 text-emerald-800 border-emerald-200", ok: "bg-amber-50 text-amber-900 border-amber-200", poor: "bg-red-50 text-red-800 border-red-200" };
 
 export function Results(props: Props) {
-  const { config, business, challenge, result: r, analysis: a, goals, goalMet, xpAwarded, previous, onEdit, onAsk, onHub } = props;
+  const { config, business, challenge, result: r, analysis: a, goals, goalMet, xpAwarded, previous, onEdit, onAsk, onHub, nextHref } = props;
   const { p } = useApp();
   const [open, setOpen] = useState<string | null>(null);
   // Sathi reacts to the outcome: celebrate when the goal is met, a short sad face otherwise
@@ -100,6 +101,13 @@ export function Results(props: Props) {
           {xpAwarded === 0 && <span className="text-slate-500">{p({ en: "You've already earned the XP for this challenge.", ur: "Is challenge ka XP aap pehle le chuke hain." })}</span>}
           {r.underDelivered && <span className="font-bold text-amber-800">{p({ en: "Could not spend the full budget: audience too small.", ur: "Poora budget kharch nahi ho saka: audience bohat chhoti." })}</span>}
         </div>
+
+        {goalMet && (
+          // a full load, so the next challenge starts with a clean campaign
+          <a href={nextHref} className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 sm:w-auto sm:max-w-sm" data-testid="next-module">
+            {p({ en: "Continue to next module", ur: "Agle module par jayein" })} →
+          </a>
+        )}
 
         {/* Ads Manager style row */}
         <div className="mt-4 overflow-x-auto">

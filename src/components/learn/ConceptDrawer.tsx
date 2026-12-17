@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, ExternalLink, X } from "lucide-react";
 import { allLessons, lessonHref, lessonsForTags } from "@content/learn";
+import { Portal } from "../ds/Portal";
 import { useApp } from "../AppProvider";
 import { LearnVisual } from "./LearnVisual";
 
@@ -109,12 +110,13 @@ function ConceptDrawerInner({ exerciseId, tags = [] }: { exerciseId: string; tag
         return slot ? createPortal(btn, slot) : btn;
       })()}
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-start" role="dialog" aria-modal="true" aria-label={p({ en: "Concept reference", ur: "Concept reference" })}>
+        <Portal>
+        <div className="fixed inset-0 z-[75] flex justify-start" role="dialog" aria-modal="true" aria-label={p({ en: "Concept reference", ur: "Concept reference" })}>
           <button className="absolute inset-0 bg-black/30" aria-label={p({ en: "Close", ur: "Band karein" })} onClick={() => setOpen(false)} />
           <aside className="relative h-full w-full max-w-md overflow-y-auto bg-cream p-5 shadow-2xl" data-testid="concept-drawer">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-bold uppercase tracking-wide text-jade-700">{p({ en: "Concept reference", ur: "Concept reference" })}</p>
-              <button onClick={() => setOpen(false)} className="rounded-lg p-1 hover:bg-sand" aria-label={p({ en: "Close", ur: "Band karein" })}><X className="h-5 w-5" aria-hidden /></button>
+              <button onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-lg hover:bg-sand" aria-label={p({ en: "Close", ur: "Band karein" })}><X className="h-5 w-5" aria-hidden /></button>
             </div>
             {items.length > 1 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -134,6 +136,7 @@ function ConceptDrawerInner({ exerciseId, tags = [] }: { exerciseId: string; tag
             </Link>
           </aside>
         </div>
+        </Portal>
       )}
     </>
   );

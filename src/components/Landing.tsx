@@ -10,7 +10,9 @@ import type { courseOutline } from "@content/learn";
 import { countText } from "@/lib/plural";
 import type { Bi, PublicCourse } from "@/lib/types";
 import { useApp } from "./AppProvider";
-import { PublicNav, Footer } from "./PublicNav";
+import { ContactCard } from "./ContactLinks";
+import { Footer } from "./Footer";
+import { PublicNav } from "./PublicNav";
 import { PricingCards } from "./PricingCards";
 import { Ic, type IconName } from "./ds/Icon";
 import { CourseTile, LogoOrb, PlatformBadges, SimBadge, LevelPill } from "./ds/bits";
@@ -281,6 +283,9 @@ export function Landing({ courses, outlines }: { courses: PublicCourse[]; outlin
             </div>
           </Reveal>
         </section>
+
+        {/* Contact */}
+        <ContactCard className="mx-auto max-w-6xl px-4 pb-6 sm:px-6" />
       </main>
       <Footer />
     </div>

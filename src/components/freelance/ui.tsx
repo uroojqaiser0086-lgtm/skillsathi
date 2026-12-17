@@ -1,6 +1,7 @@
 "use client";
 // Freelancing Lab design kit: a clean, professional marketplace look (white surfaces, slate
 // text, SkillSathi jade as the accent), shared by every Lab page for one consistent language.
+import { Portal } from "../ds/Portal";
 import { Sathi } from "../brand/Sathi";
 import Link from "next/link";
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
@@ -230,34 +231,42 @@ export const inputCls = (err?: boolean) =>
 
 // ---------------------------------------------------------------- modal
 export function Modal({ open, onClose, title, children, footer, wide, testId }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean; testId?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  // Runs once per opening. Parents pass a new onClose on every render; reacting to that moved the
+  // cursor out of the text box on each key press.
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    ref.current?.querySelector<HTMLElement>("input, textarea, select, button")?.focus();
+    // The dialog is drawn a moment after it opens (Portal), so focus its first field then.
+    const t = setTimeout(() => body.current?.querySelector<HTMLElement>("input, textarea, select, button")?.focus({ preventScroll: true }), 30);
     return () => {
+      clearTimeout(t);
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} data-testid={testId}>
+    <Portal>
+    <div className="fixed inset-0 z-[72] flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} data-testid={testId}>
       <div className="absolute inset-0" onClick={onClose} aria-hidden />
-      <div ref={ref} className={cx("relative flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
+      <div className={cx("relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-xl")}>
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
           <h2 className="text-xl font-bold text-slate-900">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close">
             <X className="h-5 w-5" aria-hidden />
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div ref={body} className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">{children}</div>
         {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-6 py-4">{footer}</footer>}
       </div>
     </div>
+    </Portal>
   );
 }
 

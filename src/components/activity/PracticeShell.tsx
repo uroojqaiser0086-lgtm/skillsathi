@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { Footer } from "../Footer";
 import { GlobalNav } from "../nav/GlobalNav";
 import { SathiPanel } from "../sathi/SathiPanel";
 import { LangToggle } from "../LangToggle";
@@ -21,7 +22,7 @@ export function PracticeShell({ children }: { children: ReactNode }) {
       : { label: { en: "Projects", ur: "Projects" }, links: [{ href: "/projects", en: "Build a Business", ur: "Business banayein" }, { href: "/weekly", en: "Weekly challenge", ur: "Hafta war challenge" }, { href: "/portfolio", en: "Portfolio", ur: "Portfolio" }] };
   const course = path.startsWith("/marketing-studio") || path.startsWith("/daily/marketing") ? "social" : path.startsWith("/freelance-practice") || path.startsWith("/daily/freelance") ? "free" : null;
   return (
-    <div className="min-h-screen text-slate-900" data-course={course ?? undefined}>
+    <div className="flex min-h-screen flex-col text-slate-900" data-course={course ?? undefined}>
       <GlobalNav />
       {course ? (
         <LabBar width={1400} course={course} title={p(sub.label)} titleHref={sub.links[0].href} sim={course === "social"} links={sub.links.map((l) => ({ href: l.href, label: p({ en: l.en, ur: l.ur }), exact: true }))} />
@@ -38,7 +39,8 @@ export function PracticeShell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       )}
-      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto max-w-[1400px] px-3 py-4 sm:px-5">{children}</main>
+      <main id="main" tabIndex={-1} className="relative z-[1] mx-auto w-full flex-1 max-w-[1400px] px-3 py-4 sm:px-5">{children}</main>
+      <Footer />
       {course && <AmbientSkills course={course} max={2} opacity={0.28} />}
       <SathiPanel />
     </div>

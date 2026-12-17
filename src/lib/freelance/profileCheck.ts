@@ -1,5 +1,6 @@
 // Profile completeness and Sathi's instant profile checks. Rules only (no AI, no cost):
 // they run on every keystroke. The AI Sathi can give a deeper review on request.
+import { isGibberish } from "@/lib/quality/gibberish";
 import { getCategory, type Bi } from "@content/freelance";
 import type { FlProfile } from "./model";
 
@@ -102,7 +103,12 @@ export function checkProfile(p: FlProfile): ProfileReport {
   // ---------------------------------------------------------------- overview
   const ov = p.overview.trim();
   const ol = ov.toLowerCase();
-  const ovPts = ov.length >= 300 ? 20 : ov.length >= 100 ? 14 : Math.round((ov.length / 100) * 10);
+  let ovPts = ov.length >= 300 ? 20 : ov.length >= 100 ? 14 : Math.round((ov.length / 100) * 10);
+  if (ov && isGibberish(ov)) {
+    ovPts = 0;
+    quality -= 15;
+    tips.push(f("overview", "Your overview doesn't look like real sentences. Write what you do for clients, in your own words.", "Aap ka overview asal jumle nahi lagta. Apne alfaz mein likhein ke clients ke liye kya karte hain."));
+  }
   add("overview", "Overview", "Overview", ovPts, 20);
   if (!ov) {
     tips.push(f("overview", "Write your overview: what problem you solve, how you work, and proof (projects, tools, results).", "Overview likhein: aap kaunsa masla hal karte hain, kaise kaam karte hain, aur saboot (projects, tools, nataij)."));

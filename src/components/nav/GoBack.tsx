@@ -68,7 +68,7 @@ export function GoBack({ fallback }: { fallback?: string }) {
   }
   return (
     <button type="button" onClick={back} className="focus-ring inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[13.5px] font-bold text-ink hover:bg-sand" data-testid="go-back">
-      <ArrowLeft className="h-4 w-4" aria-hidden /> <span className="hidden 2xl:inline">{p({ en: "Go Back", ur: "Wapas jayein" })}</span>
+      <ArrowLeft className="h-4 w-4" aria-hidden /> <span className="ss-back-label hidden whitespace-nowrap 2xl:inline">{p({ en: "Go Back", ur: "Wapas jayein" })}</span>
       <span className="sr-only 2xl:hidden">{p({ en: "Go Back", ur: "Wapas jayein" })}</span>
     </button>
   );

@@ -1,5 +1,6 @@
 // Instant feedback on ad copy, by rules (no AI, no cost). The Marketing Mentor can give a
 // deeper AI review on request. Score 0 to 1 feeds the simulation.
+import { isGibberish } from "@/lib/quality/gibberish";
 import { CITIES, CTA_FIT, type Bi, type FbCampaignConfig, type LabBusiness } from "@content/lab";
 
 export type CopyTip = { kind: "good" | "fix"; text: Bi };
@@ -33,6 +34,10 @@ export function checkCopy(c: FbCampaignConfig, business: LabBusiness): CopyRepor
   } else {
     tips.push(g("Primary text is a good length for mobile.", "Primary text mobile ke liye munasib lamba hai."));
     score += 0.05;
+  }
+  if ([primaryText, headline, description].some((x) => x.trim() && isGibberish(x))) {
+    tips.push(f("This doesn't look like real ad text. Write real words: what you sell, the offer and what to do next.", "Yeh asal ad text nahi lagta. Asal alfaz likhein: kya bechte hain, offer, aur aage kya karna hai."));
+    score -= 0.5;
   }
   const hl = headline.trim();
   if (hl && hl.length > 40) {

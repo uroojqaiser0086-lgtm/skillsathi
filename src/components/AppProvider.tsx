@@ -139,6 +139,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return loading.current;
   }, []);
 
+  // Once per browser: old lab passes made of random letters are looked at again (server decides).
+  const uid = user?.id;
+  useEffect(() => {
+    if (!isSupabaseMode || !uid) return;
+    const key = `ss-recheck-1:${uid}`;
+    try {
+      if (localStorage.getItem(key)) return;
+    } catch {
+      return;
+    }
+    fetch("/api/progress/recheck", { method: "POST" })
+      .then((r) => r.json())
+      .then((j: { ok?: boolean; changed?: number }) => {
+        if (!j.ok) return;
+        localStorage.setItem(key, "1");
+        if (j.changed) window.dispatchEvent(new Event("ss-progress-changed"));
+      })
+      .catch(() => {});
+  }, [uid]);
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(LANG_KEY);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, FilePlus2 } from "lucide-react";
 import { blankPage, sanitizeProject, SIZES, type Project } from "@/lib/design/model";
+import { Portal } from "../ds/Portal";
 import { useApp } from "../AppProvider";
 import { Editor } from "./Editor";
 import { useDesign } from "./useDesign";
@@ -52,7 +53,7 @@ export function Studio() {
         </div>
       </div>
       <Editor api={api} onToast={setToast} title="skillsathi-design" />
-      {toast && <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg">{toast}</div>}
+      {toast && <Portal><div role="status" className="fixed bottom-20 left-1/2 z-[78] w-max max-w-[92vw] -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg lg:bottom-5">{toast}</div></Portal>}
     </div>
   );
 }

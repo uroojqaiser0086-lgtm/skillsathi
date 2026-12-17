@@ -149,13 +149,14 @@ export function calendarChecks(rows: string[][]): Check[] {
   const formats = new Set(filled.map((r) => normalise(r[2] ?? "")).filter(Boolean));
   const promo = filled.filter((r) => /offer|sale|discount|promo|deal|buy|price/i.test(r[1] ?? "")).length;
   const ctas = filled.filter((r) => (r[4] ?? "").trim().length >= 2).length;
-  const ideas = filled.filter((r) => countWords(r[3] ?? "") >= 4).length;
+  // the same idea pasted on every day is one idea
+  const ideas = new Set(filled.map((r) => normalise(r[3] ?? "")).filter((x) => countWords(x) >= 4)).size;
   const out: Check[] = [];
   out.push(filled.length >= 7 ? { ok: true, score: 1, msg: B("A full week planned.", "Poora hafta plan.") } : { ok: false, score: filled.length / 7, msg: B(`Plan all 7 days (you have ${filled.length}).`, `7 din plan karein (abhi ${filled.length}).`) });
   out.push(pillars.size >= 3 ? { ok: true, score: 1, msg: B(`${pillars.size} different content pillars.`, `${pillars.size} mukhtalif pillars.`) } : { ok: false, score: pillars.size / 3, msg: B("Use at least 3 different pillars (e.g. tips, behind the scenes, customer stories, offers).", "Kam az kam 3 pillars (jaise tips, behind the scenes, customer stories, offers).") });
   out.push(formats.size >= 3 ? { ok: true, score: 1, msg: B("A mix of formats.", "Formats ka mix.") } : { ok: false, score: formats.size / 3, msg: B("Mix at least 3 formats: Reel, carousel, story, static post, live…", "Kam az kam 3 formats: Reel, carousel, story, post, live…") });
   out.push(promo <= Math.ceil(filled.length * 0.3) ? { ok: true, score: 1, msg: B("Not too salesy (about 1 in 3 or fewer posts sell).", "Zyada bechne wala nahi (taqreeban 3 mein se 1).") } : { ok: false, score: 0.4, msg: B("Too many selling posts. Keep offers to about a third; the rest should help, teach or entertain.", "Bechne wali posts zyada. Offers taqreeban 1/3 rakhein; baqi madad, seekh ya tafreeh.") });
-  out.push(ideas >= filled.length && filled.length ? { ok: true, score: 1, msg: B("Every post has a real idea.", "Har post mein asal idea.") } : { ok: false, score: filled.length ? ideas / filled.length : 0, msg: B("Write a specific idea for each post (4+ words), not just 'post'.", "Har post ka specific idea (4+ alfaz), sirf 'post' nahi.") });
+  out.push(ideas >= filled.length && filled.length ? { ok: true, score: 1, msg: B("Every post has a real idea.", "Har post mein asal idea.") } : { ok: false, score: filled.length ? ideas / filled.length : 0, msg: B("Write a different, specific idea for each post (4+ words), not just 'post'.", "Har post ka specific idea (4+ alfaz), sirf 'post' nahi.") });
   out.push(ctas >= filled.length && filled.length ? { ok: true, score: 1, msg: B("Every post asks for an action.", "Har post action maangti hai.") } : { ok: false, score: filled.length ? ctas / filled.length : 0, msg: B("Give every post a call to action (save, comment, DM, order…).", "Har post ka call to action (save, comment, DM, order…).") });
   return out;
 }

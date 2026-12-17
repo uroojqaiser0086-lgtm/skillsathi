@@ -7,6 +7,8 @@ import { Archived } from "../lab/Archived";
 import { isArchived } from "@/lib/labOverrides";
 import { readStart, secondsLeft, timerKey } from "@/lib/design/timer";
 import { AiText } from "../AiText";
+import { PanelCloseButton, PanelFrame } from "../sathi/PanelFrame";
+import { ContinueNext } from "../labs/ContinueNext";
 import Link from "next/link";
 import { reportMistakes } from "../learn/ConceptDrawer";
 import { CapstoneCelebration } from "../cert/CapstoneCelebration";
@@ -19,6 +21,7 @@ import { seedFor } from "@/lib/excel/exercise";
 import { designFingerprint, designWords, gradeDesign, rationaleScore, type DExercise, type DGrade, type DInstance } from "@/lib/design/exercise";
 import type { DResult } from "@/lib/design/checks";
 import { askDesignMentor, clearDraft, getVariant, loadDraft, saveDraft, setVariant, submitAttempt } from "@/services/designService";
+import { Portal } from "../ds/Portal";
 import { useApp } from "../AppProvider";
 import { Editor } from "./Editor";
 import { useDesign } from "./useDesign";
@@ -184,6 +187,7 @@ function Workspace({ ex }: { ex: DExercise }) {
         {pr && <span className="text-sm font-semibold text-emerald-700">· best {pr.best}%{pr.passed ? " ✓" : ""}</span>}
         {inst.timerMin ? <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold ${left ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-800"}`}><Clock className="h-4 w-4" aria-hidden /> {left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : p({ en: "Time's up (you can still submit)", ur: "Waqt khatam (phir bhi submit kar sakte hain)" })}</span> : null}
         <div className="ml-auto flex flex-wrap gap-1.5">
+          {pr?.passed && !server && <ContinueNext compact id={ex.id} lab={"canva"} />}
           <span id="concept-slot" className="contents" />
           {!daily && <button onClick={newDataset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><Shuffle className="h-4 w-4" aria-hidden /> {p({ en: "New brief", ur: "Naya brief" })}</button>}
           <button onClick={reset} className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm hover:bg-slate-50"><RotateCcw className="h-4 w-4" aria-hidden /> {p({ en: "Reset", ur: "Reset" })}</button>
@@ -292,6 +296,7 @@ function Workspace({ ex }: { ex: DExercise }) {
                 </div>
                 {server.prev !== null && <p className="text-slate-600">{p({ en: `Previous ${server.prev}% → now ${server.grade.percent}%. Best ${server.best}%.`, ur: `Pichhla ${server.prev}% → ab ${server.grade.percent}%. Best ${server.best}%.` })}</p>}
                 {server.cert && <CapstoneCelebration certId={server.cert} />}
+                {server.grade.passed && <ContinueNext id={ex.id} lab={"canva"} />}
                 {crit.length > 1 && crit.map((c) => (
                   <div key={c.key} className="flex items-center gap-2">
                     <span className="w-32 shrink-0 text-[12px] text-slate-600">{p(c.label)}</span>
@@ -309,7 +314,7 @@ function Workspace({ ex }: { ex: DExercise }) {
         </div>
       </div>
       {mentor && <MentorDrawer ex={ex} variant={variant} api={api} taskId={taskId} result={results[taskId]} rationale={rationale} onClose={() => setMentor(false)} lang={lang} title={task ? p(task.title) : p(ex.title)} />}
-      {toast && <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg">{toast}</div>}
+      {toast && <Portal><div role="status" className="fixed bottom-20 left-1/2 z-[78] w-max max-w-[92vw] -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white shadow-lg lg:bottom-5">{toast}</div></Portal>}
     </div>
   );
 }
@@ -339,14 +344,14 @@ function MentorDrawer(props: { ex: DExercise; variant: number; api: ReturnType<t
     setQ("");
   };
   return (
-    <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl" role="dialog" aria-label={p({ en: "Sathi Design Mentor", ur: "Sathi Design Mentor" })}>
+    <PanelFrame label={p({ en: "Sathi Design Mentor", ur: "Sathi Design Mentor" })} onClose={props.onClose}>
       <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
         <Sparkles className="h-5 w-5 text-violet-600" aria-hidden />
         <div className="min-w-0 flex-1">
           <div className="font-bold">{p({ en: "Sathi Design Mentor", ur: "Sathi Design Mentor" })}</div>
           <div className="truncate text-[12px] text-slate-500">{props.title} · {p({ en: `page ${props.api.pageIdx + 1}`, ur: `page ${props.api.pageIdx + 1}` })}</div>
         </div>
-        <button aria-label="Close" onClick={props.onClose} className="rounded p-1 hover:bg-slate-100"><X className="h-5 w-5" /></button>
+        <PanelCloseButton onClose={props.onClose} />
       </div>
       <div className="flex-1 space-y-3 overflow-auto p-4 text-[14px]">
         {!msgs.length && <p className="rounded-lg bg-slate-50 p-3 text-[13px] text-slate-600">{p({ en: "Sathi gets a picture of the page you're on (when the AI service supports images) plus a precise description and the automatic check results. Your score comes from the checks; Sathi explains and suggests.", ur: "Sathi ko aap ke mojooda page ki tasveer (jab AI service images support kare), ek bariki se likhi tafseel aur automatic checks ke nataij milte hain. Score checks se aata hai; Sathi samjhata aur mashwara deta hai." })}</p>}
@@ -370,7 +375,7 @@ function MentorDrawer(props: { ex: DExercise; variant: number; api: ReturnType<t
           <button disabled={busy || !q.trim()} className="rounded-lg bg-violet-600 px-3 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"><Send className="h-4 w-4" aria-label="Send" /></button>
         </form>
       </div>
-    </div>
+    </PanelFrame>
   );
 }
 

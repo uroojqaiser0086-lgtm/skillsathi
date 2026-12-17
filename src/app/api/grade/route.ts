@@ -139,7 +139,9 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
   }
   if (!ex) return json({ ok: false, code: "not_found", message: { en: "Exercise not found.", ur: "Exercise nahi mili." } }, 404);
 
-  const useAi = isAiMarked(slug) && aiMarkingEnabled();
+  // Random letters and nonsense fail before the AI is asked (and use none of the learner's AI answers).
+  const nonsense = ex.check_type === "rubric" ? obviouslyInvalid(answer) : null;
+  const useAi = isAiMarked(slug) && aiMarkingEnabled() && !nonsense;
   let usage: Usage | null = null;
   let r: EvalResult;
   let source: "demo" | "n8n" = "demo";
@@ -197,8 +199,7 @@ async function gradeWithSupabase(req: Request, slug: string, answer: string, req
     };
   } else if (ex.check_type === "rubric") {
     // Written answers: marked by meaning (lib/server/writtenMarker). Never keyword-matched.
-    const bad = obviouslyInvalid(answer);
-    if (bad) r = bad;
+    if (nonsense) r = nonsense;
     else if (!writtenMarkerConfigured()) r = compareResult(ex.explanation, "unavailable");
     else {
       const { data: prof } = await admin.from("profiles").select("plan, is_admin").eq("id", user.id).single();

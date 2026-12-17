@@ -2,6 +2,7 @@
 // Rule checks alone pass text that has the right keywords but is rude, dismissive or word salad,
 // so these run first and can stop an answer from passing however many keywords it hits.
 import type { Bi } from "@content/types";
+import { isGibberish } from "./gibberish";
 
 const norm = (t: string) => ` ${t.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ")} `;
 
@@ -159,14 +160,16 @@ export const QUALITY_MSG: Record<Issue, Bi> = {
   offPlatform: { en: "Off-platform payment or contact breaks platform rules and can get your account banned. Keep chat and payment on the platform.", ur: "Platform se bahar payment ya rabta rules ke khilaf hai aur account band ho sakta hai. Baat aur payment platform par rakhein." },
   fakeClaim: { en: "This claims experience, clients or reviews you can't prove. Use honest proof: samples, coursework or SkillSathi lab projects.", ur: "Yeh aisa tajurba, clients ya reviews claim karta hai jo aap sabit nahi kar sakte. Imandar saboot dein: samples, coursework ya SkillSathi lab projects." },
   rude: { en: "Tone: this sounds rude, blaming or sarcastic. Remove insults and blame; stay calm and respectful.", ur: "Lehja: yeh badtameez, ilzam wala ya tanziya lagta hai. Tauheen aur ilzam hatayein; pursukoon aur izzat se likhein." },
+  gibberish: { en: "This doesn't look like a real answer: it reads like random letters. Write real words and full sentences, in English or Roman Urdu.", ur: "Yeh asal jawab nahi lagta: be-matlab harf lagte hain. Asal alfaz aur poore jumle likhein, English ya Roman Urdu mein." },
   salad: { en: "Part of this doesn't read as real sentences (a list of unrelated words). Write it the way you'd say it to a customer.", ur: "Is ka kuch hissa asal jumle nahi lagta (be-rabt alfaz ki list). Aise likhein jaise customer se baat karte hain." },
   dismissive: { en: "Your answer rejects the idea instead of explaining it. Explain what each part is and why it matters.", ur: "Aap ka jawab baat ko radd karta hai, samjhata nahi. Batayein har hissa kya hai aur kyun zaroori hai." },
 };
 
-export type Issue = "rude" | "salad" | "dismissive" | "unsafe" | "offPlatform" | "fakeClaim";
+export type Issue = "rude" | "gibberish" | "salad" | "dismissive" | "unsafe" | "offPlatform" | "fakeClaim";
 
 /** All quality problems in a written answer, most serious first. `freelance` adds platform-rule checks. */
 export function qualityIssues(text: string, opts: { dismissive?: boolean; freelance?: boolean } = {}): Issue[] {
+  if (isGibberish(text)) return ["gibberish"]; // nothing else matters until it is real writing
   const out: Issue[] = [];
   if (isUnsafeAdvice(text)) out.push("unsafe");
   if (opts.freelance && isOffPlatform(text)) out.push("offPlatform");
