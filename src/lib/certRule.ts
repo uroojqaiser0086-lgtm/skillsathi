@@ -12,7 +12,9 @@ export const CERT_FULL_RULE_FROM: string | null = null;
 
 export type CertKind = "full" | "practice";
 
-export function certKind(issuedAt: string): CertKind {
+/** Which rule a certificate was issued under: the stored rule when the database has one. */
+export function certKind(issuedAt: string, rule?: string | null): CertKind {
+  if (rule === "full" || rule === "practice") return rule;
   return CERT_FULL_RULE_FROM && new Date(issuedAt) >= new Date(CERT_FULL_RULE_FROM) ? "full" : "practice";
 }
 
