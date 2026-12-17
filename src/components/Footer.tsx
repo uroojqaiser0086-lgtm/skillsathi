@@ -39,7 +39,6 @@ export function Footer() {
         <div>
           <p className="eyebrow mb-1">{p({ en: "Contact us", ur: "Rabta karein" })}</p>
           <ContactLinks />
-          <p className="mt-3 text-sm text-muted">Generative AI for Business course project</p>
         </div>
       </div>
     </footer>
